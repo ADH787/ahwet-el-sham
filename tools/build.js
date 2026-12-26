@@ -41,7 +41,7 @@ const Q=3,w=W/Q,h=H/Q,hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const COL=['#140c1c','#fff6dc','#d8283c','#8c1430','#5c0c24','#ffcc33','#f07818','#18a0a0','#0c5c68','#083844','#38b048','#1c6c38','#88481c','#502810','#301408','#c0c8d8','#7884a0','#58b8f8','#b8ecf8','#c89838','#e8d8a8','#102450','#c8a070','#e0c08c','#a87c54','#3c3038','#281c28','#a05840','#783c30','#2858a8','#f0d890','#ff8868','#b06a30','#e8a878','#c07850','#90e070','#ffe88c','#d08c78','#dccfae','#bfae8a'].map(hex);
 // أفتح وأغمق لكل لون: ظل وضو تلقائي
 const LT={2:31,3:2,4:3,5:36,6:5,7:17,8:7,10:35,11:10,12:32,13:12,14:13,16:15,19:5,20:1,29:17,33:20,34:33,25:16,27:34},DK={1:20,2:3,3:4,5:19,6:27,7:8,8:9,10:11,12:13,13:14,15:16,17:29,18:17,19:12,20:22,30:19,31:2,32:12,33:34,34:27,16:25};
-const memo=new Map(),near=(r,g,b)=>{const K=r<<16|g<<8|b;let k=memo.get(K);if(k!==undefined)return k;let m=1e9;COL.forEach((c,i)=>{if(i>31&&i!=37)return;const d=(c[0]-r)**2*.9+(c[1]-g)**2*1.2+(c[2]-b)**2*.8;if(d<m){m=d;k=i}});memo.set(K,k);return k};
+const memo=new Map(),near=(r,g,b)=>{const K=r<<16|g<<8|b;let k=memo.get(K);if(k!==undefined)return k;let m=1e9;if(K==0xe8a878)return 33;if(K==0xc07850)return 34;COL.forEach((c,i)=>{if(i>31&&i!=37)return;const d=(c[0]-r)**2*.9+(c[1]-g)**2*1.2+(c[2]-b)**2*.8;if(d<m){m=d;k=i}});memo.set(K,k);return k};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const o=c.getContext('2d');return{w,h,c,put(x,y,k){if(x<0||y<0||x>=w||y>=h||k<0)return;o.fillStyle=`rgb(${COL[k]})`;o.fillRect(x,y,1,1)},url:()=>c.toDataURL('image/png')}};
 const B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]],rnd=n=>{const v=Math.sin(n*127.1)*43758.5;return v-Math.floor(v)},rn2=(x,y)=>rnd(x*12.9+y*78.2);
 const out=mk(w,h),put=out.put;
@@ -89,6 +89,9 @@ ${[442,628].map(y=>`<path d="M-97 ${y}H97v10H-97z" fill="#3c3038"/>${[...Array(1
 await obj(door,W-170);
 for(let i=0;i<GAP.length-1;i++)await obj(`<g transform="translate(${X(i)-S/2} 0)">${PROP[GAP[i]]}</g>`,X(i)-S/2);
 for(let i=0;i<ORDER.length;i++)await obj(`<g transform="translate(${X(i)} 0)">${ART[ORDER[i]].replace(/<ellipse[^>]*fill="#0003"\/>/g,'').replace(/<g class="w"[\s\S]*?<\/g>/,'')}</g>`,X(i));
+// الآرمات فوق كل زاوية، والاسم بينكتب بـjs/cafe.js
+for(let i=0;i<ORDER.length;i++)await obj(`<g transform="translate(${X(i)-X(i)%3} 0)">${all(signPx(67,33,82,1))}</g>`,X(i));
+await obj(`<g transform="translate(${W-171} 0)">${all(signPx(53,20,59,0))}</g>`,W-170);
 const IMG={};
 // أبو صطيف والبسّة: نفس السبرايت القديم، مضاعف البكسل
 const spr=(n,parts,cw,ch)=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;const o=c.getContext('2d');for(const [t,oy] of parts)up(t).split('\n').map((r,y)=>{const q=t.trim().split('\n')[y>>1];return n=='w0'&&y>15&&y<24?[...r].map((k,x)=>x>9&&x<26?q[x>>1]:k).join(''):r}).forEach((r,y)=>[...r].forEach((k,x)=>{if(k!='.'){o.fillStyle=PAL[k];o.fillRect(x,y+oy,1,1)}}));if(n=='w0'){o.clearRect(36,0,20,18);o.clearRect(36,18,7,3);SPR.tray.trim().split('\n').forEach((r,y)=>[...r].forEach((k,x)=>{if(k!='.'){o.fillStyle=PAL[k];o.fillRect(36+x,y,1,1)}}))}IMG[n]=c.toDataURL('image/png')};

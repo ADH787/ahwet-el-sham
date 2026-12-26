@@ -22,7 +22,11 @@ const fezArt=`<path d="M-19-52H19L27-3Q0 5-27-3z" fill="#d8283c"/><path d="M9-52
 // كل زاوية مرسومة حوالين x=0، الأرض عند y=640
 // رسم بكسل بكسل: p نقطة، r مستطيل، a صورة من حروف
 const PC={k:'#140c1c',w:'#fff6dc',e:'#e8d8a8',r:'#d8283c',d:'#8c1430',o:'#ff8868',y:'#ffcc33',G:'#c89838',s:'#e0c08c',t:'#18a0a0',T:'#0c5c68',g:'#38b048',v:'#1c6c38',b:'#58b8f8',B:'#2858a8',N:'#102450',i:'#b8ecf8',n:'#88481c',D:'#502810',V:'#301408',L:'#a05840',f:'#f07818'};
-const pxl=draw=>{const m=new Map(),p=(x,y,c)=>m.set(x+','+y,PC[c]||c),r=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)p(x+i,y+j,c)},a=(x,y,t,c)=>t.trim().split(/\s+/).forEach((l,j)=>[...l].forEach((k,i)=>{if(k!='.')p(x+i,y+j,k=='#'?c:k)}));draw(p,r,a);return[...m].map(([k,c])=>{const [x,y]=k.split(',').map(Number);return `<path d="M${x*3} ${y*3}h3v3h-3z" fill="${c}"/>`}).join('')};
+Object.assign(PC,{l:'#c0c8d8',x:'#7884a0',S:'#e8a878',c:'#c07850',P:'#d08c78',q:'#3c3038'});
+// o(رسمة): طبقة إلها خط غامق حواليها، لتبيّن فوق اللي وراها
+const pxl=draw=>{const pen=m=>{const p=(x,y,c)=>m.set(Math.round(x)+','+Math.round(y),PC[c]||c),r=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)p(x+i,y+j,c)},a=(x,y,t,c)=>t.trim().split(/\s+/).forEach((l,j)=>[...l].forEach((k,i)=>{if(k!='.')p(x+i,y+j,k=='#'?c:k)})),
+  o=f=>{const n=new Map();f(...pen(n));for(const k of n.keys()){const [x,y]=k.split(',').map(Number);for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]]){const q=(x+i)+','+(y+j);if(!n.has(q)&&m.has(q))p(x+i,y+j,'k')}}for(const [k,c] of n)m.set(k,c)};return[p,r,a,o]};
+  const m=new Map();draw(...pen(m));return[...m].map(([k,c])=>{const [x,y]=k.split(',').map(Number);return `<path d="M${x*3} ${y*3}h3v3h-3z" fill="${c}"/>`}).join('')};
 // صحون قيشاني، كل واحد نقشة
 const platePx=(cx,cy,kind)=>pxl(p=>{for(let y=-11;y<=11;y++)for(let x=-11;x<=11;x++){const d=Math.hypot(x,y);if(d>11.3)continue;const A=Math.atan2(y,x)/Math.PI,f=n=>Math.abs(((A*n/2+n+.5)%1)-.5)*2,u=Math.abs(x),v=Math.abs(y),st=k=>Math.max(u,v)<k||u+v<k*1.42;let c='w';
   if(kind==0){c=d>10.4?'B':d>8.4?(f(12)<.42?'b':'w'):d>7.4?'B':d>2.6?(f(8)<(d>6?.3:.62)?(d>5.4?'B':'b'):'w'):d>1.5?'B':'y'}
@@ -67,6 +71,174 @@ const cardTablePx=()=>pxl((p,r)=>{const E=(x,y,a,b)=>(x/a)**2+(y/b)**2<=1;
   for(let x=-42;x<=42;x+=6){const y=Math.round(10.4*Math.sqrt(1-(x/46.4)**2))+2;p(x,211+y,'y')}});
 // كاسة شاي بصحنها وملعقتها
 const teaPx=()=>pxl((p,r,a)=>{a(29,208,`..wwwwwwwww.. wweeeeeeeeeww .GGwwwwwwwGG. ...GGGGGGG...`);a(32,198,`iiiiiii i.....i irrrrdi iorrrdi .irrdi. .iordi. .irrdi. iorrrdi irrrrdi irrrrdi .iiiii.`);for(let i=0;i<5;i++)p(40+(i>>1),208-i,'#c0c8d8')});
+// كنباية الختيارية
+const sofaPx=(p,r,a,o)=>{
+  o((p,r)=>{r(-62,157,125,46,'D');r(-61,158,123,1,'L');r(-61,159,123,4,'n');for(let x=-58;x<=58;x+=6){p(x,161,'y');p(x-1,161,'G');p(x+1,161,'G');p(x,160,'G');p(x,162,'G')}
+    for(const x of [-62,58]){r(x,157,5,85,'n');r(x,157,1,85,'L');r(x+4,157,1,85,'D');r(x+1,152,3,5,'G');p(x+2,151,'y');p(x+1,153,'y');r(x,183,5,1,'G');r(x,206,5,1,'G');r(x,238,5,4,'D')}});
+  r(-57,163,115,24,'V');
+  // مخدّات منقوشة
+  [[-57,'r','d'],[-28,'t','T'],[1,'G','n'],[30,'r','d']].forEach(([x,c,d])=>{r(x,164,28,24,c);r(x,164,28,1,d);r(x+27,164,1,24,d);r(x,164,1,24,d);for(let i=0;i<28;i+=2){p(x+i,166,'w');p(x+i,185,'w')}
+    for(let v=-8;v<=8;v++)for(let u=-9;u<=9;u++){const q=Math.abs(u)+Math.abs(v);if(q<9.1)p(x+13+u,175+v,q>7.9?'w':q>5?d:q>3?'y':q>1?'w':d)}for(const u of [4,22])for(const v of [170,180]){p(x+u,v,'y');p(x+u+1,v,'y')}});
+  // فرشة مقلّمة وشراشيب
+  r(-57,187,115,12,'d');for(let x=-57;x<58;x++){const k=((x+57)%12);const c=k<5?'r':k==5||k==11?'y':k<8||k>8?'d':'w';for(let y=188;y<198;y++)p(x,y,y==188&&c=='r'?'o':y>195&&c=='r'?'d':c);p(x,198,x%2?'y':'G')}
+  r(-62,199,125,8,'n');r(-62,199,125,1,'L');r(-62,206,125,1,'D');for(let x=-54;x<=54;x+=9){for(let v=-2;v<=2;v++)for(let u=-3;u<=3;u++){const q=Math.abs(u)+Math.abs(v)*1.4;if(q<3.3)p(x+u,203+v,q<1?'r':q<2.2?'w':'D')}}
+  // قناطر خشب تحت
+  o((p,r)=>{for(let x=-57;x<=57;x++){const u=Math.abs(((x+57)%38)-19),h=Math.max(2,Math.round(u*u/36));for(let y=0;y<h;y++)p(x,207+y,y==h-1?'D':'n')}});
+  // شحّاطات ع الأرض
+  [[-36,'n','D'],[-26,'n','D'],[22,'d','r'],[32,'d','r']].forEach(([x,c,d])=>o((p,r)=>{r(x,238,8,3,c);r(x+1,236,6,2,c);r(x+2,237,4,1,'V');r(x,240,8,1,d);p(x+2,236,'y');p(x+5,236,'y')}))};
+// ختيار متربّع. k=0 أبو عقال: كوفية ولحية وكاسة شاي. k=1 أبو طربوش: نضّارات وشوارب وعم يحكي قصة
+const oldPx=(X,k)=>(p,r,a,o)=>{const Y=133,
+  disc=(P,x,y,R,c)=>{for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++)if(Math.hypot(i,j)<=R+.3)P(x+i,y+j,c)},
+  limb=(P,pts,R,c,d)=>{for(const [dx,cc] of [[1,d],[0,c]])for(let n=1;n<pts.length;n++){const [ax,ay]=pts[n-1],[bx,by]=pts[n],L=Math.max(Math.abs(bx-ax),Math.abs(by-ay));for(let t=0;t<=L;t++)disc(P,Math.round(X+ax+(bx-ax)*t/L)+dx,Math.round(ay+(by-ay)*t/L)+dx,R,cc)}};
+  // الشروال والتربيعة
+  const A=k?'q':'N',B=k?'x':'B';
+  o((p,r)=>{for(let y=178;y<=195;y++)for(let x=-24;x<=24;x++){const e=(u,rx,ry,cy)=>((x-u)/rx)**2+((y-cy)/ry)**2<=1;if(e(-13,11.5,7.6,188)||e(13,11.5,7.6,188)||e(0,15,9,186))p(X+x,y,A)}
+    for(let i=0;i<13;i++){p(X-5+i,185+Math.round(i*.62),'k');p(X-6+i,185+Math.round(i*.62),B)}for(let i=0;i<8;i++)p(X+3-i,188+Math.round(i*.7),'k');
+    for(let i=0;i<8;i++){p(X-21+i,184-Math.round(i*.35),B);p(X+14+i,182+Math.round(i*.35),B)}for(let i=0;i<5;i++){p(X-19+i,189+(i>>1),'k');p(X+15+i,190-(i>>1),'k')}});
+  for(const f of [-1,1])o((p,r)=>{r(X+(f<0?-11:5),193,7,3,'w');r(X+(f<0?-11:5),195,7,1,'e');p(X+f*8,193,'e')});
+  // الجسم: قميص وصدرية وشملة
+  const V1=k?'v':'x',V2=k?'g':'l',V3=k?'T':'q';
+  o((p,r)=>{for(let y=155;y<=183;y++){const h=y<158?10+(y-155)*2:y<172?15:14;for(let x=-h;x<=h;x++){let c=Math.abs(x)<4?(x>1?'e':'w'):x<0?V1:V1;if(Math.abs(x)==4)c='y';if(x<-h+3&&x<-4)c=V2;if(x>h-3&&x>4)c=V3;if(Math.abs(x)>5&&Math.abs(x)<8&&y>160&&y<176&&(y+Math.abs(x))%4==0)c='y';p(X+x,y,c)}}
+    for(let y=160;y<178;y+=4)p(X,y,k?'d':'x');
+    for(let y=177;y<=183;y++)for(let x=-15;x<=15;x++)p(X+x,y,k?((y+(x>>2))%3==0?'d':x%7==0?'y':'r'):((y+(x>>2))%3==0?'n':x%7==0?'w':'G'))});
+  // الراس
+  o((p,r)=>{
+    if(!k){for(let y=-13;y<=27;y++){const h=y<-11?9:y<-9?11:y<-6?13:y<4?13:y<14?14:y<22?16:17;for(let x=-h;x<=h;x++){if(y>24&&Math.abs(x)<6)continue;p(X+x,Y+y,((x+y+80)%5==0||(x-y+80)%5==0)?'r':x>h-3?'e':'w')}}
+      r(X-13,Y-5,27,2,'k');r(X-13,Y-3,27,1,'q');r(X-13,Y-2,27,2,'k');for(let x=-11;x<13;x+=4)p(X+x,Y-5,'x')}
+    for(let y=0;y<=21;y++){const h=y<12?11:y<16?10:y<19?9:y<20?8:y<21?7:5;if(k&&y>4&&y<12){p(X-12,Y+y,'S');p(X-13,Y+y,y<11?'S':'c');p(X+12,Y+y,'c');p(X+13,Y+y,'c')}for(let x=-h;x<=h;x++)p(X+x,Y+y,x>h-2||y>19?'c':'S')}
+    if(k)r(X-5,Y+22,11,2,'c');
+    for(const f of [-1,1]){r(X+(f<0?-9:4),Y+7,6,3,'w');r(X+(f<0?-9:4),Y+10,6,1,'c');r(X+(f<0?-9:4),Y+6,6,1,'c');const q=(f<0?-7:6)+(k?-1:1);r(X+q,Y+7,2,3,'k');p(X+q,Y+7,'x');
+      r(X+(f<0?-10:4),Y+(k?2:3),7,2,'w');p(X+f*10,Y+(k?4:5),'w');r(X+(f<0?-9:4),Y+(k?3:4),5,1,'l');r(X+(f<0?-9:7),Y+12,3,2,'P');p(X+f*10,Y+8,'c')}
+    p(X-4,Y+1,'c');p(X-3,Y+1,'c');p(X+2,Y+1,'c');p(X+3,Y+1,'c');
+    // المنخار
+    r(X-1,Y+5,3,7,'S');r(X+2,Y+6,1,6,'c');p(X-1,Y+8,'#e0c08c');p(X-1,Y+9,'#e0c08c');r(X-3,Y+11,7,3,'P');p(X-2,Y+11,'#e0c08c');r(X-2,Y+14,5,1,'c');
+    if(k){for(const f of [-1,1]){const x0=f<0?-10:3;r(X+x0,Y+5,8,1,'k');r(X+x0,Y+11,8,1,'k');r(X+x0,Y+6,1,5,'k');r(X+x0+7,Y+6,1,5,'k');p(X+x0+1,Y+7,'i')}r(X-2,Y+7,5,1,'k');p(X-11,Y+7,'k');p(X+11,Y+7,'k')}
+    if(!k)for(let y=10;y<=28;y++){const h=y<14?12:y<19?12:y<22?11:y<24?9:y<26?7:y<27?5:3,n=y<13?10:y<16?9:0;for(let x=-h;x<=h;x++)if(Math.abs(x)>=n)p(X+x,Y+y,(x*3+y*5+90)%8==0?'l':x>h-2?'l':'w')}
+    // الشوارب والتمّ
+    r(X-4,Y+17,9,3,k?'S':'w');r(X-2,Y+18,5,1,'d');r(X-1,Y+19,3,1,'r');
+    for(const f of [-1,1]){const q=(a,b,y,c)=>{for(let x=a;x<=b;x++)p(X+f*x,Y+y,c)};q(1,6,14,'w');q(0,9,15,'w');q(1,11,16,'w');q(3,k?12:9,17,k?'l':'l');if(k){q(11,13,15,'w');q(12,14,14,'w');q(13,14,13,'w');q(13,13,12,'l')}else q(8,11,17,'w')}
+    p(X,Y+15,'l');p(X,Y+16,'l');
+    if(k){r(X-3,Y+20,7,1,'c');
+      for(let y=-17;y<=0;y++){const h=Math.round(9+(y+17)*.2);for(let x=-h;x<=h;x++)p(X+x,Y+y,y==-17?'d':x>h-5?'d':x<-h+3&&y>-15?'o':'r')}r(X-12,Y,25,1,'d');
+      r(X-1,Y-19,3,2,'k');r(X+1,Y-19,11,1,'k');r(X+10,Y-18,3,2,'k');r(X+11,Y-16,3,3,'k');r(X+10,Y-13,5,1,'y');for(let i=0;i<5;i+=1)r(X+10+i,Y-12,1,i%2?8:9,i%2?'q':'k')}
+  });
+  const cup=(x,y)=>o((p,r,a)=>a(X+x,y,`iiiiiii irrrrdi .orrdi. .irrdi. .irrdi. irrrrdi irrrrdi .iiiii.`)),cup2=(x,y)=>o((p,r,a)=>a(X+x,y,`wDDDDDDw.. wwwwwwwwww wBwyBwye.w wwBwwBwww. .wwwwwe... ..GGGG....`)),hand=(x,y,t)=>o((p,r,a)=>a(X+x,y,t));
+  if(!k){ // كاسة شاي بإيد، ومسبحة بالتانية
+    o(p=>limb(p,[[15,162],[19,175],[16,183]],3,'w','e'));hand(11,184,`.SSSSS. SSSSSSc SSSSSSc ScScSc. .c.c.c.`);
+    const b=[[11,188],[9,190],[8,192],[8,195],[9,198],[11,200],[13,201],[15,200],[17,198],[18,195],[18,192],[17,190]];o(p=>b.forEach(([x,y],i)=>{p(X+x,y,i%4==1?'y':'f');p(X+x+1,y,'n')}));o((p,r)=>{r(X+13,203,1,2,'y');r(X+12,205,3,4,'f');r(X+13,205,1,4,'y')});
+    o(p=>limb(p,[[-15,162],[-20,176],[-11,174]],3,'w','e'));cup(-12,160);hand(-13,168,`.SSSSSS. SSSSSSSc ScccccSc SSSSSSSc .cccccc.`);
+    a(X-10,155,`.l... l.... .l... ..l..`)}
+  else{ // إيد ع الركبة، والتانية: اسمع هالقصة
+    o(p=>limb(p,[[-15,162],[-19,175],[-16,183]],3,'w','e'));hand(-19,184,`.SSSSS. SSSSSSc SSSSSSc ScScSc. .c.c.c.`);
+    o(p=>limb(p,[[15,162],[21,176],[22,169]],3,'w','e'));cup2(16,157);hand(18,164,`.SSSSS.. SSSSSSSc ScccccSc SSSSSSSc .ccccc..`)}
+};
+const teaCup=(x,y)=>(p,r,a,o)=>{o((p,r,a)=>{a(x-6,y-2,`wwwwwwwwwwwww .eGGeeeeeGGe.`);a(x-3,y-13,`iiiiiii i.....i irrrrdi iorrrdi .irrdi. .iordi. .irrdi. iorrrdi irrrrdi irrrrdi .iiiii.`.replace('i.....i','iwbbbbi'))})};
+// رفوف البوفيه وكل اللي عليها
+const buffetPx=(p,r,a,o)=>{
+  for(const y of [110,140])o((p,r)=>{r(-60,y,120,5,'n');r(-60,y,120,1,'L');r(-60,y+4,120,1,'D');for(let x=-56;x<58;x+=9)r(x,y+2,4,1,'D');for(const x of [-52,44]){r(x,y+5,5,2,'D');r(x+1,y+7,3,2,'D');p(x+2,y+9,'D')}for(let x=-58;x<60;x+=8)p(x,y+3,'y')});
+  // مرطبانات بهار: كركم، سمّاق، زعتر
+  [[-51,'f','y','n'],[-37,'d','r','k'],[-23,'v','g','e']].forEach(([x,c,l,d],n)=>o((p,r)=>{r(x-5,94,11,16,'i');for(let y=97;y<109;y++)for(let i=-4;i<=4;i++){if(y==97&&(i+n)%3)continue;const q=(i*7+y*11+n*3+200)%9;p(x+i,y,q==0?d:q<4?l:c)}r(x-4,95,9,2,'#b8ecf8');r(x-4,96,1,11,'w');r(x-3,96,1,3,'w');r(x+5,95,1,15,'b');r(x-5,109,11,1,'b');
+    r(x-5,90,11,4,'G');r(x-5,90,11,1,'y');r(x-5,93,11,1,'n');for(let i=-4;i<=4;i+=2)p(x+i,92,'n');r(x-1,88,3,2,'G');p(x-1,88,'y');
+    r(x-3,100,7,6,'w');r(x-3,105,7,1,'e');r(x-2,102,5,1,c);r(x-1,104,3,1,c)}));
+  // ركوات نحاس محفورة
+  [[-50,'G','n','y'],[-31,'L','D','o'],[-12,'G','n','y']].forEach(([x,c,d,h])=>{o((p,r)=>{for(let i=0;i<13;i++){const y=125-Math.round(i*.55);r(x+7+i,y,1,3,'D');p(x+7+i,y,'L')}r(x+6,124,3,4,'l');p(x+19,117,'y');p(x+19,118,'G')});
+    o((p,r)=>{const H=[7,7,6,5,5,5,6,7,8,8,9,9,9,9,8,8,7];H.forEach((w,y)=>{for(let i=-w;i<=w;i++)p(x+i,123+y,i>w-3?d:i<-w+2?h:c)});r(x-7,123,15,1,h);p(x-8,123,h);p(x-9,122,h);p(x-8,124,c);
+      for(let i=-6;i<=5;i++)p(x+i,130,i%2?d:h);for(let i=-7;i<=6;i++){p(x+i,136,d);if(i%3==0)p(x+i,133,d);if(i%3==1){p(x+i,132,d);p(x+i,134,d)}}r(x-6,132,2,4,'w');p(x-5,131,'w')});
+    o((p,r)=>{r(x-5,121,11,2,'D');r(x-4,120,8,1,'n');p(x-3,121,'L');p(x,120,'G');p(x+2,121,'L')});[[0,117],[1,116],[0,115],[-1,114],[0,113]].forEach(([i,y])=>{if(y>115)p(x+i-1,y,'l')})});
+};
+// السماور الفضي وبقلاوة بالفستق
+const counterPx=(p,r,a,o)=>{
+  o((p,r)=>{r(-68,179,137,9,'w');r(-68,185,137,3,'e');r(-68,187,137,1,'G');for(const [x,y] of [[-60,182],[-59,183],[-58,183],[-57,182],[-30,183],[-29,184],[-28,184],[4,181],[5,182],[6,182],[7,183],[8,183],[58,182],[59,183],[60,183],[61,182]])p(x,y,'l')});
+  const M=37;o((p,r)=>{r(M-1,133,3,2,'y');r(M-2,135,5,2,'G');p(M-2,135,'y');r(M-5,137,11,2,'G');r(M-5,137,11,1,'y')});
+  o((p,r)=>{for(let y=139;y<=175;y++){const w=y<148?Math.round(6+9*Math.sqrt(1-((148-y)/9.5)**2)):15;for(let x=-w;x<=w;x++){const t=x/w;p(M+x,y,t<-.86?'l':t<-.5?'w':t<-.34?'#b8ecf8':t<.3?'w':t<.62?((x+y)%2&&t<.45?'w':'l'):t<.88?'l':'x')}}
+    for(const y of [148,171]){r(M-15,y,31,2,'G');r(M-15,y,20,1,'y');r(M+11,y,5,2,'n');for(let x=-13;x<15;x+=4)p(M+x,y+1,'n')}
+    // نقش وساعة ضغط
+    for(let v=-6;v<=6;v++)for(let u=-6;u<=6;u++){const d=Math.hypot(u,v);if(d<6.3)p(M+u,160+v,d>5.2?'n':d>4.2?(u+v<0?'y':'G'):'w')}for(const [u,v] of [[0,-3],[3,0],[-3,0],[2,-2],[-2,-2]])p(M+u,160+v,'x');p(M,160,'k');p(M+1,159,'r');p(M+2,158,'r');p(M+1,160,'k');
+    for(const x of [-11,11])for(let y=153;y<169;y+=3){p(M+x,y,'x');p(M+x+1,y+1,'l')}
+    r(M-13,176,27,1,'x');r(M-14,177,5,2,'G');r(M+10,177,5,2,'G');r(M-14,177,5,1,'y')});
+  // الحنفية
+  o((p,r)=>{r(M-23,166,8,3,'G');r(M-23,166,8,1,'y');r(M-25,167,3,6,'G');p(M-25,167,'y');p(M-25,168,'y');r(M-20,162,1,4,'G');r(M-22,161,5,2,'r');p(M-22,161,'o')});
+  o((p,r)=>{r(M+16,157,3,2,'G');r(M+18,158,2,8,'G');r(M+16,165,3,2,'n');r(M+18,158,1,8,'y')});p(M-24,174,'b');p(M-24,176,'b');
+  // صدر البقلاوة
+  const Z=-29;o((p,r)=>{r(Z-25,175,51,2,'G');r(Z-25,175,51,1,'y');r(Z-22,177,45,1,'n');r(Z-9,178,19,1,'G');for(let x=-24;x<25;x+=3)p(Z+x,176,'n')});
+  const bak=(x,y)=>o((p,r)=>{for(let v=0;v<3;v++){const w=[3,5,4][v];r(x-w,y+v,w*2+1,1,v==1?'G':'y')}for(let v=3;v<7;v++)r(x-5,y+v,11,1,v%2?'n':'#e8d8a8');for(let v=3;v<7;v++)r(x+3,y+v,3,1,v%2?'D':'G');for(const [i,j] of [[-1,0],[1,0],[0,1],[-2,1],[2,1],[-1,2],[1,2]])p(x+i,y+j,(i+j)%2?'g':'v')});
+  for(const x of [-18,-6,6,18])bak(Z+x,168);for(const x of [-12,0,12])bak(Z+x,161);for(const x of [-6,6])bak(Z+x,154);
+  // وش البوفيه: شريط دهبي ونجوم
+  for(let x=-63;x<=62;x++){p(x,190,'y');p(x,191,'G');p(x,192,'d')}
+  for(let i=0;i<9;i++){const x=Math.round((-190+i*42.2+21)/3),q=(u,v,c)=>p(x+u,203+v,c);for(let v=-5;v<=5;v++)for(let u=-5;u<=5;u++){const A=Math.abs(u),B=Math.abs(v);if(Math.max(A,B)<3.5||A+B<5)q(u,v,Math.max(A,B)<1.5?'r':Math.max(A,B)<2.5||A+B<3.4?'w':'y')}
+    for(let k=0;k<=10;k++)for(const f of [-1,1])if(k<=7)p(x+f*k,213+Math.round(k*1.42),'y');for(let v=-3;v<=3;v++)for(let u=-2;u<=2;u++)if(Math.abs(u)*1.5+Math.abs(v)<3.6)p(x+u,229+v,Math.abs(u)+Math.abs(v)<1.5?'y':'r')}
+  r(-63,239,126,1,'G');r(-63,240,126,3,'V')};
+// زجاج معشّق: جص أبيض مفرّغ، وبكل فتحة قطعة قزاز صغيرة ملوّنة
+const mashPx=(p,r,a,o)=>{const C=97,out=(x,y,h)=>y>=C?Math.abs(x)<=h&&y<=128:Math.hypot(x,y-C)<=h+.4;
+  for(let y=78;y<=128;y++)for(let x=-18;x<=18;x++)if(out(x,y,17)){const A=Math.floor((Math.atan2(C-y,x)/Math.PI)*9);p(x,y,!out(x,y,14)?(y<C?(A%2?'w':'q'):(Math.floor((y-C)/4)%2?'w':'q')):!out(x,y,13)?'k':(x>11||y>126)?'e':'w')}
+  // w: قطعة قزاز وحواليها خيط جص
+  const Q=f=>{const n=new Map();f((x,y,c)=>n.set(x+','+y,c));for(const k of n.keys()){const [x,y]=k.split(',').map(Number);for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]])if(!n.has((x+i)+','+(y+j))&&out(x+i,y+j,12))p(x+i,y+j,'w')}for(const [k,c] of n){const [x,y]=k.split(',').map(Number);p(x,y,c)}};
+  // أرضية زرقا مقطّعة
+  for(let y=84;y<=126;y++)for(let x=-12;x<=12;x++)if(out(x,y,12)){const u=Math.abs(x);p(x,y,(u+y)%7==0||(y-u+70)%9==0?'w':y%3==0&&u%2?'b':(u+y)%7<4?'B':'N')}
+  // حاشية قطع زغيرة ملوّنة
+  const C4=[['r','o'],['g','v'],['y','G'],['b','B']];
+  for(let y=84;y<=126;y++)for(let x=-12;x<=12;x++){const d=y>=C?Math.abs(x):Math.hypot(x,y-C);if(!out(x,y,12)||(d<9.4&&y<124))continue;
+    if(d<10.2&&y<123){p(x,y,'w');continue}const t=y>=124?20+Math.abs(x)/4:y>=C?9+(y-C)/4:Math.abs(Math.atan2(x,C-y))/Math.PI*18,n=Math.floor(t),z=t-n;p(x,y,y==123||z<.24?'w':C4[n%4][d>11.3?1:0])}
+  r(-9,123,19,1,'w');
+  // وردة تمانية
+  for(let y=-9;y<=9;y++)for(let x=-9;x<=9;x++){const d=Math.hypot(x,y),q=((Math.atan2(y,x)/Math.PI*4+8.5)%8),f=Math.abs(q%1-.5),i=Math.floor(q);if(d>9.2)continue;p(x,C+y,d<1.6?'y':d<2.6?'w':d<8.2&&f<(d>7?.24:.37)?(i%2?(d>5.4?'y':'G'):(d>5.4?'o':'r')):d>7.4&&f>.42&&d<8.6?'g':'w')}
+  // زهور ومزهرية
+  Q(q=>{for(let y=108;y<118;y++)q(0,y,'g');for(const f of [-1,1]){[[1,116],[2,115],[3,114],[4,113],[5,112],[1,117],[2,117],[3,117],[4,116],[5,116],[6,115]].forEach(([x,y])=>q(f*x,y,'g'))}});
+  for(const f of [-1,1]){Q(q=>[[4,108],[6,108],[8,108],[4,109],[5,109],[6,109],[7,109],[8,109],[5,110],[6,110],[7,110],[6,111]].forEach(([x,y],i)=>q(f*x,y,i<3?'o':'r')));Q(q=>[[7,114],[8,113],[8,114],[8,115],[7,115]].forEach(([x,y],i)=>q(f*x,y,i?'y':'f')));Q(q=>[[7,119],[8,119],[7,120],[8,120],[7,121],[8,121]].forEach(([x,y],i)=>q(f*x,y,i<2?'g':'v')))}
+  Q(q=>[[0,107],[-1,108],[0,108],[1,108],[0,109]].forEach(([x,y],i)=>q(x,y,i==2?'y':'f')));
+  Q(q=>[2,4,4,3,2].forEach((w,y)=>{for(let x=-w;x<=w;x++)q(x,118+y,y==0||y==4?'y':Math.abs(x)<2?'r':x<0?'o':'d')}));
+};
+// آرمة خشب جوز مطعّمة صدف، شغل دمشقي. h نص العرض، y0 لـy1 الارتفاع، top: تاج محفور وسلاسل
+const signPx=(h,y0,y1,top)=>(p,r,a,o)=>{
+  const wood=(x,y)=>p(x,y,(x*3+y*17+600)%23<2?'D':'n'),star=(cx,cy)=>{for(let y=-5;y<=5;y++)for(let x=-5;x<=5;x++){const u=Math.abs(x),v=Math.abs(y),k=n=>Math.max(u,v)<n||u+v<n*1.42;if(k(4.2))p(cx+x,cy+y,k(1.3)?'y':k(2.3)?'r':k(3.3)?'w':'T')}};
+  if(top){for(const f of [-1,1])for(let y=20;y<y0;y++){const q=y%4;if(q==0)p(f*48,y,'y');else if(q==2){p(f*48-1,y,'y');p(f*48+1,y,'G')}else{p(f*48-1,y,'G');p(f*48+1,y,'n')}}
+    for(let x=-26;x<=26;x++){const u=Math.abs(x),t=Math.round(u<9?10-u*u*.05:u<20?6-(u-9)*.12:4.6-(u-20)*.8);for(let y=y0-t;y<y0;y++)y==y0-t?p(x,y,'y'):y==y0-t+1?p(x,y,'G'):wood(x,y)}
+    for(const f of [-1,1])[[11,-2],[12,-3],[13,-3],[14,-2],[15,-2],[16,-3],[17,-3],[18,-2],[19,-2],[20,-1]].forEach(([x,y])=>p(f*x,y0+y,'y'));star(0,y0-4)}
+  // طرف تحتاني مقوّس بخرز نحاس
+  for(let x=-h+4;x<=h-4;x++){const q=((x%12)+12)%12,d=Math.round(3.4*Math.sin(Math.PI*(q+.5)/12))+1;for(let y=0;y<d;y++)p(x,y1+1+y,y==d-1?'G':'D');if(q==5||q==6)p(x,y1+5,'y')}
+  for(let y=y0;y<=y1;y++)for(let x=-h;x<=h;x++){const u=h-Math.abs(x),e=Math.min(u,y-y0,y1-y);if(u+Math.min(y-y0,y1-y)<2)continue;
+    if(e==0)p(x,y,y==y0||x==-h?'L':'D');else if(e==1)wood(x,y);
+    else if(e<5){const side=u<Math.min(y-y0,y1-y),t=side?y-y0:x+h,b=e-2,q=t%8,k=Math.abs(q-4);p(x,y,q==0?(b==1?'r':'w'):k<=b+.5?'w':b==0?'T':k==4-0?'w':'D')}
+    else if(e==5)p(x,y,'G');else p(x,y,e==6?'#140c1c':(x*5+y*29+900)%41<3&&y%3==0?'D':'V')}
+  for(const f of [-1,1])for(const y of [y0+3,y1-3])star(f*(h-3),y)};
+const all=(...f)=>pxl((...q)=>f.forEach(g=>g(...q)));
+// من سوق الأنتيكا: صدر نحاس محفور فوق سيفين دمشقيين، ورفّ عليه دلّة وصندوق صدف وقزاز منفوخ
+const antiquePx=(p,r,a,o)=>{
+  o(p=>{for(let y=-17;y<=17;y++)for(let x=-17;x<=17;x++){const d=Math.hypot(x,y),A=Math.atan2(y,x)/Math.PI,g=n=>Math.abs(((A*n/2+n+.5)%1)-.5)*2,u=Math.abs(x),v=Math.abs(y),st=k=>Math.max(u,v)<k||u+v<k*1.42;if(d>15.6+(g(16)<.55?1:0))continue;
+    let c=d>15?'n':d>13.6?(x+y<-5?'w':x+y<6?'y':'G'):d>12.8?'n':d>9.8?(g(20)<.45||Math.abs(d-11.3)<.45?'n':'y'):d>9?'n':st(6.2)?(st(5.2)?(st(3.2)?(st(2)?'r':'w'):'T'):'n'):g(8)<.35?'n':'G';if(c=='y'&&x+y>9)c='G';p(x,112+y,c)}});
+  p(0,94,'l');
+  for(const f of [-1,1])o(p=>{for(let i=0;i<=120;i++){const t=i/120,x=-22+52*t,y=130-36*t+7*Math.sin(Math.PI*t),w=t>.9?1:t>.8?2:3;for(let k=0;k<w;k++)p(f*x,y+k,k==0?'w':k==2?'x':(i>>2)%3?'l':'x')}
+    for(let i=0;i<=9;i++)for(let k=0;k<3;k++)p(f*(-24-i),132+Math.round(i*.8)+k,i>7?'y':i%3==2?'G':k==2?'V':'D');for(let k=-3;k<=4;k++)p(f*(-23+Math.round(k*.5)),132+k,k<0?'y':'G');p(f*-23,131,'y')});
+  for(const f of [-1,1]){for(let i=0;i<7;i++)p(f*-33,143+i,i<2?'y':i%2?'r':'d');p(f*-32,145,'r');p(f*-32,147,'r');p(f*-34,146,'d');p(f*-34,148,'d')}
+  o((p,r)=>{r(-31,163,63,5,'n');r(-31,163,63,1,'L');r(-31,167,63,1,'D');for(let x=-29;x<=30;x+=4){p(x,165,'w');p(x+1,165,x%8?'r':'t');p(x+2,165,'w')}for(const x of [-25,22]){r(x,168,4,2,'n');r(x+1,170,2,2,'D')}});
+  // دلّة
+  o((p,r,a)=>a(-31,143,`
+......y.........
+.....GyG........
+.....yGG........
+....yyGGn.......
+...yyyGGGn......
+ww.nnnnnnn.nnn..
+yyyyyyGGGnnn.nn.
+.GyyywyGGn....n.
+...GywyGGn....n.
+...yywyGGGn...n.
+..yywyyGGGGn.nn.
+..ynGnGnGnGnnn..
+.yywyyGGGGGGn...
+.yywyyGGGGGGn...
+.yyyyyGGGGGGn...
+.nGnGnGnGnGnn...
+.yyyyGGGGGGnn...
+..yyyGGGGGnn....
+...nnnnnnnn.....
+..GGGGGGGGGn....`));
+  // صندوق صدف
+  o((p,r)=>{for(let y=0;y<4;y++)r(-10+(3-y>1?1:0),150+y,20-(3-y>1?2:0),1,y?'n':'L');r(-10,154,20,9,'n');r(-10,154,20,1,'V');for(let x=-9;x<9;x++){p(x,152,['w','r','w','T'][(x+12)%4]);p(x,156,(x+9)%2?'w':'D');p(x,161,(x+9)%2?'w':'D')}
+    for(const c of [-6,5])for(let v=-2;v<=2;v++)for(let u=-3;u<=3;u++){const q=Math.abs(u)+Math.abs(v);if(q<3.2)p(c+u,158.6+v|0,q<1?'r':q<2.1?'w':'G')}r(-1,153,2,4,'y');p(-1,155,'k');p(0,155,'k');r(9,154,1,9,'D')});
+  // قزاز دمشقي منفوخ
+  o((p,r)=>{[5,4,3,2,2,2,3,2,2,3,5,6,7,7,7,7,6,5,4,5].forEach((w,y)=>{for(let x=-w;x<=w;x++)p(23+x,143+y,y==6||y==19?(x<0?'y':'G'):x<-w+2?'b':x>w-2?'N':'B')});r(18,155,1,4,'i');p(19,154,'i');p(22,145,'i');for(let x=-5;x<=5;x+=2){p(23+x,156+(x+5)/2%2,'y')}for(let x=-4;x<=4;x+=4)p(23+x,159,'w')});
+};
 const ART={
 trivia:`<path d="M42 392 4 304M42 392l52-88" stroke="#7884a0" stroke-width="5"/><path d="M-2 298h10v10H-2zM90 298h10v10H90z" fill="#c0c8d8"/><path d="M22 392q0-16 20-16t20 16z" fill="#3c3038"/>
 <path d="M-104 612h16l-8 124h-14zM88 612h16l6 124H96z" fill="#502810"/><path d="M-100 676H100v9H-100z" fill="#502810"/><path d="M-134 392q0-6 6-6h256q6 0 6 6v216q0 8-8 8h-252q-8 0-8-8z" fill="#88481c"/><path d="M-134 392q0-6 6-6h256q6 0 6 6v4h-268z" fill="#c89838"/><path d="M-134 600h268v8q0 8-8 8h-252q-8 0-8-8z" fill="#502810"/>
@@ -76,7 +248,7 @@ trivia:`<path d="M42 392 4 304M42 392l52-88" stroke="#7884a0" stroke-width="5"/>
 <path d="M-24 432h58v62H-8l-14 14 2-14h-4z" fill="#fff6dc"/><text x="5" y="482" font-family="A8" font-size="58" text-anchor="middle" fill="#d8283c">؟</text><path d="M-101 428h16v5h-11v12h-5z" fill="#fff6dc"/>
 <path d="M66 404h58V594H66z" fill="#502810"/>${[436,488].map((y,i)=>`<circle cx="95" cy="${y}" r="21" fill="#c89838"/><circle cx="95" cy="${y}" r="16" fill="#fff6dc"/><circle cx="95" cy="${y}" r="9" fill="#c0c8d8"/><path d="${i?`M93 ${y-2}h14v5H93z`:`M93 ${y-15}h5v15h-5z`}" fill="#140c1c"/>`).join('')}${[0,1,2,3,4,5].map(i=>`<path d="M74 ${520+i*9}h42v4H74z" fill="#c89838"/>`).join('')}<path d="M74 577h12v9H74z" fill="#d8283c"/><path d="M92 577h24v9H92z" fill="#c0c8d8"/>`,
 stage:`<path d="M-160 700h320l26 60h-372z" fill="#8c1c27"/><path d="M-186 760h372v22h-372z" fill="#6a121b"/><path d="M-90 380q90-70 180 0v300H-90z" fill="#5b2f1a"/><path d="M-70 396q70-52 140 0v190H-70z" fill="#0c6b70"/><path d="M0 372l14 34 36 3-28 24 9 36-31-20-31 20 9-36-28-24 36-3z" fill="#ffd23f"/><rect x="-100" y="586" width="200" height="40" rx="12" fill="#c22a35"/><rect x="-100" y="608" width="200" height="18" rx="9" fill="#971d27"/><path d="M-110 520h30v110h-30zM80 520h30v110H80z" fill="#7a4122"/><path d="M-88 626h20v76h-20zM68 626h20v76H68z" fill="#4c2614"/><path d="M-52 590q0-14 12-14h80q12 0 12 14v8h-104z" fill="#c89838"/><path d="M-44 578h88v5h-88z" fill="#ffcc33"/><g transform="translate(0 577) scale(1.45)">${fezArt}</g><g transform="translate(140 700)"><path d="M0-120v110" stroke="#caa04a" stroke-width="7"/><path d="M-26 0 0-14 26 0" stroke="#caa04a" stroke-width="7" fill="none"/><path d="M-36-150l36 14 36-14v32l-36 14-36-14z" fill="#fff4d6"/><path d="M0-136v32" stroke="#caa04a" stroke-width="2"/></g>`,
-kitchen:`<path d="M-180 330h360v14h-360zM-180 420h360v14h-360z" fill="#5b2f1a"/>${[-150,-110,-70].map((x,i)=>`<path d="M${x-14} 330v-46h28v46z" fill="${['#e0a100','#c22a35','#8be04e'][i]}"/><rect x="${x-16}" y="276" width="32" height="10" rx="3" fill="#ffe9b8"/>`).join('')}${[0,46,92,138].map(x=>glass(x+8,328,.8)).join('')}${[[-152,'#c89838','#88481c','#ffcc33'],[-95,'#a05840','#783c30','#ff8868'],[-38,'#c89838','#88481c','#ffcc33']].map(([x,c,d,l])=>`<g transform="translate(${x} 420)"><path d="M9-46 38-62l4 7L12-36z" fill="#502810"/><path d="M8-46l8-4 4 8-9 5z" fill="#c0c8d8"/><path d="M-16 0Q-25-16-12-34L-19-50H13l-3 16Q23-16 14 0z" fill="${c}"/><path d="M4-34h6Q23-16 14 0H4Q13-16 4-34z" fill="${d}"/><path d="M-20-52h34v6h-34z" fill="${l}"/><path d="M-13-36h24v5h-24z" fill="${d}"/><path d="M-14-25h5l-3 16h-5z" fill="#fff6dc"/><path d="M-12-52q12-9 22 0z" fill="#502810"/></g>`).join('')}<path d="M-190 560h380v170h-380z" fill="#c22a35"/><path d="${[...Array(9)].map((_,i)=>`M${-190+i*42.2} 730v-60l21-30 21 30v60z`).join('')}" fill="#971d27"/><path d="M-204 538h408v26h-408z" fill="#f4f0e2"/><path d="M-204 554h408v10h-408z" fill="#cfc6ab"/><g transform="translate(110 538)"><path d="M-46 0v-90q46-34 92 0V0z" fill="#e9e9ee"/><path d="M18-104q16 4 28 14V0H18z" fill="#b9bcc7"/><path d="M-14-106h28v-16h-28z" fill="#caa04a"/><path d="M-46-34h-22v14" stroke="#caa04a" stroke-width="8" fill="none"/></g><g transform="translate(-80 538)"><ellipse cx="0" cy="-4" rx="74" ry="12" fill="#caa04a"/>${[-46,-23,0,23,46].map(x=>`<path d="M${x-12}-6l12-20 12 20z" fill="#e8b04a"/><circle cx="${x}" cy="-26" r="4" fill="#7dbb3c"/>`).join('')}${[-34,-11,12,35].map(x=>`<path d="M${x-12}-20l12-20 12 20z" fill="#d99a35"/>`).join('')}</g>`,
+kitchen:`<path d="M-190 560h380v170h-380z" fill="#d8283c"/><path d="${[...Array(9)].map((_,i)=>`M${-190+i*42.2} 730v-60l21-30 21 30v60z`).join('')}" fill="#8c1430"/><g transform="translate(-1 0)">${all(buffetPx,...[4,20,36,52].map(x=>teaCup(x,110)),counterPx)}</g>`,
 tawla:tawlaArt(),
 cards:`${chair(-150,650,1,'#0c6b70')}${chair(150,650,-1,'#0c6b70')}<g transform="translate(-1 0)">${cardTablePx()}${sheetPx()}${[0,1,2,3].map(i=>cardPx(-35+i*17,[180,177,177,180][i],i)).join('')}${teaPx()}</g>`,
 map:`<rect x="-184" y="316" width="368" height="336" rx="6" fill="#5b2f1a"/><rect x="-170" y="330" width="340" height="308" fill="#bfe6e4"/><g transform="translate(-160 345) scale(.32)">${GEO.g.map((g,i)=>`<path d="${g.d}" fill="${['#e8a93a','#d95d39','#f0cf7a','#7fb069'][i%4]}" stroke="#fff" stroke-width="5"/>`).join('')}</g><g transform="translate(110 610)"><path d="M0 0q-22-30-22-48a22 22 0 0 1 44 0Q22-30 0 0z" fill="#c22a35"/><circle cy="-48" r="8" fill="#fff"/></g>`,
@@ -90,9 +262,7 @@ salfe:`<path d="M-186 660V356Q-186 262 0 226 186 262 186 356V660z" fill="#fff6dc
 <path d="M-8 694h16l-4-92h-8z" fill="#e8d8a8"/><path d="M-14 690h28v8h-28z" fill="#fff6dc"/><path d="M-9 640H9v8H-9z" fill="#d08c78"/><path d="M-44 586h88q-6 20-34 22h-20q-28-2-34-22z" fill="#fff6dc"/><path d="M-38 586h76v6h-76z" fill="#58b8f8"/><g class="w" fill="none" stroke="#c9f3ff" stroke-width="5" stroke-linecap="round"><path d="M0 580q-10-60-60-10v90"/><path d="M0 580q10-60 60-10v90"/><path d="M0 580v-60"/></g>`,
 wheel:`<path d="M-20 480h40l40 260H-60z" fill="#5b2f1a"/><path d="M-90 730h180v24H-90z" fill="#4c2614"/><circle cy="470" r="150" fill="#5b2f1a"/>${[...Array(10)].map((_,i)=>{const a=i*36*Math.PI/180,b=(i+1)*36*Math.PI/180,r=136;return `<path d="M0 470L${r*Math.cos(a)} ${470+r*Math.sin(a)}A${r} ${r} 0 0 1 ${r*Math.cos(b)} ${470+r*Math.sin(b)}z" fill="${['#c22a35','#ffd23f','#0c8a90','#f4f0e2','#ff9b42'][i%5]}"/>`}).join('')}<circle cy="470" r="26" fill="#1c1c22"/><circle cy="470" r="12" fill="#caa04a"/><path d="M0 342l-18-40h36z" fill="#1c1c22"/>`,
 bell:`<path d="M-170 560h340v24h-340z" fill="#fff6dc"/><path d="M-160 584h320v150h-320z" fill="#0c5c68"/><path d="M-160 584h320v14h-320z" fill="#083844"/>${[-120,-40,40,120].map((x,i)=>`<path d="M${x} 612l26 34-26 34-26-34z" fill="${i%2?'#ffcc33':'#d8283c'}"/><path d="M${x} 630l12 16-12 16-12-16z" fill="#fff6dc"/>`).join('')}<path d="M-150 540h70v20h-70z" fill="#502810"/><path d="M-140 516h50v24h-50z" fill="#d8283c"/><path d="M-140 516h50v8h-50z" fill="#ff8868"/><path d="M80 540h70v20H80z" fill="#502810"/><path d="M90 516h50v24H90z" fill="#58b8f8"/><path d="M90 516h50v8H90z" fill="#b8ecf8"/><path d="M-10 330h20v30h-20z" fill="#88481c"/><path d="M-66 500q10-20 10-70 0-66 56-72 56 6 56 72 0 50 10 70z" fill="#ffcc33"/><path d="M20 362q36 14 36 68 0 50 10 70H30q6-60-10-138z" fill="#c89838"/><path d="M-36 390q-8 30-8 70h12q0-40 8-70z" fill="#fff6dc"/><path d="M-76 498H76v18H-76z" fill="#c89838"/><circle cy="526" r="13" fill="#88481c"/><path d="M-80 330h160v14H-80z" fill="#502810"/><path d="M-80 330h14v230h-14zM66 330h14v230H66z" fill="#88481c"/>`,
-bench:`<path d="M-180 340h130v12h-130z" fill="#502810"/><g transform="translate(-115 340)"><path d="M-46-56h92V0h-92z" fill="#88481c"/><path d="M-38-48h44v40h-44z" fill="#f0d890"/><path d="M-30-40h28v5h-28zM-30-30h28v5h-28zM-30-20h28v5h-28z" fill="#502810"/><circle cx="26" cy="-36" r="9" fill="#ffcc33"/><circle cx="26" cy="-14" r="7" fill="#fff6dc"/><path d="M30-56 60-100" stroke="#c0c8d8" stroke-width="6"/></g><path d="M-190 590h380v26h-380z" fill="#88481c"/><path d="M-180 616h20v110h-20zM160 616h20v110h-20z" fill="#502810"/><path d="M-190 470h16v120h-16zM174 470h16v120h-16zM-190 470h380v14h-380z" fill="#502810"/>${[-150,-90,-30,30,90,150].map((x,i)=>`<path d="M${x-28} 490h56v62h-56z" fill="${['#d8283c','#0c5c68','#c89838'][i%3]}"/><path d="M${x} 500l18 21-18 21-18-21z" fill="#fff6dc"/>`).join('')}<path d="M-184 560h368v32h-368z" fill="#8c1430"/><path d="M-184 560h368v8h-368z" fill="#d8283c"/>${[[-82,'#c0c8d8','#7884a0'],[82,'#38b048','#1c6c38']].map(([x,h,c],i)=>`<g transform="translate(${x} 0)"><path d="M-46 640h27v70h-27zM19 640h27v70H19z" fill="#281c28"/><path d="M-52 706q0-8 8-8h22q6 0 6 8v18h-36zM16 706q0-8 6-8h22q8 0 8 8v18H16z" fill="#88481c"/><path d="M-52 718h36v8h-36zM16 718h36v8H16z" fill="#502810"/><path d="M-42 572V500q0-26 42-26t42 26v72z" fill="${c}"/><path d="M-3 482h6v72h-6z" fill="${h}"/><path d="M-42 552h84v10h-84z" fill="${i?'#d8283c':'#c89838'}"/>
-<path d="M-42 562h84q18 18 20 48 0 34-20 38H20Q4 644 0 606-4 644-20 648h-22q-20-4-20-38 2-30 20-48z" fill="#3c3038"/><path d="M-3 566h6v42h-6z" fill="#140c1c"/><path d="M-54 634q22 12 46-4l-4 13q-4 5-9 5h-21q-9-3-12-14zM54 634q-22 12-46-4l4 13q4 5 9 5h21q9-3 12-14z" fill="#140c1c"/>
-<path d="M-38 492q-18 10-19 40l4 40h16l-2-38 6-20zM38 492q18 10 19 40l-4 40H37l2-38-6-20z" fill="${h}"/><path d="M-55 570h20v14q-10 6-20 0zM35 570h20v14q-10 6-20 0z" fill="#c8a070"/><path d="M-26 424h52v44q-2 14-26 14t-26-14z" fill="#c8a070"/><path d="M-26 456h6q2 14 20 14t20-14h6v14q-2 20-26 22-24-2-26-22z" fill="#fff6dc"/><path d="M-17 431h12v3h-12zM5 431h12v3H5z" fill="#fff6dc"/><path d="M-14 437h6v6h-6zM8 437h6v6H8z" fill="#140c1c"/><path d="M-3 440h6v11h-6z" fill="#a87c54"/><path d="M-15 452h30v6h-30z" fill="#fff6dc"/><path d="M-6 461h12v4H-6z" fill="#8c1430"/>${i?'<path d="M-19 384h38l8 43h-54z" fill="#d8283c"/><path d="M9 384h10l8 43H14z" fill="#8c1430"/><path d="M-19 382h38v5h-38z" fill="#8c1430"/><path d="M-2 379h24q6 3 6 12v6h-6v-10H-2z" fill="#140c1c"/><path d="M21 396h9v18h-9z" fill="#140c1c"/>':'<path d="M-32 404h64v26h-64zM-32 430h10v46h-10zM22 430h10v46H22z" fill="#fff6dc"/><path d="M-32 420h64v8h-64z" fill="#140c1c"/>'}</g>`).join('')}<g transform="translate(0 610)">${glass(0,-20,.9)}</g>`,
+bench:`<path d="M-180 340h130v12h-130z" fill="#502810"/><g transform="translate(-115 340)"><path d="M-46-56h92V0h-92z" fill="#88481c"/><path d="M-38-48h44v40h-44z" fill="#f0d890"/><path d="M-30-40h28v5h-28zM-30-30h28v5h-28zM-30-20h28v5h-28z" fill="#502810"/><circle cx="26" cy="-36" r="9" fill="#ffcc33"/><circle cx="26" cy="-14" r="7" fill="#fff6dc"/><path d="M30-56 60-100" stroke="#c0c8d8" stroke-width="6"/></g><g transform="translate(-1 0)">${all(sofaPx,oldPx(-29,0),oldPx(29,1),teaCup(0,199))}</g>`,
 arcade:`<path d="M-124 740V572l10-34V292q0-18 18-18H96q18 0 18 18v246l10 34v168z" fill="#ffcc33"/><path d="M-116 734V574l10-34V294q0-12 12-12H94q12 0 12 12v246l10 34v160z" fill="#0c5c68"/>
 <path d="M-96 292H96v58H-96z" fill="#140c1c"/><path d="M-90 298H90v46H-90z" fill="#d8283c"/><path d="M-90 298H90v6H-90z" fill="#ff8868"/><text x="0" y="337" font-family="A8" font-size="44" text-anchor="middle" fill="#fff6dc">أتاري</text>
 <path d="M-96 358H96l8 156h-208z" fill="#083844"/><path d="M-80 370H80v130H-80z" fill="#140c1c"/><path d="M-72 378H72v114H-72z" fill="#102450"/><path d="M-72 386h22v8h-22zM-44 386h10v8h-10z" fill="#fff6dc"/><path d="M46 386h8v8h-8zM58 386h8v8h-8z" fill="#d8283c"/>
@@ -131,12 +301,11 @@ for(let i=0;i<4;i++)p(9-i,57+i,'#3c3038');
 r(-15,61,31,1,L);r(-15,62,31,1,G);r(-14,63,29,1,D);r(-12,64,25,1,W);
 });
 const PROP={
-win:`<g transform="translate(0 520)"><path d="M-46-134v-46q0-40 46-60 46 20 46 60v46z" fill="#fff6dc"/><path d="M-34-140v-38q0-30 34-46 34 16 34 46v38z" fill="#502810"/><path d="M-28-144v-32q0-24 25-38v26l-10 14zM28-144v-32q0-24-25-38v26l10 14z" fill="#2858a8"/><path d="M0-198l14 18-14 18-14-18z" fill="#ffcc33"/><path d="M-26-144l14-26 9 11v15zM26-144l-14-26-9 11v15z" fill="#d8283c"/><path d="M0-187l6 7-6 7-6-7z" fill="#fff6dc"/>
-<path d="M-70-136H70v26H-70z" fill="#fff6dc"/>${[-3,-2,-1,0,1,2,3].map(i=>i%2?'':`<path d="M${i*20-8}-110h16l${2+i*1.6}-26h-20z" fill="#3c3038"/>`).join('')}<path d="M-70-110H70V0H-70z" fill="#e8d8a8"/><path d="M-42-110h84V-4h-84z" fill="#502810"/><path d="M-36-104h72V-6h-72z" fill="#c89838"/><path d="M-36-104h72v46h-72z" fill="#ffcc33"/>${[-24,-8,8,24].map(x=>`<path d="M${x-2}-104h5V-6h-5z" fill="#140c1c"/>`).join('')}${[-84,-60,-36].map(y=>`<path d="M-36 ${y}h72v5h-72z" fill="#140c1c"/>${[-24,-8,8,24].map(x=>`<path d="M${x-4} ${y-2}h9v9h-9z" fill="#140c1c"/>`).join('')}`).join('')}
+win:`<g transform="translate(-1 0)">${all(mashPx)}</g><g transform="translate(0 520)"><path d="M-70-136H70v26H-70z" fill="#fff6dc"/>${[-3,-2,-1,0,1,2,3].map(i=>i%2?'':`<path d="M${i*20-8}-110h16l${2+i*1.6}-26h-20z" fill="#3c3038"/>`).join('')}<path d="M-70-110H70V0H-70z" fill="#e8d8a8"/><path d="M-42-110h84V-4h-84z" fill="#502810"/><path d="M-36-104h72V-6h-72z" fill="#c89838"/><path d="M-36-104h72v46h-72z" fill="#ffcc33"/>${[-24,-8,8,24].map(x=>`<path d="M${x-2}-104h5V-6h-5z" fill="#140c1c"/>`).join('')}${[-84,-60,-36].map(y=>`<path d="M-36 ${y}h72v5h-72z" fill="#140c1c"/>${[-24,-8,8,24].map(x=>`<path d="M${x-4} ${y-2}h9v9h-9z" fill="#140c1c"/>`).join('')}`).join('')}
 ${[-1,1].map(f=>`<g transform="scale(${f} 1)"><path d="M42-112h27V0H42z" fill="#88481c"/><path d="M47-106h17v44H47zM47-54h17v46H47z" fill="#502810"/><path d="M55-100l6 16-6 16-5-16zM55-48l6 17-6 17-5-17z" fill="#c89838"/></g>`).join('')}<path d="M-78-6H78V10H-78z" fill="#fff6dc"/><path d="M-78 5H78v5H-78z" fill="#c8a070"/></g>${tin(-44)}${stool(48)}`,
 oud:`<g transform="translate(0 520)">${arch(62,142,'#c89838')}${arch(50,138,'#083844')}<path d="M-50-8H50V0H-50z" fill="#88481c"/><path d="M-5-160H7L32-178l-5-9L4-172z" fill="#301408"/>${[[10,-178,6,-187],[18,-184,14,-193],[17,-164,22,-156],[25,-170,30,-162]].map(([a,b,c,d])=>`<path d="M${a} ${b}L${c} ${d}" stroke="#ffcc33" stroke-width="4"/>`).join('')}<path d="M-6-162H7V-94H-6z" fill="#502810"/><path d="M0-8C-46-8-46-62-8-110H8C46-62 46-8 0-8z" fill="#88481c"/><path d="M0-13C-38-13-39-60-6-105H6C39-60 38-13 0-13z" fill="#f0d890"/><path d="M6-105C39-60 38-13 0-13 26-24 24-66 3-105z" fill="#c89838"/><circle cy="-66" r="13" fill="#88481c"/><circle cy="-66" r="9" fill="#140c1c"/><circle cx="-16" cy="-45" r="5" fill="#140c1c"/><circle cx="16" cy="-45" r="5" fill="#140c1c"/><path d="M-9-48H9l3 12-12 7-12-7z" fill="#88481c"/><path d="M-14-26h28v6h-28z" fill="#502810"/><path d="M-3-160h2V-24h-2zM3-160h2V-24H3z" fill="#fff6dc"/></g><g transform="translate(-30 740)"><path d="M-28 0q-14-60 14-78v-24h28v24q28 18 14 78z" fill="#c89838"/><path d="M4-98h10v20q28 18 14 78H10q12-50-6-98z" fill="#88481c"/><path d="M-16-108h32v10h-32z" fill="#ffcc33"/></g>${tin(44,'#ff8868')}`,
 // قانون: شبه منحرف، رقمة جلد ع اليسار، والمفاتيح ع الضلع المايل
-qanun:`${[[-34,330,'#58b8f8'],[30,352,'#d8283c'],[-28,412,'#ffcc33']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="30" fill="#fff6dc"/><circle cx="${x}" cy="${y}" r="21" fill="${c}"/><path d="M${x} ${y-14}l12 14-12 14-12-14z" fill="#fff6dc"/><path d="M${x-3} ${y-3}h6v6h-6z" fill="#140c1c"/>`).join('')}<g transform="translate(0 640)"><path d="M-84 0H84v14H-84z" fill="#88481c"/><path d="M-84 0H84v5H-84z" fill="#c89838"/><path d="M-76 14H76v18H-76z" fill="#502810"/>${[-60,-36,-12,12,36,60].map((x,i)=>`<path d="M${x} 15l9 8-9 8-9-8z" fill="${i%2?'#fff6dc':'#18a0a0'}"/>`).join('')}<path d="M-76 32h12l-4 68h-10zM64 32h12l2 68H68z" fill="#502810"/><path d="M-72 72H72v8H-72z" fill="#502810"/>
+qanun:`<g transform="translate(-2 0)">${all(antiquePx)}</g><g transform="translate(0 640)"><path d="M-84 0H84v14H-84z" fill="#88481c"/><path d="M-84 0H84v5H-84z" fill="#c89838"/><path d="M-76 14H76v18H-76z" fill="#502810"/>${[-60,-36,-12,12,36,60].map((x,i)=>`<path d="M${x} 15l9 8-9 8-9-8z" fill="${i%2?'#fff6dc':'#18a0a0'}"/>`).join('')}<path d="M-76 32h12l-4 68h-10zM64 32h12l2 68H68z" fill="#502810"/><path d="M-72 72H72v8H-72z" fill="#502810"/>
 <path d="M-90-2V-92H2L92-22V-2z" fill="#88481c"/><path d="M-84-14V-86H0L82-22V-14z" fill="#f0d890"/><path d="M-90-10H92V-2H-90z" fill="#502810"/>${[...Array(11)].map((_,i)=>`<path d="M${-82+i*16}-9h8v6h-8z" fill="${i%2?'#fff6dc':'#c89838'}"/>`).join('')}<path d="M-84-86h22v72h-22z" fill="#fff6dc"/><path d="M-84-69h22v4h-22zM-84-51h22v4h-22zM-84-33h22v4h-22z" fill="#88481c"/><path d="M-66-88h6v76h-6z" fill="#502810"/>${[[-26,-58],[10,-34],[-30,-30]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i?8:11}" fill="#88481c"/><circle cx="${x}" cy="${y}" r="${i?3:5}" fill="#140c1c"/>`).join('')}${[0,1,2,3,4,5].map(i=>`<path d="M-60 ${-79+i*11}H${(8+i*14).toFixed(0)}v3H-60z" fill="#c89838"/>`).join('')}<path d="M-2-92H8L92-28v10z" fill="#502810"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M${6+i*12} ${-98+i*9.4}h6v11h-6z" fill="#ffcc33"/>`).join('')}</g>`,
 tree:`<g transform="translate(0 740)"><path d="M-44-80h88l-12 80h-64z" fill="#0c5c68"/><path d="M14-80h30l-12 80H12z" fill="#083844"/><path d="M-48-88h96v16h-96z" fill="#18a0a0"/><path d="M-34-50l12-14 12 14-12 14zM-6-50l12-14 12 14-12 14z" fill="#fff6dc"/><path d="M-9-230H9v144H-9z" fill="#88481c"/><circle cx="-34" cy="-250" r="44" fill="#1c6c38"/><circle cx="36" cy="-246" r="42" fill="#1c6c38"/><circle cy="-296" r="48" fill="#38b048"/><circle cx="-16" cy="-244" r="34" fill="#38b048"/>${[[-52,-240],[-20,-280],[22,-306],[44,-256],[4,-236],[-34,-310],[30,-222]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="#f07818"/><path d="M${x-5} ${y-7}h5v5h-5z" fill="#ffcc33"/>`).join('')}</g>`,
 clock:`<g transform="translate(-2 276)">${clockPx()}</g>${stool(-40)}${tin(44)}`,
