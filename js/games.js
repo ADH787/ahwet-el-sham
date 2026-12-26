@@ -73,7 +73,7 @@ document.addEventListener('pointerdown',e=>{if(e.target.id=='dc'){e.preventDefau
 // ===== الأتاري =====
 Views.arcade=()=>{Core.stop();const b=store.get('best',{});Core.show(()=>L('زاوية الأتاري','ركن الأتاري'),()=>hero('arcade',L('الفيشة بليرة قديمة، وممنوع الضرب ع الماكينة.','جرّب ألعاب الأركيد، والنقاط لفريقك.'))+menu([
 ['catch','',L('الحق الكاسة!','التقط الكأس!'),L('لقّط الشاي ع الصينية، وهرّب من القباقيب','التقط كؤوس الشاي وتجنب القباقيب')+(b.catch?` · ${L('أعلى نتيجة','الأعلى')} ${b.catch}`:'')],
-['snake','',L('خرطوم الأركيلة','خرطوم الأركيلة'),L('كل تفاحة بتطوّلو. لا تلفّ ع حالك','كل تفاحة تطيله، فلا تصطدم بنفسك')+(b.snake?` · ${L('أعلى نتيجة','الأعلى')} ${b.snake}`:'')],...Brain.menuRows(b)]))};
+['snake','',L('خرطوم الأركيلة','خرطوم الأركيلة'),L('كل تفاحة بتطوّلو. لا تلفّ ع حالك','كل تفاحة تطيله، فلا تصطدم بنفسك')+(b.snake?` · ${L('أعلى نتيجة','الأعلى')} ${b.snake}`:'')],])+Brain.GROUPS.map(([t,l])=>`<h3 class="mgr">${L2(t)}</h3>${menu(Brain.menuRows(b,'arcade',l))}`).join(''))};
 const ctx=c=>{const x=c.getContext('2d');x.setTransform(2.5,0,0,2.5,0,0);x.imageSmoothingEnabled=false;return x},im_=k=>sprC[k]||(sprC[k]=Object.assign(new Image(),{src:IMG[k]}));
 const dr=(x,r,X,Y)=>{const c=spr(up(r));x.drawImage(c,Math.round(X*2.5)/2.5,Math.round(Y*2.5)/2.5,c.width/2.5,c.height/2.5)};
 const sprC={},spr=r=>sprC[r]||(()=>{const R=r.trim().split('\n'),c=document.createElement('canvas');c.width=Math.max(...R.map(x=>x.length));c.height=R.length;const x=c.getContext('2d');R.forEach((l,j)=>[...l].forEach((k,i)=>{if(k!='.'){x.fillStyle=PAL[k];x.fillRect(i,j,1,1)}}));return sprC[r]=c})();

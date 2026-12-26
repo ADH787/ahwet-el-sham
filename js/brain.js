@@ -75,21 +75,29 @@ hanoi(r){let n,p,pk,won;const mk=()=>{n=3+Math.min(3,r.lv);p=[range(n).map(i=>n-
 flags(r){let c,o,a=null,q=shuffle(FLAGS);const mk=()=>{a=null;if(!q.length)q=shuffle(FLAGS);c=q.pop();const same=shuffle(FLAGS.filter(f=>f!=c&&f[1]==c[1])),k2=shuffle(FLAGS.filter(f=>f[1]==NEAR[c[1]])),rest=shuffle(FLAGS.filter(f=>f!=c));o=shuffle([c,...[...new Set([...same,...k2,...rest])].slice(0,3)])};mk();
   return{sol:()=>a==null?o.indexOf(c):null,html:()=>`<svg class="flg" viewBox="0 0 60 40" role="img" aria-label="${L('علم','علم')}">${c[2]}</svg><div class="opts">${o.map((f,i)=>cell(i,f[0],a==null?'':f==c?'yes':a==i?'no':'')).join('')}</div>`,
   on(v){if(a!=null||!o[v])return;a=+v;const ok=o[v]==c;ok?r.add(20):r.bad(10);r.later(()=>{mk();r.draw()},ok?350:1100)}}}};
+Object.assign(BR,Brain2.BR);Object.assign(G,Brain2.make({rnd,range,grid,cell,near4,PC}));
 const solveCats=(n,z)=>{let out;const go=(r,cols,zs,p,l)=>{if(out)return;if(r==n){out=l;return}for(let k=0;k<n;k++){const y=z[r*n+k];if(cols>>k&1||zs>>y&1||r&&Math.abs(p-k)<2)continue;go(r+1,cols|1<<k,zs|1<<y,k,[...l,k])}};go(0,0,0,-9,[]);return out};
 
 let cur=null;
 // where: بأي صفحة مفتوحة. redraw بتنادى لما تتغير الرسمة
-const start=(k,where,redraw)=>{const r={k,lv:0,n:0,off:false,draw(){if(!r.off&&Core.open==where&&cur==r)redraw()},later(f,ms){setTimeout(()=>{if(!r.off)f()},ms)},
+const start=(k,where,redraw)=>{const r={k,lv:0,n:0,off:false,draw(){if(!r.off&&Core.open==where&&cur==r)redraw()},frame(f){const go=t=>{if(r.off)return;if(Core.open==where&&cur==r&&$('.br'))f(performance.now());requestAnimationFrame(go)};requestAnimationFrame(go)},later(f,ms){setTimeout(()=>{if(!r.off)f()},ms)},
   add(p,q){r.n=Math.min(3000,r.n+p);if(!q)Core.snd('ok')},bad(p){r.n=Math.max(0,r.n-p);Core.snd('no')},win(p,mk){r.add(p);r.lv++;r.later(()=>{mk();r.draw()},650)},
   html(){cur=r;return `<div class="br">${r.g.html()}<p class="worth">${L(...BR[k][3])}</p></div>`},stop(){r.off=true}};cur=r;r.g=G[k](r);return r};
-A.br=v=>{const r=cur;if(!r||r.off||!$('.br'))return;r.g.on(v);r.draw()};
+A.br=v=>{const r=cur;if(!r||r.off||!$('.br')||performance.now()-dragT<350)return;r.g.on(v);r.draw()};
+// السحب بالإصبع أو الماوس (شبك الخيطان، قسمة الأرض)، والأرقام والأسهم من الكيبورد
+let dg=null,dragT=-1e9;const under=(x,y)=>document.elementFromPoint(x,y)?.closest?.('.drg [data-a=br]')?.dataset.v,live=()=>cur&&!cur.off&&cur.g.dn&&$('.drg');
+document.addEventListener('pointerdown',e=>{dg=null;if(!live())return;const v=under(e.clientX,e.clientY);if(v!=null)dg={v,x:e.clientX,y:e.clientY,id:e.pointerId,on:0,g:cur.g}});
+document.addEventListener('pointermove',e=>{const d=dg;if(!d||e.pointerId!=d.id||!live()||cur.g!=d.g)return;const X=e.clientX,Y=e.clientY,k=Math.max(1,Math.ceil(Math.hypot(X-d.x,Y-d.y)/12));for(let i=1;i<=k;i++){const v=under(d.x+(X-d.x)*i/k,d.y+(Y-d.y)*i/k);if(v==null||v==d.v)continue;if(!d.on){d.on=1;d.g.dn(d.v)}d.v=v;d.g.mv(v)}d.x=X;d.y=Y});
+const drop=e=>{const d=dg;dg=null;if(!d?.on)return;dragT=performance.now();d.g.up();if(live())cur.draw()};document.addEventListener('pointerup',drop);document.addEventListener('pointercancel',drop);
+document.addEventListener('keydown',e=>{if(!cur||cur.off||!$('.br')||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;const v=/^[0-9]$/.test(e.key)?'n'+e.key:e.key=='Backspace'?'x':{ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.key],b=v?$(`.br ${/^Arrow/.test(e.key)?'.pad ':''}[data-v="${v}"]`):null;if(b){e.preventDefault();b.click()}});
 const NAMES=Object.keys(BR);
+const GROUPS=[[['سرعة وتركيز','سرعة وتركيز'],'rail flock cups bdoor color schulte'],[['ذاكرة','ذاكرة'],'simon spot'],[['حزازير ومنطق','ألغاز ومنطق'],'knot shik cats trio schess bulls lights slide sudo hanoi'],[['حساب','حساب'],'bill ops']].map(([t,l])=>[t,l.split(' ')]);
 // علم مين؟ ع حيط الخريطة، والباقي بزاوية الأتاري
 const PL=k=>k=='flags'?'map':'arcade';
 for(const k of NAMES)A[k]=()=>{Core.stop();let over=null;const ttl=()=>L(...BR[k][1]);
   const draw=()=>Core.show(ttl,()=>over!=null?endCard(L('خلصت الفيشة','انتهت اللعبة'),over,over>=300?'مخّك شغّال ع الديزل، ما بينطفي!':'اشرب كاسة شاي وارجع، المخ بدّه سكر.',k,PL(k)):`<div class="play">${Core.turnChip()}<div class="mh"><span>${L('النقاط','النقاط')} <b class="bs">${r.n}</b></span><b class="tm">${Math.ceil(t?.left()??BR[k][0])}</b></div>${r.html()}</div>`,()=>{r.stop();Core.stop();Views[PL(k)]()});
   let t=null;const r=start(k,PL(k),()=>Core.again());draw();
   t=Core.timer(BR[k][0],()=>{if(r.off)return;r.stop();if(Core.open!=PL(k))return;over=r.n;const b=store.get('best',{});if(over>(b[k]||0)){b[k]=over;store.set('best',b)}if(over)Core.award(T_(),over,ttl());Core.nextTurn();draw()})};
-const menuRows=(b,at='arcade')=>NAMES.filter(k=>PL(k)==at).map(k=>[k,'',L(...BR[k][1]),L(...BR[k][2])+(b[k]?` · ${L('أعلى نتيجة','الأعلى')} ${b[k]}`:'')]);
-return{BR,NAMES,start,menuRows,has:k=>!!BR[k],get cur(){return cur},T:{catMake,catSolve,sudoMake,sudoCount,FLAGS}}})();
+const menuRows=(b,at='arcade',of=NAMES)=>of.filter(k=>PL(k)==at).map(k=>[k,'',L(...BR[k][1]),L(...BR[k][2])+(b[k]?` · ${L('أعلى نتيجة','الأعلى')} ${b[k]}`:'')]);
+return{BR,NAMES,GROUPS,start,menuRows,has:k=>!!BR[k],get cur(){return cur},T:{catMake,catSolve,sudoMake,sudoCount,FLAGS}}})();
 ALLG.arcade.push(...Brain.NAMES.filter(k=>k!='flags'));ALLG.map.push('flags');
