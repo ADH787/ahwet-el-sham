@@ -1,8 +1,8 @@
 // الواجهة العادية: كل الألعاب بصفحة وحدة، بلا مشي. ماكينة حظ، وفلتر حسب العدد، وبسينات نايمة ع العناوين
 Views.home=(()=>{
 let who='all',sl=null,spin=0,top=0;
-const SOLO=new Set('quick ladder tf emoji prov mem ridd scr city time word mgov mpin mpuz mname mnear catch snake tawla ur trp simon cats lights slide schulte color sudo hanoi flags'.split(' ')),
-  DUO=new Set([...SOLO,...'rather draw bset cset buzz whom wsaid char taboo fore five story wheel'.split(' ')]),NOCROWD=new Set('mem tawla ur trp snake catch mpuz word simon cats lights slide schulte color sudo hanoi flags'.split(' '));
+const SOLO=new Set('quick ladder tf emoji prov mem ridd scr city time word mgov mpin mname mnear catch snake tawla ur trp simon cats lights slide schulte color sudo hanoi flags'.split(' ')),
+  DUO=new Set([...SOLO,...'rather draw bset cset buzz whom wsaid char taboo fore five story wheel'.split(' ')]),NOCROWD=new Set('mem tawla ur trp snake catch word simon cats lights slide schulte color sudo hanoi flags'.split(' '));
 const fits=a=>who=='all'||(who=='solo'?SOLO.has(a):who=='duo'?DUO.has(a):!NOCROWD.has(a));
 // منسأل كل زاوية عن ألعابها بدل ما نكتبها مرتين
 const list=id=>{

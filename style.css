@@ -101,8 +101,6 @@ fieldset{grid-column:1/-1;margin:0;border:2px solid #dcc696;display:grid;grid-te
 .map text[font-size="22"]{font-size:26px}.map text[font-size="26"]{font-size:32px}
 .slot{fill:#dff3f1;stroke:#5d9a9c;stroke-width:3;stroke-dasharray:9 7;cursor:pointer}.pl{stroke:#fff;stroke-width:3}.pin svg{cursor:crosshair}.map+.play{margin-top:20px}
 .mf{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;color:#fff;margin-top:12px}.mf p{margin:0;font-size:25px}.mf span{display:block}
-.tray{display:flex;gap:10px;overflow-x:auto;padding:14px 4px}.pc{flex:none;width:116px;background:var(--pap);display:grid;justify-items:center;gap:4px;touch-action:pan-x;font-size:20px;padding:8px}.pc svg{width:80px;height:66px;pointer-events:none}.pc.sel{background:var(--yel)}
-.ghostpc{position:fixed;z-index:9;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 6px 6px #0006)}
 /* طاولة الزهر */
 .twv{display:grid;gap:10px;max-width:900px;margin-inline:auto}.tw{width:100%;max-height:72vh;display:block;touch-action:pan-x pan-y}
 .twv .pl{display:flex;gap:10px;align-items:center;background:var(--deep);color:#fff;padding:6px 14px;position:relative;opacity:.75}.twv .pl.on{opacity:1;box-shadow:0 0 0 3px var(--yel)}.twv .pl i{width:22px;height:22px;background:#f7efdb;border:3px solid #b99a5e}.twv .pl .c1{background:#140c1c;border-color:#8a6a5a}.twv .pl strong{margin-inline-start:auto;font:800 26px/1 AhwaPixel,"Noto Kufi Arabic",Tahoma,monospace;color:var(--yel)}.twv em{position:absolute;inset-inline-start:40%;background:#fff;color:var(--ink);font-style:normal;font-weight:800;padding:4px 14px}
@@ -140,7 +138,6 @@ input,select{border:0;background:#fff}button.ghost{background:var(--deep);color:
 .wh canvas{width:100%;image-rendering:pixelated;display:block}.crown i{width:16px;height:16px;animation-timing-function:steps(16)}@keyframes fall{to{transform:translateY(640px)}}
 .map{border:0;padding:8px;background:var(--wood)}.map svg{background:#58b8f8}.map text{font-family:AhwaPixel;font-weight:800;stroke:#fff6dc;stroke-width:6px}.map text[font-size="28"],.map text[font-size="32"]{font-size:32px}.map text[font-size="44"]{font-size:46px}
 .gv{fill:#f0d890;stroke:#140c1c;stroke-width:5}.gv:hover{fill:#fff6dc}.gv.y{fill:#58c060}.gv.n{fill:#d08870}.slot{fill:#a8dcf8;stroke:#2868a8;stroke-width:5;stroke-dasharray:none}.pl{stroke:#140c1c;stroke-width:5}
-.tray{gap:14px;padding:16px 6px}.pc.sel{background:var(--yel)}.ghostpc{filter:none}
 .twv{gap:14px}.twv .pl.on{box-shadow:0 -4px 0 var(--yel),0 4px 0 var(--yel),-4px 0 0 var(--yel),4px 0 0 var(--yel)}
 #toast{box-shadow:var(--o);transition:opacity .12s steps(2)}
 @media(max-width:700px){.board,.board>div{gap:12px}}

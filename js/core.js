@@ -96,7 +96,7 @@ return {direct:(v=1)=>direct=!!v,get on(){return on},set on(v){on=!!v;if(on)nigh
 })();
 // قائمة ألعاب بزاوية وحدة
 // الألعاب اللي بتزبط بفرق: منسأل عنها لما تنفتح اللعبة بس
-const GAME=new Set('quick bset wsaid ladder whom char taboo fore draw emoji prov mem ridd scr city time word buzz tf five story mgov mpin mpuz mname mnear catch snake tl|local url|local'.split(' '));
+const GAME=new Set('quick bset wsaid ladder whom char taboo fore draw emoji prov mem ridd scr city time word buzz tf five story mgov mpin mname mnear catch snake tl|local url|local'.split(' '));
 const modeBar=()=>{const n=Core.night;return `<div class="mode">${Core.on?`<b>${L('عم تلعبوا فرق:','اللعب بفرق:')}</b>${n.teams.map((t,i)=>`<i style="--c:${tc(i)}">${esc(t.n)} <strong>${t.s}</strong></i>`).join('')}<button data-a="tnew">${L('فرق جديدة','فرق جديدة')}</button><button data-a="tmode" data-v="0">${L('بلا فرق','بدون فرق')}</button>`:`<b>${L('عم تلعبوا بلا فرق','اللعب بدون فرق')}</b>${n.used?`<button data-a="tmode" data-v="1">${L('رجّعوا الفرق','استعادة الفرق')}</button>`:''}<button data-a="tnew">${n.used?L('فرق جديدة','فرق جديدة'):L('بدنا نلعب فرق','نريد اللعب بفرق')}</button>`}</div>`};
 const menu=(items)=>{if(menu.grab){menu.grab.push(...items);return''}return `${items.some(([a,v])=>GAME.has(a)||GAME.has(a+'|'+v))?modeBar():''}<div class="menu">${items.map(([a,v,t,d])=>`<button ${GAME.has(a)||GAME.has(a+'|'+v)?`data-a="start" data-v="${a}|${v}"`:`data-a="${a}" data-v="${v}"`}>${ico8(a)}<b>${t}</b><span>${d}</span></button>`).join('')}</div>`};
 A.start=v=>{const [a,p]=v.split('|');if(a=='buzz'&&!Core.on)return teamsPage(()=>A[a](p),true);A[a](p)};
