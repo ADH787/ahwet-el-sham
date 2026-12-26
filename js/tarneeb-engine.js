@@ -24,9 +24,9 @@ function act(s,p,a){
   if(s.ph=='trump'){if(![0,1,2,3].includes(a.trump))return false;s.trump=a.trump;s.ph='play';return true}
   if(s.ph=='play'){if(!legal(s,p).includes(a.card))return false;s.hands[p]=s.hands[p].filter(c=>c!=a.card);s.trick.push([p,a.card]);s.seen.push(a.card);if(s.trick.length==4)s.ph='trick';else s.turn=nx(p);return true}
   return false}
-// اللمّة خلصت: مين أخدها؟
+// اللطش خلصت: مين أخدها؟
 function collect(s){if(s.ph!='trick')return;const w=best(s)[0];s.won[w]++;s.log.push({t:s.trick,w});s.trick=[];s.turn=w;s.ph='play';if(!s.hands[0].length&&s.hands.every(h=>!h.length))score(s)}
-// طرنيب: جابها الفريق بياخد لمّاته، ما جابها بيخسر طلبه والخصم بياخد لمّاته. 13 لمّة كبّوت
+// طرنيب: جابها الفريق بياخد لطوشه، ما جابها بيخسر طلبه والخصم بياخد لطوشه. 13 لطش كبّوت
 const calc=(b,q,t)=>{const r=[0,0];if(t>=q)r[b]=q==13?26:t==13?16:t;else{r[b]=-q;r[1-b]=13-t}return r};
 function score(s){s.ph='hand';
   if(s.m=='tr'){const b=s.hi.p%2,t=s.won[b]+s.won[b+2];s.res=calc(b,s.hi.n,t);s.sc=s.sc.map((x,i)=>x+s.res[i]);const m=Math.max(...s.sc);if(m>=s.target&&s.sc[0]!=s.sc[1])s.over=s.sc.indexOf(m)}

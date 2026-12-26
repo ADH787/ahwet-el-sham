@@ -119,12 +119,12 @@ const twb=mode=>({start:()=>({s:Tawla.start(mode),mode,turn:rnd(2),rolled:null,d
 const CDS={trn:'tr',t41:'t41',trx:'tx',trxc:'cx'};
 const trb=(m,E=CardT.eng(m))=>({start(R){const n=R.pl.length,G=E.start(m,m=='tr'?31:21);G.seats=n==2?[0,-1,1,-1]:n==3?[0,1,2,-1]:[0,1,2,3];R.G=G;this.go(R);return G},
   go(R){const G=R.G,nx=()=>{this.go(R);sync()};clearTimeout(R.tm);
-    if(G.ph=='redeal')return lat(2000,()=>{E.next(G);nx()});
-    if(G.ph=='trick')return lat(1200,()=>{E.collect(G);nx()});
+    if(G.ph=='redeal')return lat(1500,()=>{E.next(G);nx()});
+    if(G.ph=='trick')return lat(750,()=>{E.collect(G);nx()});
     if(G.ph=='hand')return lat(6500,()=>{E.next(G);nx()});
     if(G.ph=='over')return lat(1500,()=>{const w=E.wins(G).filter(p=>G.seats[p]>=0).map(p=>G.seats[p]);w.forEach(i=>give(byId(R.pl[i]),500));won(w.length?w[0]:-1,0)});
     const h=G.seats[G.turn],here_=()=>{const p=h>=0&&byId(R.pl[h]);return p&&p.on&&!p.gone};
-    if(!here_())lat(h<0?800:5000,()=>{if(!here_())E.act(G,G.turn,E.ai(G,G.turn));nx()})},
+    if(!here_())lat(h<0?(G.ph=='play'?420:700):5000,()=>{if(!here_())E.act(G,G.turn,E.ai(G,G.turn));nx()})},
   on(R,i,d){const G=R.G,p=G.seats.indexOf(i);if(i<0||p<0||typeof d.v!='string')return;if(E.act(G,p,CardT.parse(d.v))){this.go(R);sync()}},
   view:(G,i)=>({...E.view(G,i<0?-1:G.seats.indexOf(i)),seats:G.seats})});
 const BD={trn:trb('tr'),t41:trb('t41'),trx:trb('tx'),trxc:trb('cx'),tawla:twb('mahbusa'),tawfr:twb('fr'),
@@ -299,7 +299,7 @@ const wonT=()=>{const d=V.d;return d.left?`${L('الخصم طلع،','غادر �
 const turnT=t=>{const G=V.d.G;return off(G.turn)?`${nm(G.turn)} ${L('خطه مقطوع، ناطرينو…','انقطع اتصاله، بانتظاره…')}`:mySeat()==G.turn?t:`${L('الدور ع','الدور على')} ${nm(G.turn)}…`};
 const typeF=(ph)=>`<form id="rgf" class="row"><input id="rgi" maxlength="${V.d.by==V.me||V.d.ty?60:30}" autocomplete="off" enterkeyhint="send" placeholder="${ph}" aria-label="${ph}"><button class="pri">${L('ابعت','أرسل')}</button></form>`;
 const G_={
-trn(){const d=V.d,G=d.G,sh=V.ph=='show',m=mySeat(),me=m<0?-1:G.seats.indexOf(m);
+trn(){const d=V.d,G=d.G,sh=V.ph=='show',m=mySeat(),me=m<0?-1:G.seats.indexOf(m);if(!sh)CardT.auto(G,me,'rcd',c=>A.rcd('c:'+c));
 return `${CardT.html(G,me,G.seats.map((h,k)=>h<0?CardT.BOTS[k]:P(d.seat[h]).n),'rcd',!sh&&G.ph=='hand'?`<p>${L('الدور الجاي عم يتوزّع…','تُوزَّع الجولة التالية…')}</p>`:'')}${sh?nxt(L('شوفوا النقاط','عرض النقاط')):`${me<0?`<p class="worth">${L('أربعة ع الطاولة، وإنت عم تتفرّج هالدور.','أنت تتابع هذه الجولة.')}</p>`:''}${stopB()}`}`},
 tawla(){const d=V.d,G=d.G,me=mySeat(),fl=me==1?1:0,sh=V.ph=='show',mine=!sh&&me==G.turn,md=V.g=='tawfr'?'fr':'mahbusa',end=mine&&G.rolled&&!Tawla.legal(G.s,G.turn,G.dice,md).length;
 const pl=p=>`<div class="pl ${G.turn==p&&!sh?'on':''}"><i class="c${p}"></i><b>${nm(p)}</b><span>${Tawla.pips(G.s,p)} ${L('خطوة','خطوة')}</span></div>`;
@@ -346,7 +346,7 @@ if(ph=='clue')return `${head()}<div class="card">${sec}</div>${cl}${!d.in?'':min
 if(ph=='vote')return `${head()}<div class="card"><div class="big">${L('مين برّا السالفة؟','من خارج الموضوع؟')}</div>${d.w?`<p>${L('السالفة:','الكلمة:')} <b>${esc(d.w)}</b></p>`:''}</div>${cl}${d.in?`<div class="opts">${d.pl.filter(i=>i!=V.me).map(i=>`<button data-a="ra" data-v="${i}" class="${ui.sel===i?'sel':''}" ${mine?'disabled':''}>${chip(P(i))}</button>`).join('')}</div>`:''}${mine?wait():''}`;
 if(ph=='guess')return `${head()}<div class="card"><div class="ans ${d.hit?'':'out'}">${d.hit?L('كشفتوه!','كشفتموه!'):L('زمط منكن!','نجا منكم!')}<span>${L('برّا السالفة كان','كان خارج الموضوع')} ${esc(P(d.out).n)}</span></div>${d.imp?`<p>${L('حزّر شو السالفة:','خمّن الكلمة:')}</p>`:`<p>${L('هلق عم يحزّر شو السالفة…','يحاول الآن تخمين الكلمة…')}</p>`}</div>${d.imp?`<div class="opts">${d.six.map((w,k)=>`<button data-a="ra" data-v="${k}" ${mine?'disabled':''}>${esc(w)}</button>`).join('')}</div>`:cl}`;
 return `${head()}<div class="card"><small>${L('السالفة كانت','الكلمة كانت')}</small><div class="big">${esc(d.w)}</div><p>${L('برّا السالفة:','خارج الموضوع:')} ${chip(P(d.out))} ${d.hit?L('وانكشف','وقد انكشف'):L('وزمط منكن','ونجا منكم')}، ${d.right?L('وعرف الكلمة كمان!','وعرف الكلمة أيضاً!'):L('وما عرف الكلمة.','ولم يعرف الكلمة.')}</p></div>${cl}${nxt(L('شوفوا النقاط','عرض النقاط'))}`}};
-G_.tawfr=G_.tawla;G_.t41=G_.trx=G_.trxc=G_.trn;A.rcd=v=>send({t:'b',v});G_.snake=G_.catch;for(const k of Brain.NAMES)G_[k]=G_.catch;
+G_.tawfr=G_.tawla;G_.t41=G_.trx=G_.trxc=G_.trn;A.rcd=v=>{CardT.sent(v);send({t:'b',v})};G_.snake=G_.catch;for(const k of Brain.NAMES)G_[k]=G_.catch;
 const CO=['#140c1c','#d8283c','#2858c8','#38b048','#ffcc33','#88481c','#fff6dc'],CN=['أسود','أحمر','أزرق','أخضر','أصفر','بني','محّاية'];
 const dtop=()=>{const d=V.d,me=d.by==V.me;return head(d.w?`<b class="big">${esc(d.w)}</b>`:`<b class="big rbl" dir="rtl" aria-label="${L('عدد الحروف','عدد الحروف')} ${d.len.map(Number).join('، ')}">${d.len.map((n,w)=>[...Array(Math.min(20,+n))].map((_,k)=>`<i>${d.h&&!w&&!k?esc(d.h):''}</i>`).join('')).join('<u></u>')}</b>`)};
 const side=()=>`<div class="rlog" role="log">${V.d.log.slice(-6).reverse().map(l=>`<p>${chip(P(l.i))} ${l.ok?`<b class="ok">${L('عرفها!','عرفها!')}</b>`:esc(l.v)}</p>`).join('')||`<p>${V.d.by==V.me?L('ارسم بلا أحرف ولا أرقام.','ارسم دون حروف أو أرقام.'):`${esc(P(V.d.by).n)} ${L('عم يرسم','يرسم الآن')}`}</p>`}</div>`;
