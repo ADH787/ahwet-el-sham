@@ -1,9 +1,11 @@
-// node tools/mandal-test.js [0,1,2] [كم مرة لكل شخصية] — كل شخصية: أجوبة مزبوطة، وبعدين مع جواب غلط، ومنشوف إذا بتنعرف
-const fs=require('fs'),vm=require('vm'),D=__dirname+'/../js/';
-const M=vm.runInNewContext(fs.readFileSync(D+'data-mandal.js','utf8')+fs.readFileSync(D+'mandal.js','utf8')+';({Mandal,MANDAL})',{Math});const {base,post,next,ready,val,TQ}=M.Mandal;
-const bad=[];M.MANDAL.P.trim().split('\n').forEach(l=>{const f=l.split('|');if(f.length!=4)bad.push('أعمدة: '+l);(f[2]||'').split(' ').forEach(t=>{if(!TQ.includes(t.replace('?','')))bad.push(f[0]+': '+t)})});
-const N=base.map(c=>c.n);if(new Set(N).size!=N.length)bad.push('اسم مكرر');
-const play=(c,wrong)=>{const s={a:[],no:[],at:0};const W=new Set();while(W.size<wrong)W.add(1+Math.random()*9|0);for(let k=0;k<60;k++){if(!ready(s)){const q=next(s);if(q){let v=val(c,q);let a=v>.6?'y':v>=.4?(Math.random()<.5?'y':'d'):v>.13&&Math.random()<v?'y':'n';if(W.has(s.a.length)&&q[0]!='#')a=a=='y'?'n':'y';s.a.push([q,a]);continue}}const P=post(s);if(P[0].c==c)return{g:s.no.length+1,q:s.a.length};s.no.push(P[0].c.n);s.at=s.a.length;if(s.no.length>2)return{g:9,q:s.a.length,as:s.no}}return{g:9}};
-console.log('شخصيات',base.length,'أسئلة عامة',TQ.length,bad.length?bad:'البيانات سليمة');
-const [,,WR='0,1,2',REP=2]=process.argv;for(const w of WR.split(',').map(Number)){const R=[];for(const c of base)for(let i=0;i<REP;i++)R.push([c.n,play(c,w)]);const ok=k=>(R.filter(r=>r[1].g<=k).length*100/R.length).toFixed(1)+'%',miss={};R.filter(r=>r[1].g>1).forEach(r=>miss[r[0]]=(miss[r[0]]||0)+1);
-console.log(`أجوبة غلط ${w}: من أول مرة ${ok(1)}، خلال تلات تخمينات ${ok(3)}، معدل الأسئلة ${(R.reduce((t,r)=>t+r[1].q,0)/R.length).toFixed(1)}`,w?'':Object.entries(miss).filter(x=>x[1]>1).map(x=>x.join(' ')).join('، '))}
+// node tools/mandal-test.js [أجوبة غلط: 0,1,2] [كم جولة] [all|hand|wiki|none] — مين عم يلعب: حدا بيفكّر بشخصية وبيجاوب
+// none: حدا مو موجود بالقائمة. المفروض يعترف إنه ما عرفه، مو يحزر بثقة
+const fs=require('fs'),D=__dirname+'/../js/',R=f=>fs.readFileSync(D+f,'utf8');
+const {Mandal:M,MANDAL}=new Function(R('data-mandal.js')+R('mandal-wiki.js')+R('mandal.js')+';return{Mandal,MANDAL}')();M.setup([]);const {post,next,ready,lost,val,TQ,C}=M,NH=MANDAL.P.trim().split('\n').length;
+const [,,WR='0',N=300,WHO='all']=process.argv,bad=[];MANDAL.P.trim().split('\n').forEach(l=>{const f=l.split('|');if(f.length!=4)bad.push('أعمدة: '+l);(f[2]||'').split(' ').forEach(t=>{if(!TQ.includes(t.replace('?','')))bad.push(f[0]+': '+t)})});MANDAL.K.split(' ').forEach(t=>{if(!TQ.includes(t))bad.push('بلا سؤال: '+t)});if(bad.length)console.log(bad);
+const pickW=l=>{let t=l.reduce((a,c)=>a+c.f,0)*Math.random();for(const c of l)if((t-=c.f)<=0)return c;return l[0]};
+const mix=()=>{const a=C[NH+Math.random()*(C.length-NH)|0],b=C[NH+Math.random()*(C.length-NH)|0];return{ghost:1,v:a.v.map((x,i)=>Math.random()<.5?x:b.v[i]),a:'ظ',z:'ظ'}};
+const play=(c,wrong)=>{const s={a:[],no:[],at:0},W=new Set();let first;while(W.size<wrong)W.add(1+Math.random()*9|0);for(let k=0;k<90;k++){if(lost(s)){const i=post(s).slice(0,4).findIndex(x=>x.c==c);return{r:i>=0?'قريب':'ما عرف',q:s.a.length,first}}if(!ready(s)){const q=next(s);if(q){const v=val(c,q);let a=v>.6?'y':v>=.4?(Math.random()<.5?'d':Math.random()<.5?'y':'n'):Math.random()<v*.6?'y':'n';if(W.has(s.a.length))a=a=='y'?'n':'y';s.a.push([q,a]);continue}}const P=post(s)[0];first??=P.p;if(P.c==c)return{r:s.no.length+1,q:s.a.length,first};s.no.push(P.k);s.at=s.a.length}return{r:'ما خلصت',q:99}};
+const l=WHO=='hand'?C.slice(0,NH):WHO=='wiki'?C.slice(NH):C;
+for(const w of WR.split(',').map(Number)){const o={},t0=Date.now();let q=0,b={};for(let i=0;i<N;i++){const c=WHO=='none'?mix():pickW(l),r=play(c,w);o[r.r]=(o[r.r]||0)+1;q+=r.q;if(r.first!=null){const k=r.first>.9?'>90%':r.first>.7?'70-90%':'<70%';b[k]=b[k]||[0,0];b[k][0]++;b[k][1]+=r.r===1}}
+console.log(`${WHO} (${l.length}) غلط ${w}:`,Object.entries(o).map(([k,v])=>`${k}: ${(v*100/N).toFixed(0)}%`).join('، '),`| أسئلة ${(q/N).toFixed(1)} | ثقته مقابل الحقيقة`,Object.entries(b).map(([k,[n,y]])=>`${k}→${(y*100/n).toFixed(0)}% (${n})`).join(' '),`| ${((Date.now()-t0)/N).toFixed(0)}ms`)}

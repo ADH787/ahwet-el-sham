@@ -374,3 +374,5 @@ textarea{width:100%;font:inherit;font-size:24px;padding:12px;border:0;background
 .fl_{animation:fl_ .5s steps(2) infinite alternate}@keyframes fl_{to{transform:translateY(-1px)}}.rp_{animation:rp_ 2.4s steps(6) infinite alternate}@keyframes rp_{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
 @media(min-width:900px){.mdl .ans4{grid-template-columns:repeat(4,1fr)}.mnd{width:min(100%,460px,calc((100dvh - 536px)*1.24))}.mdl .two_{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.fl_,.rp_{animation:none}}
+.cl4{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}.cl4 button{padding:4px 10px;font-size:.85em;min-height:36px}
+@media(max-height:680px){#mdf p{display:none}#mdf.card{padding:8px 12px}#mdf .cl4{margin:2px 0}}
