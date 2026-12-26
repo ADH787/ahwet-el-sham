@@ -1,45 +1,62 @@
 // ===== المندل: فكّر بشخصية، وأبو المندل بيعرفها =====
 // كل جواب بيغيّر احتمال كل شخصية (بايز)، فجواب غلط أو تنين ما بيخرّبوا اللعبة. والسؤال الجاي هو اللي بيفرّق أكتر.
 const Mandal=(()=>{
-const PLACE=new Set('sham hal sahel hom ham taf jaz idl tad'.split(' ')),TQ=Object.keys(MANDAL.Q);
+// أقل شهرة للي كتبناهم بإيدنا: هدول أول ناس بيخطروا ع البال
+const HF=400,PLACE=new Set('sham hal sahel hom ham taf jaz idl tad'.split(' ')),TQ=Object.keys(MANDAL.Q);
 // قديش محتمل ينقال «إي» لما الصفة مو مذكورة. مو صفر، لأنه الناس بتختلف والبيانات بتنقص
 const SOFT={mous:.2,trb:.14,old:.3,shop:.14,bad:.1,lead:.2,com:.12,abr:.18,wrl:.12,n:.14,tvh:.1,mus:.1,uni:.12,jrn:.1,his:.1,hr:.12,biz:.1,pol:.08,sci:.09,wr:.09,d10:.08,c19:.09},
  TIME=new Set('b50 b69 b70 b85 c19 d10 med anc'.split(' ')),POSN=new Set('gk dfn mid fwd'.split(' ')),YES=.92,NO=.055;
 const clean=t=>t.replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0621-\u064Aa-z0-9 ]/gi,'').replace(/(^| )ال(?=..)/g,'$1').replace(/ +/g,' ').trim().toLowerCase();
-const build=(n,d,T,u,f,wiki)=>{const R=T.has('R'),pl=[...PLACE].some(p=>T.has(p)||T.has('?'+p)),tm=[...TIME].some(p=>T.has(p)||T.has('?'+p)),pos=[...POSN].some(p=>T.has(p)),v=new Float32Array(TQ.length);
+const build=(n,d,T,u,f,x='')=>{const R=T.has('R'),pl=[...PLACE].some(p=>T.has(p)||T.has('?'+p)),tm=[...TIME].some(p=>T.has(p)||T.has('?'+p)),pos=[...POSN].some(p=>T.has(p)),v=new Float32Array(TQ.length);
   TQ.forEach((q,i)=>{v[i]=T.has(q)?YES:T.has('?'+q)?.5:PLACE.has(q)?(pl?NO:R?.2:.12):TIME.has(q)&&R&&!tm?.3:POSN.has(q)&&T.has('ball')&&!pos?.3:!R&&!T.has('?R')&&q=='liv'?.4:!R&&q=='act'?.15:!R&&q=='n'?.4:!R&&q=='fr'?(T.has('bab')?.45:NO):SOFT[q]??NO});
-  const k=clean(n),w=k.split(' ');return{n,d,v,u,f,k,a:w[0]?.[0],z:w.length>1?w[w.length-1][0]:''}};
-let C,PRI,COL,HV,BG;
+  const X=x?x.split(',').map(i=>parseInt(i,36)):[];return{n,d,v,u,f,k:clean(n),x:X,ty:new Set(X.map(i=>XS[i][0]))}};
+let C,PRI,COL,HV,BG,XS=[];
 // القديمين المكتوبين بالإيد + ويكي بيانات (إذا نفس الشخص، منجمع الصفات)
-const setup=mine=>{const M=new Map(),dec=s=>{const T=new Set(['R']);for(let i=0;i<s.length;i++)s[i]=='?'?T.add('?'+K[MANDAL.AL.indexOf(s[++i])]):T.add(K[MANDAL.AL.indexOf(s[i])]);return T},K=(MANDAL.K||'').split(' '),W=[];
-  for(const l of (MANDAL.W||'').split('\n')){if(!l)continue;const[n,d,t,f]=l.split('|');const o={n,d,T:dec(t),f:+f};W.push(o);const k=clean(n);if(!M.has(k))M.set(k,o)}
-  C=MANDAL.P.trim().split('\n').map(l=>{const[n,d,t,u]=l.split('|'),T=new Set(t.split(' ').filter(Boolean)),o=T.has('R')&&M.get(clean(n));if(o){o.dup=1;for(const x of o.T){const b=x.replace('?','');if(b=='sy'||b=='liv'||PLACE.has(b)&&x[0]=='?'||T.has(b))continue;T.delete('?'+b);T.add(x)}}else if(T.has('R')){for(const x of ['uni','his','jrn','b50','b69','b70','b85','c19','d10','law','eng','min','mp','dip','mil','nov'])if(!(T.has('anc')||T.has('med'))||!TIME.has(x))T.add('?'+x)}
-    return build(n,d,T,u,Math.max(150,o?o.f:0))});
-  for(const o of W)if(!o.dup)C.push(build(o.n,o.d,o.T,'',o.f,1));
-  for(const c of mine){const k=clean(c.n);C.push({n:c.n,d:'',v:Float32Array.from(TQ,q=>c.a[q]??.35),u:'',f:170,k,a:k[0],z:'',own:1})}
-  const t=C.reduce((s,c)=>s+c.f**.9,0);PRI=C.map(c=>c.f**.9/t*.96);
+const setup=mine=>{XS=(MANDAL.X||'').split('|');const UQ={};for(const l of MANDAL.U.trim().split('\n')){const[a,b]=l.split('|');UQ[clean(a)]=b}
+  const M=new Map(),AKA={'عمر خريبين':'عمر خربين','إيلاغابال':'إيل جبل','أبولودور الدمشقي':'أبولودوروس الدمشقي'},dec=s=>{const T=new Set(['R']);for(let i=0;i<s.length;i++)s[i]=='?'?T.add('?'+K[MANDAL.AL.indexOf(s[++i])]):T.add(K[MANDAL.AL.indexOf(s[i])]);return T},K=(MANDAL.K||'').split(' '),W=[];
+  for(const l of (MANDAL.W||'').split('\n')){if(!l)continue;const[n,d,t,f,x]=l.split('|');const o={n,d,T:dec(t),f:+f,x};W.push(o);const k=clean(n);if(!M.has(k))M.set(k,o)}
+  C=MANDAL.P.trim().split('\n').map(l=>{const[n,d,t,u]=l.split('|'),T=new Set(t.split(' ').filter(Boolean)),o=T.has('R')&&M.get(clean(AKA[n]||n));if(o){o.dup=1;for(const x of o.T){const b=x.replace('?','');if(b=='sy'||b=='liv'||PLACE.has(b)&&x[0]=='?'||T.has(b))continue;T.delete('?'+b);T.add(x)}}else if(T.has('R')){for(const x of ['uni','his','jrn','b50','b69','b70','b85','c19','d10','law','eng','min','mp','dip','mil','nov'])if(!(T.has('anc')||T.has('med'))||!TIME.has(x))T.add('?'+x)}
+    return build(n,d,T,u,Math.max(HF,Math.min(HF*4,o?o.f:0)),o?o.x:'')});
+  for(const o of W)if(!o.dup)C.push(build(o.n,o.d,o.T,UQ[clean(o.n)]||'',Math.min(HF,Math.max(1,o.f)),o.x));
+  for(const c of mine){const k=clean(c.n);C.push({n:c.n,d:'',v:Float32Array.from(TQ,q=>c.a[q]??.35),u:'',f:HF,k,own:1,x:[],ty:new Set})}
+  const w=c=>c.f**.8,t=C.reduce((s,c)=>s+w(c),0);PRI=C.map(c=>w(c)/t*.97);
   COL=TQ.map((_,q)=>Float32Array.from(C,c=>c.v[q]));HV=COL.map(a=>a.map(H));
   // «حدا ما بعرفه»: بيجاوب متل أي حدا، فإذا ما ركب الحكي ع حدا، هو بيطلع أقوى
   BG=COL.map(a=>{let s=0;a.forEach((x,i)=>s+=x*PRI[i]);return s*.55+.225})};
 const H=p=>p<=0||p>=1?0:-p*Math.log2(p)-(1-p)*Math.log2(1-p);
 const like=(p,a)=>a=='y'?p:a=='n'?1-p:a=='m'?.25+Math.min(p,1-p)*.6:1;
-// الأسئلة: صفة، أو «#رقم» سؤال خاص بواحد، أو «^م» أول حرف، أو «$ق» أول حرف من الكنية
-const val=(c,q)=>q[0]=='#'?(C[+q.slice(1)]==c?.95:.03):q[0]=='^'?(c.a==q[1]?.95:.04):q[0]=='$'?(c.z==q[1]?.93:.05):c.v[TQ.indexOf(q)];
-const bg=q=>q[0]=='#'?.06:q[0]=='^'||q[0]=='$'?.15:BG[TQ.indexOf(q)];
+// الأسئلة: صفة، أو «#رقم» سؤال خاص بواحد، أو «@رقم» تفصيل (مدينة، عقد، نادي، مهنة). إذا ما منعرف عنه هالتفصيل، ما منحاسبه
+const val=(c,q)=>q[0]=='#'?(C[+q.slice(1)]==c?.95:.03):q[0]=='@'?(c.x.includes(+q.slice(1))?.93:c.ty.has(XS[+q.slice(1)][0])?.05:.3):c.v[TQ.indexOf(q)];
+const bg=q=>q[0]=='#'?.06:q[0]=='@'?.2:BG[TQ.indexOf(q)];
 let memo={};const post=s=>{const id=s.a.join()+'/'+s.no;if(memo.id==id&&memo.C==C)return memo.o;const w=PRI.slice();let un=.04;for(const[q,a]of s.a){const i=TQ.indexOf(q),c=COL[i];if(i>=0)for(let k=0;k<w.length;k++)w[k]*=like(c[k],a);else for(let k=0;k<w.length;k++)if(w[k])w[k]*=like(val(C[k],q),a);un*=like(bg(q),a)}
   for(const k of s.no){un+=w[k]*.5;w[k]=0}const t=w.reduce((a,b)=>a+b,un);const o=[];w.forEach((x,k)=>{if(x/t>1e-6)o.push({c:C[k],k,p:x/t})});o.sort((a,b)=>b.p-a.p);o.un=un/t;memo={id,C,o};return o};
-const next=(s,rnd=Math.random)=>{const P=post(s).slice(0,s.a.length>3?900:4000),T=P.reduce((a,x)=>a+x.p,0)||1,used=new Set(s.a.map(x=>x[0])),g=[],n=s.a.length;
-  TQ.forEach((q,i)=>{if(used.has(q))return;let y=0,h=0;const c=COL[i],e=HV[i];for(const x of P){y+=x.p*c[x.k];h+=x.p*e[x.k]}g.push([q,H(y/T)-h/T])});
-  const dyn=(q,f)=>{if(used.has(q))return;let y=0,h=0;for(const x of P){const v=val(x.c,q);y+=x.p*v;h+=x.p*H(v)}g.push([q,(H(y/T)-h/T)*f])},few=P.slice(0,60);
-  if(n>4)for(const x of P.slice(0,5))if(x.c.u&&x.p>.05)dyn('#'+x.k,1);
-  // الحروف بس لما تخلص الأسئلة الحلوة
-  if(n>9){if(!s.a.some(x=>x[0][0]=='^'&&x[1]=='y'))new Set(few.map(x=>x.c.a)).forEach(l=>l&&dyn('^'+l,.6));if(!s.a.some(x=>x[0][0]=='$'&&x[1]=='y'))new Set(few.map(x=>x.c.z)).forEach(l=>l&&dyn('$'+l,.6))}
-  g.sort((a,b)=>b[1]-a[1]);if(!g.length||g[0][1]<.004)return null;const top=g.filter(x=>x[1]>g[0][1]*(n?.93:.6)).slice(0,4);return top[rnd()*top.length|0][0]};
+// قديش السؤال سهل ع الناس: حدا بيعرف إذا الشخص ممثل، بس قليل اللي بيعرف بأي سنة خلق
+const EASY={R:1,w:1,liv:1,act:1,sing:1,spt:1,com:.95,pol:1,wr:.9,ball:1,roy:.95,pres:1,sy:.8,abr:.65,wrl:.6,n:.75,dir:.85,mus:.8,tvh:.85,art:.9,war:.85,rel:.9,sci:.75,med:.8,anc:.75,poet:.95,jrn:.8,kil:.8,yng:.6,fr:.7,dsc:.6,tarab:.7,
+ b50:.4,b69:.42,b70:.5,b85:.5,c19:.6,d10:.55,min:.75,pm:.7,mp:.55,dip:.65,mil:.7,law:.6,doc:.7,eng:.6,uni:.5,his:.6,nov:.8,tr:.45,hr:.6,biz:.6,dub:.6,chr:.75,sham:.75,hal:.75,sahel:.75,hom:.7,ham:.7,taf:.7,jaz:.7,idl:.65,tad:.7};
+const DEASY={c:.5,t:.7,b:.35,j:.6};
+// سؤال ما بينسأل إلا إذا اللي قبله ماشي: ما منسأل «حارس مرمى؟» قبل ما نعرف إنه رياضي
+const UP={liv:'R',n:'R',ball:'spt',bsk:'spt',fgt:'spt',coach:'spt',gk:'ball',dfn:'ball',mid:'ball',fwd:'ball',poet:'wr',nov:'wr',tr:'wr',min:'pol',pm:'pol',mp:'pol',dip:'pol',pres:'pol',emp:'anc',chr:'rel',tarab:'sing',mil:'war',dub:'act'};
+// جواب بيسكّر أسئلة: إذا عايش ما منسأل إيمت مات، وإذا من مسلسل ما منسأل بأي جامعة بيدرّس
+const TALE='bab day khr ghw tale bad cop shop lead old mous trb'.split(' '),REAL='b50 b69 b70 b85 c19 d10 n min pm mp dip mil law doc eng uni his jrn nov tr hr biz dub chr gk dfn mid fwd coach bsk fgt ball fr med anc sci rel dir wrl abr dsc tarab yng pres emp sy'.split(' '),OLD='n b50 b69 b70 b85 d10 jrn tvh dir dub pm mp ball bsk'.split(' ');
+const NOT={'liv:y':'d10 c19 med anc kil yng fr roy emp'.split(' '),'liv:n':['b85'],'R:n':REAL,'R:y':TALE,'anc:y':OLD.concat('med','c19','fr'),'med:y':OLD.concat('anc','c19','fr'),'c19:y':['b69','b70','b85','n','d10','med','anc'],'b70:y':['b50','b69','c19','med','anc'],'b85:y':['b50','b69','c19'],'b69:y':['b50','b70','b85','c19'],'b50:y':['b69','b70','b85'],'ball:y':['bsk','fgt'],'gk:y':['dfn','mid','fwd'],'dfn:y':['gk','mid','fwd'],'mid:y':['gk','dfn','fwd'],'fwd:y':['gk','dfn','mid'],'spt:y':'roy emp med anc rel sci poet wr nov tr min pm'.split(' ')};
+const FIRST=new Set(['R']),BIG=new Set('R w liv act sing spt pol wr roy war com rel ball'.split(' '));
+const next=(s,rnd=Math.random)=>{const P=post(s).slice(0,s.a.length>3?900:4000),T=P.reduce((a,x)=>a+x.p,0)||1,n=s.a.length,ban=new Set,ans={},g=[];
+  for(const[q,a]of s.a){ban.add(q);ans[q]=a;(NOT[q+':'+a]||[]).forEach(x=>ban.add(x));if(q[0]=='@'&&a=='y')XS.forEach((x,i)=>x[0]==XS[+q.slice(1)][0]&&'cb'.includes(x[0])&&ban.add('@'+i))}
+  const pr=q=>{const c=COL[TQ.indexOf(q)];let y=0;for(const x of P)y+=x.p*c[x.k];return y/T};
+  TQ.forEach((q,i)=>{if(ban.has(q)||n<1&&!FIRST.has(q)||n<4&&!BIG.has(q))return;const u=UP[q];if(u&&(ans[u]=='n'||ans[u]!='y'&&pr(u)<.7))return;
+    let y=0,h=0;const c=COL[i],e=HV[i];for(const x of P){y+=x.p*c[x.k];h+=x.p*e[x.k]}g.push([q,(H(y/T)-h/T)*(EASY[q]??.75)])});
+  const dyn=(q,f)=>{if(ban.has(q))return;let y=0,h=0;for(const x of P){const v=val(x.c,q);y+=x.p*v;h+=x.p*H(v)}g.push([q,(H(y/T)-h/T)*f])};
+  if(n>4)for(const x of P.slice(0,6))if(x.c.u&&x.p>.04)dyn('#'+x.k,1);
+  if(n>6&&P[0]?.p<.8)new Set(P.slice(0,40).flatMap(x=>x.c.x)).forEach(i=>dyn('@'+i,DEASY[XS[i][0]]));
+  g.sort((a,b)=>b[1]-a[1]);
+  // إذا ما ضل سؤال بيفيد، أحسن يحزر من إنه يضيّع وقتك
+  if(!g.length||g[0][1]<(n>9?.02:.004))return null;const top=g.filter(x=>x[1]>g[0][1]*(n?.93:.5)).slice(0,3);return top[rnd()*top.length|0][0]};
 const MAXQ=32;
 // ما بيحزر إلا إذا صار متأكد عن جد، أو طوّلت كتير
-const ready=s=>{const P=post(s),n=s.a.length,f=n-(s.at||0),p=P[0]?.p||0;return n>=MAXQ||(s.at?f>=3:n>=9)&&p>.9||n>=18&&f>=4&&p>.75||n>=25&&f>=5&&p>.5};
+const ready=s=>{const P=post(s),n=s.a.length,f=n-(s.at||0),p=P[0]?.p||0;return n>=MAXQ||(s.at?f>=3:n>=8)&&p>.9||n>=18&&f>=4&&p>.75||n>=25&&f>=5&&p>.5};
 const lost=s=>{const P=post(s);return!P.length||s.no.length>2||s.a.length>=MAXQ&&P[0].p<.12||s.a.length>=16&&P.un>.85};
-const text=q=>q[0]=='#'?C[+q.slice(1)].u:q[0]=='^'?L(`شايف حرف «${q[1]}» بأول اسمه، صح؟ (بلا الـ التعريف)`,`هل يبدأ اسمه بحرف «${q[1]}»؟ (دون أل التعريف)`):q[0]=='$'?L(`وكنيته بتبلّش بحرف «${q[1]}»؟ (بلا الـ التعريف)`,`هل تبدأ كنيته بحرف «${q[1]}»؟ (دون أل التعريف)`):L(...MANDAL.Q[q]);
+const det=x=>{const v=x.slice(1);return x[0]=='c'?L(`مكان ولادته بالزبط: ${v}؟`,`هل وُلد في ${v} تحديداً؟`):x[0]=='t'?L(`لعب مع ${v}؟`,`هل لعب مع ${v}؟`):x[0]=='b'?L(`مواليد ما بين ${v} و${+v+9}؟`,`هل وُلد بين ${v} و${+v+9}؟`):L(`إذا سألت عن شغله، بيقولوا «${v}»؟`,`هل يوصف بأنه «${v}»؟`)};
+const text=q=>q[0]=='#'?C[+q.slice(1)].u:q[0]=='@'?det(XS[+q.slice(1)]):L(...MANDAL.Q[q]);
 if(typeof A=='undefined')return{setup,post,next,ready,lost,TQ,val,get C(){return C}};
 
 // ---- الرسمة: زلمة طيّب، وقدّامه طاسة نحاس فيها مي وزيت
@@ -63,25 +80,26 @@ const SAY=['امممم… الزيت عم يتحرّك.','لحظة، لا تنف
 let s,q,say,ph,g,gp=0,close=[];
 const load=()=>new Promise(ok=>{if(MANDAL.W)return ok();const e=document.createElement('script');e.src='js/mandal-wiki.js'+VER;e.onload=e.onerror=ok;document.head.append(e)});
 let ver=-1;const start=()=>{const m=store.get('mnd',[]),k=m.length+(MANDAL.W?1e4:0)+(m.at(-1)?.n||'').length*100;if(k!=ver||!C){setup(m);ver=k}s={a:[],no:[],at:0};ph='ask';say='فكّرت؟ منيح. اتطلّع بالطاسة وجاوب من قلبك.';q=next(s)};
-const step=()=>{const P=post(s);if(lost(s)){close=P.slice(0,4);return ph='lose'}
+const tally=i=>{const t=store.get('mds',[0,0]);t[i]++;store.set('mds',t)};
+const step=()=>{const P=post(s);if(lost(s)){close=P.slice(0,4);tally(1);return ph='lose'}
   if(ready(s)||!(q=next(s))){ph='guess';g=P[0];gp=g.p}else{ph='ask';const p=P[0].p,n=s.a.length;say=p>.6?pick(HOT):n>10&&p<.15?pick(COLD):n%2?pick(SAY):say}};
 const btn=(a,v,t,c='')=>`<button data-a="${a}" data-v="${v}" class="${c}">${t}</button>`;
-const view=()=>{if(ph=='intro')return `<div class="play mdl">${scene('ask',.2)}<div class="card"><div class="q_">${L('فكّر بشخصية إلها علاقة بسوريا، ولا تقول مين','فكّر بشخصية لها علاقة بسوريا ولا تخبر أحداً')}</div><p>${L('ممثلين، مطربين، ملوك، ثوار، رياضيين، ناس من المسلسلات، ومن حكايات زمان','ممثلون ومطربون وملوك وثوار ورياضيون وشخصيات من المسلسلات والحكايات')}</p></div><div class="row"><button class="pri xl" data-a="mdgo">${L('فكّرت، افتح المندل','فكّرت، ابدأ')}</button></div></div>`;
+const view=()=>{if(ph=='intro')return `<div class="play mdl">${scene('ask',.2)}<div class="card"><div class="q_">${L('فكّر بشخصية إلها علاقة بسوريا، ولا تقول مين','فكّر بشخصية لها علاقة بسوريا ولا تخبر أحداً')}</div><p>${L('ممثلين، مطربين، ملوك، ثوار، رياضيين، ناس من المسلسلات، ومن حكايات زمان','ممثلون ومطربون وملوك وثوار ورياضيون وشخصيات من المسلسلات والحكايات')}</p><div class="mdt">${[[L('عرف','عرف'),0],[L('غلبتوه','غلبتموه'),1]].map(([t,i])=>`<span>${t}<b>${store.get('mds',[0,0])[i]}</b></span>`).join('')}<span>${L('تعلّم منكن','تعلّم منكم')}<b>${store.get('mnd',[]).length}</b></span></div></div><div class="row"><button class="pri xl" data-a="mdgo">${L('فكّرت، افتح المندل','فكّرت، ابدأ')}</button></div></div>`;
   const p=post(s)[0]?.p||0;
   if(ph=='ask')return `<div class="play mdl">${scene(s.a.length%3==2?'think':'ask',p)}<p class="sy_">«${say}»</p><div class="card"><small>${L('سؤال','سؤال')} ${s.a.length+1}</small><div class="q_" role="status">${text(q)}</div></div><div class="ans4">${btn('mda','y',L('إي','نعم'),'y_')}${btn('mda','n',L('لأ','لا'),'n_')}${btn('mda','m',L('يعني، شوي','إلى حد ما'))}${btn('mda','d',L('ما بعرف','لا أعرف'))}</div><div class="row">${s.a.length?btn('mdb','',L('رجّعني سؤال','السؤال السابق')):''}</div></div>`;
   if(ph=='guess')return `<div class="play mdl">${scene(gp>.7?'sure':'think',gp)}<p class="sy_">«${gp>.9?(s.no.length?'طيب، هالمرة شايفه أوضح. هو…':'وضحت الصورة. بظن إنه…'):gp>.7?'مو متأكد مية بالمية، بس حاسس إنه…':'رح إحزر حزر، لا تضحك عليّ…'}»</p><div class="card"><div class="big">${esc(g.c.n)}</div>${g.c.d?`<p>${esc(g.c.d)}</p>`:''}</div><div class="ans4 two_">${btn('mdr','1',L('إي، هو!','نعم، هو!'),'y_')}${btn('mdr','0',L('لأ، مو هو','لا، ليس هو'),'n_')}</div></div>`;
   if(ph=='win')return `<div class="play mdl">${scene('sure',1)}<p class="sy_">«${say}»</p><div class="card"><div class="big">${esc(g.c.n)}</div><p>${L('عرفها من','عرفها بعد')} <b>${s.a.length}</b> ${s.a.length>10?L('سؤال','سؤالاً'):L('أسئلة','أسئلة')}</p></div><div class="row"><button class="pri xl" data-a="mandal">${L('كمان مرة','مرة أخرى')}</button></div></div>`;
   if(ph=='lose')return `<div class="play mdl">${scene('sad',.1)}<p class="sy_">«${LOSE}»</p><form class="card" id="mdf"><label class="q_" for="mdn">${L('ربحت! مين كان ببالك؟','فزت! من كان في بالك؟')}</label>${close.length?`<div class="cl4">${close.map(x=>btn('mdc',x.k,esc(x.c.n))).join('')}</div>`:''}<input id="mdn" maxlength="30" autocomplete="off" required><p>${L('المرة الجاية بيعرفه ع هالجهاز','سيتذكره في المرة القادمة على هذا الجهاز')}</p><div class="row"><button class="pri">${L('علّمه','علّمه')}</button><button type="button" data-a="mandal">${L('بلا، كمان مرة','مرة أخرى')}</button></div></form></div>`;
   return `<div class="play mdl">${scene('ask',.4)}<p class="sy_">«${say}»</p><div class="row"><button class="pri xl" data-a="mandal">${L('كمان مرة','مرة أخرى')}</button></div></div>`};
-const draw=()=>Core.show(()=>L('المندل','المندل'),view,Views.stage);
-A.mandal=()=>{Core.stop();ph='intro';load();draw()};
-A.mdgo=async()=>{Core.snd('tap');const at=ph;await load();if(ph!=at||Core.open!='stage')return;start();draw()};
+const draw=()=>Core.show(()=>L('المندل','المندل'),view,ph=='intro'?null:()=>A.mandal());
+Views.mandal=A.mandal=()=>{if(Core.open!='mandal')return Core.go('mandal');Core.stop();ph='intro';load();draw()};
+A.mdgo=async()=>{Core.snd('tap');const at=ph;await load();if(ph!=at||Core.open!='mandal')return;start();draw()};
 A.mdc=v=>{const c=C[+v];if(ph!='lose'||!c)return;g={c,k:+v,p:0};ph='win';say='شفت؟ كان بالطاسة، بس كان متخبّي ورا الباقيين.';Core.snd('ok');draw()};
 A.mda=v=>{if(ph!='ask')return;s.a.push([q,v]);Core.snd('tap');step();if(ph=='guess')Core.snd('ok');draw()};
 A.mdb=()=>{if(ph!='ask'||!s.a.length)return;q=s.a.pop()[0];s.at=Math.min(s.at,s.a.length);draw()};
-A.mdr=v=>{if(ph!='guess')return;if(+v){ph='win';say=pick(WIN);Core.snd('win')}else{Core.snd('no');s.no.push(g.k);s.at=s.a.length;step()}draw()};
+A.mdr=v=>{if(ph!='guess')return;if(+v){ph='win';say=pick(WIN);tally(0);Core.snd('win')}else{Core.snd('no');s.no.push(g.k);s.at=s.a.length;step()}draw()};
 document.addEventListener('submit',e=>{if(e.target.id!='mdf')return;e.preventDefault();const n=$('#mdn').value.trim().slice(0,30);if(!n)return;const k=C.find(c=>c.k==clean(n));
-  if(k&&!k.own)say=`${esc(n)}؟! كان ع راس لساني! أكيد في جواب مو مزبوط بالنص.`;else{const o=store.get('mnd',[]).filter(c=>clean(c.n)!=clean(n)),a={};for(const [q,v] of s.a)if(q[0]!='#'&&v!='d')a[q]={y:.92,n:.06,m:.5}[v];o.push({n,a});store.set('mnd',o.slice(-60));say=`${esc(n)}… حفظته. جرّبني كمان مرة وشوف.`}ph='done';Core.snd('ok');draw()});
+  if(k&&!k.own)say=`${esc(n)}؟! كان ع راس لساني! أكيد في جواب مو مزبوط بالنص.`;else{const o=store.get('mnd',[]).filter(c=>clean(c.n)!=clean(n)),a={};for(const [q,v] of s.a)if(!/[#@]/.test(q[0])&&v!='d')a[q]={y:.92,n:.06,m:.5}[v];o.push({n,a});store.set('mnd',o.slice(-60));say=`${esc(n)}… حفظته. جرّبني كمان مرة وشوف.`}ph='done';Core.snd('ok');draw()});
 ICO.mandal=`....y...
 ...yyy..
 .bbwbbb.
@@ -90,5 +108,5 @@ cccccccc
 .cccccc.
 ..cccc..
 .cccccc.`;
-ALLG.stage.push('mandal');
+ALLG.mandal=['mandal'];
 return{post,next,ready,lost,TQ,val,text,get C(){return C},get s(){return s},get q(){return q},get ph(){return ph},get g(){return g}}})();

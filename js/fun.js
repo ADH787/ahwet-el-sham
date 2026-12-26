@@ -1,7 +1,7 @@
 // ---------- لعب القهوة: راديو، أركيلة، فنجان أم زكي، طقس الشبابيك، أمنيات البحرة، وتلفون الحيط ----------
 // الحكي هون سوري دايماً
 const Fun=(()=>{
-let el,sky=null,skyN=0;const W=7152,NS='http://www.w3.org/2000/svg',inn=()=>document.body.classList.contains('in'),slow=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let el,sky=null,skyN=0;const W=Cafe.W,NS='http://www.w3.org/2000/svg',inn=()=>document.body.classList.contains('in'),slow=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const U=()=>el.firstChild.getBoundingClientRect().width/W,view=()=>{const s=U();return{l:el.scrollLeft/s,w:el.clientWidth/s}};
 const G=(html,at='#fun',tr='')=>{const g=document.createElementNS(NS,'g');g.innerHTML=html;if(tr)g.setAttribute('transform',tr);$(at,el)?.append(g);return g};
 const hiss=(d,f,v,type='lowpass',t0=0)=>{const ac=Core.audio();if(!ac)return null;const n=Ear.noise(ac),b=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+t0;b.type=type;b.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.3,d*.15));g.gain.linearRampToValueAtTime(.0001,t+d);n.connect(b).connect(g).connect(ac.destination);n.start(t);n.stop(t+d+.05);return n};
@@ -60,7 +60,7 @@ A.fnj=v=>cup(+v||0);
 
 // ===== ٤. طقس الشبابيك =====
 const SKY=['day','night','rain','snow'],SAY={day:['طلعت الشمس! افتحوا الشبابيك.','صباح الخير! الشاي التقيل للصبح.'],night:['ليل وسهر! هلق بتبلّش القهوة.','نزّل الليل… مين معه حكاية؟'],rain:['شتّي يا دنيا، تزيد بيوتنا حمرا!','مطر! مين نشر الغسيل؟'],snow:['تلج! أبو صطيف، ولّع الصوبيا!','تلّجت! بكرا ما في مدرسة!']};
-const base=()=>Town.id()=='sham'?'night':'day',wins=[0,3,6,9],hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),B4=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]],dz=(x,y)=>B4[y&3][x&3]/16,rn=(x,y)=>{const v=Math.sin(x*127.1+y*311.7)*43758.5;return v-Math.floor(v)};
+const base=()=>Town.id()=='sham'?'night':'day',wins=[0,3,6,9,11],hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),B4=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]],dz=(x,y)=>B4[y&3][x&3]/16,rn=(x,y)=>{const v=Math.sin(x*127.1+y*311.7)*43758.5;return v-Math.floor(v)};
 const sg36=s=>{let n=0n;for(const c of s)n=n*36n+BigInt(parseInt(c,36));return n.toString(2).padStart(100,'0')};
 const paint=()=>{const L_=$('#wth',el);if(!L_)return;L_.innerHTML='';const md=sky;if(!md||md==base())return;const me=++skyN,im=new Image();im.onload=()=>{if(me!=skyN||!L_.isConnected)return;try{
   const mk=PROPS.open.split(' ').map(sg36),R=[{x:Math.round(Cafe.at('salfe')/3)-50,y:85,w:100,h:134,m:(x,y)=>mk[y][x]=='1'},...wins.map(i=>({x:Math.round(Cafe.gp(i)/3)-12,y:85,w:25,h:42,pn:1,m:(x,y)=>y>=12||Math.hypot(x-12,y-12)<=12.4}))];let h=md=='night'?`<rect width="${W}" height="900" fill="#102450" opacity=".26"/>`:md=='rain'?`<rect width="${W}" height="900" fill="#3c4c6c" opacity=".14"/>`:'';

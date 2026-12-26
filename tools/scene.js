@@ -1,7 +1,7 @@
 // رسم القهوة المتجهي الأصلي. tools/build.js بيحوّله لبكسل آرت (art/cafe.png)
-const W=7152,H=900,S=560,ORDER=['trivia','stage','kitchen','bell','tawla','cards','map','board','bench','salfe','arcade','wheel'],X=i=>W-330-S*i-S/2;
+const W=7713,H=900,S=560,ORDER=['trivia','stage','kitchen','bell','tawla','cards','map','board','bench','salfe','arcade','wheel','mandal'],X=i=>W-330-S*i-S/2;
 // بين كل زاويتين: شبّاك أو طاقة أو شجرة نارنج، بالترتيب
-const GAP=['win','oud','tree','win','clock','plates','win','niche','tree','win','qanun','oud'];
+const GAP=['win','oud','tree','win','clock','plates','win','niche','tree','win','qanun','win','oud'];
 const glass=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="3" rx="19" ry="5" fill="#f4f0e2"/><path d="M-11-34H11Q5-20 9-4Q0 2-9-4Q-5-20-11-34z" fill="#b3261e"/><path d="M3-34h8Q5-20 9-4L3-1Q2-20 3-34z" fill="#7e1712"/><path d="M-11-34H11L10-27H-10z" fill="#fff8" /><path d="M-7-28Q-3-18-6-7" stroke="#fff9" stroke-width="2" fill="none"/></g>`;
 const chair=(x,y,f=1,c='#e0a100')=>`<g transform="translate(${x} ${y}) scale(${f} 1)"><path d="M-34 0-40 96M30 0l6 96M-30 40l60 0" stroke="#5b2f1a" stroke-width="8" stroke-linecap="round"/><path d="M-34 0-46-100" stroke="#7a4122" stroke-width="9" stroke-linecap="round"/><path d="M-46-96q-12 46 6 80l8-2q-10-40-2-78z" fill="${c}"/><rect x="-42" y="-8" width="80" height="14" rx="6" fill="${c}"/><rect x="-42" y="0" width="80" height="6" rx="3" fill="#0003"/></g>`;
 const table=(w,c='#8a4a26')=>`<ellipse cx="0" cy="222" rx="${w*.6}" ry="16" fill="#0003"/><path d="M-10 100h20l6 112h-32z" fill="#4c2614"/><path d="M-60 218q60-24 120 0z" fill="#5b2f1a"/><ellipse cx="0" cy="104" rx="${w}" ry="30" fill="#4c2614"/><ellipse cx="0" cy="94" rx="${w}" ry="30" fill="${c}"/><ellipse cx="0" cy="94" rx="${w-12}" ry="23" fill="none" stroke="#ffffff30" stroke-width="2"/>`;
@@ -343,7 +343,40 @@ const wheelPx=(p,r)=>{const CY=157,W=['#783c30','#f4f0e8','#0c5c68','#c89838','#
   // المؤشّر
   for(let y=0;y<11;y++){const h=Math.round((10-y)*.55);for(let x=-h;x<=h;x++)p(x,101+y,Math.abs(x)==h||y==0?'#301408':x<0?'#ffcc33':'#c89838')}p(0,104,'#d8283c');p(0,105,'#d8283c');
 };
+// خيمة المندل: زلمة طيّب ورا طاولته، وقدّامه طاسة نحاس. نفس الوش اللي بـjs/mandal.js
+const mandalPx=(p,r)=>{const K='#140c1c',Y='#ffcc33',G='#c89838',I='#fff6dc',R='#d8283c',M='#8c1430',V='#5c0c24',T='#0c5c68',N='#102450';
+  // بساط
+  for(let y=238;y<=251;y++){const w=58+Math.round((y-238)*.7);for(let x=-w;x<=w;x++){const e=Math.min(w-Math.abs(x),y-238,251-y),k=(x+240)%12;p(x,y,e==0?V:e==1?G:e==2?M:Math.abs(k-6)+Math.abs(y-245)<3?Y:Math.abs(k-6)+Math.abs(y-245)<5?T:M)}}
+  for(let y=239;y<=250;y+=2){const w=59+Math.round((y-238)*.7);p(-w,y,I);p(w,y,I);p(-w-1,y,I);p(w+1,y,I)}
+  // جوّا الخيمة: ليل ونجوم وهلال
+  r(-52,112,105,128,K);r(-51,112,103,127,N);
+  for(const [x,y] of [[-8,124],[12,121],[25,131],[-31,143],[31,146],[-28,121],[19,138],[-17,131],[34,122]]){p(x,y,Y);if((x+y)%2){p(x-1,y,G);p(x+1,y,G);p(x,y-1,G);p(x,y+1,G)}}
+  for(let v=-6;v<=6;v++)for(let u=-6;u<=6;u++)if(u*u+v*v<=36&&(u-3)**2+(v+1)**2>24)p(-23+u,132+v,u<-4?'#ffe88c':Y);
+  // ستاير مربوطة
+  for(const f of [-1,1])for(let y=112;y<=238;y++){const w=Math.round(y<172?20-(y-112)*.17:10+Math.min(6,(y-172)*.16));for(let i=0;i<=w;i++){const x=f*(51-i);p(x,y,i==w?K:y>=171&&y<=174?(y==171||y==174?G:Y):i%5==0?V:i%5<3?M:R)}}
+  // عواميد
+  for(const x of [-57,54]){r(x-1,112,6,135,K);r(x,112,4,134,'#88481c');r(x,112,1,134,'#a05840');r(x+3,112,1,134,'#502810');for(const y of [126,180,226]){r(x,y,4,3,G);r(x,y,4,1,Y)}}
+  // سقف الخيمة
+  for(let y=95;y<=113;y++){const w=Math.round(30+(y-95)*1.75);for(let x=-w;x<=w;x++){const k=((Math.round(x*62/w)+130)%20);p(x,y,Math.abs(x)==w||y==95?K:k==0||k==10?Y:k<10?(y<99?R:M):(y<99?'#18a0a0':T))}}
+  r(-63,113,127,1,K);r(-62,114,125,2,G);r(-62,114,125,1,Y);
+  for(let i=0;i<13;i++){const c=-60+i*10;for(let y=0;y<6;y++){const w=y<3?4:y<4?3:y<5?2:1;for(let u=-w;u<=w;u++)p(c+u,116+y,Math.abs(u)==w||y==5?K:i%2?T:M)}p(c,122,Y);p(c,123,G)}
+  r(0,87,1,8,G);r(-1,89,3,5,G);r(-2,90,5,3,G);r(-1,90,1,2,'#ffe88c');r(0,87,1,2,Y);
+  // هو
+  const b=(x,y,w,h,c)=>r(x-52,y+134,w,h,c),S='#e8a878',S2='#c07850',W2='#c0c8d8';
+  b(27,42,50,24,K);b(29,40,46,2,K);b(29,44,46,22,T);b(31,42,42,2,T);b(30,44,2,20,'#18a0a0');b(45,41,14,25,I);b(43,42,2,24,Y);b(59,42,2,24,Y);for(const [x,y] of [[33,48],[37,54],[65,48],[69,54]])b(x,y,2,2,Y);
+  b(38,18,28,22,K);b(36,24,32,8,K);b(40,19,24,20,S);b(37,25,3,6,S);b(64,25,3,6,S);b(61,19,3,14,S2);
+  b(37,33,30,9,K);b(39,42,26,3,K);b(43,45,18,2,K);b(38,33,28,8,I);b(40,41,24,3,I);b(44,44,16,2,I);b(38,33,2,8,W2);b(64,33,2,8,W2);b(41,41,2,3,W2);b(48,37,8,1,M);b(46,36,2,1,M);b(56,36,2,1,M);
+  b(43,22,5,1,W2);b(56,22,5,1,W2);b(44,25,3,4,K);b(57,25,3,4,K);b(44,25,1,1,I);b(57,25,1,1,I);b(51,27,3,5,S2);
+  b(36,8,32,11,K);b(38,5,28,3,K);b(37,9,30,9,I);b(39,6,26,3,I);for(let i=0;i<5;i++)b(39+i*6,10+i%2*3,4,2,'#e8d8a8');b(46,2,12,5,K);b(47,3,10,4,R);b(50,11,4,4,'#18a0a0');b(51,12,2,2,'#b8ecf8');
+  // الطاولة وغطاها
+  r(-47,196,95,47,K);r(-46,197,93,3,'#a05840');r(-46,199,93,1,'#502810');
+  for(let y=200;y<=241;y++)for(let x=-46;x<=46;x++){const k=(x+46+6)%16-8,d=Math.abs(k)+Math.abs(y-227);p(x,y,y<202||y==213||y==214?Y:y>=239?((x+60)%3?G:K):d<2?I:d<4?R:d<6?Y:d==6?K:(x+y)%9==0&&y>214?'#083844':T)}
+  for(const c of [-34,34]){r(c-3,179,6,18,K);r(c-2,180,4,16,I);r(c+1,180,1,16,'#e8d8a8');r(c-1,177,2,3,K);r(c-2,172,4,5,'#f07818');r(c-1,169,2,7,Y);p(c,174,I);r(c-5,195,10,3,G);r(c-5,195,10,1,Y)}
+  b(30,60,44,3,K);b(28,62,48,6,K);b(31,68,42,5,K);b(35,73,34,4,K);b(40,77,24,3,K);b(29,63,46,4,G);b(32,67,40,5,G);b(36,72,32,4,'#b06a30');b(41,76,22,3,'#88481c');b(31,61,42,4,'#083844');b(37,62,30,2,'#18a0a0');b(44,61,16,1,'#b8ecf8');b(29,63,2,2,'#ffe88c');b(33,68,8,1,'#ffe88c');for(const x of [36,44,52,60,66])b(x,69,2,2,M);
+  b(24,54,12,9,K);b(68,54,12,9,K);b(25,55,8,6,T);b(71,55,8,6,T);b(32,56,5,5,S);b(67,56,5,5,S);
+};
 const ART={
+mandal:`<g transform="translate(-1 0)">${all(mandalPx)}</g>`,
 trivia:`<path d="M42 392 4 304M42 392l52-88" stroke="#7884a0" stroke-width="5"/><path d="M-2 298h10v10H-2zM90 298h10v10H90z" fill="#c0c8d8"/><path d="M22 392q0-16 20-16t20 16z" fill="#3c3038"/>
 <path d="M-104 612h16l-8 124h-14zM88 612h16l6 124H96z" fill="#502810"/><path d="M-100 676H100v9H-100z" fill="#502810"/><path d="M-134 392q0-6 6-6h256q6 0 6 6v216q0 8-8 8h-252q-8 0-8-8z" fill="#88481c"/><path d="M-134 392q0-6 6-6h256q6 0 6 6v4h-268z" fill="#c89838"/><path d="M-134 600h268v8q0 8-8 8h-252q-8 0-8-8z" fill="#502810"/>
 <path d="M-122 404H58V594H-122z" fill="#c89838"/><path d="M-117 409H53V589H-117z" fill="#140c1c"/><path d="M-108 430q0-12 12-13 64-8 128 0 12 1 12 13 6 69 0 138 0 12-12 13-64 8-128 0-12-1-12-13-6-69 0-138z" fill="#58b8f8"/>

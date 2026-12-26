@@ -18,17 +18,24 @@ Q=lambda u:u.split('/')[-1]
 U='{?p wdt:P27 wd:Q858} UNION {?b wdt:P17 wd:Q858. ?p wdt:P19 ?b}';AR='?a schema:about ?p; schema:isPartOf <https://ar.wikipedia.org/>'
 cached('c_base.csv',lambda:sparql('SELECT DISTINCT ?p ?t ?n WHERE{%s ?p wdt:P31 wd:Q5; wikibase:sitelinks ?n. %s; schema:name ?t.}'%(U,AR)))
 cached('c_desc.csv',lambda:sparql('SELECT DISTINCT ?p ?l WHERE{%s %s. ?p schema:description ?l. FILTER(lang(?l)="ar")}'%(U,AR)))
-PR='P21 P106 P19 P20 P569 P570 P39 P641 P413 P1196 P27'.split()
+PR='P21 P106 P19 P20 P569 P570 P39 P641 P413 P1196 P27 P54'.split()
 for P in PR:cached('c_%s.csv'%P,lambda:sparql('SELECT DISTINCT ?p ?v WHERE{%s %s. ?p wdt:%s ?v.}'%(U,AR,P)))
 def look(ps,body):
     ids=sorted({'wd:'+Q(r[1]) for p in ps for r in R('c_%s.csv'%p)[1:] if '/entity/Q' in r[1]});o=''
     for i in range(0,len(ids),400):o+=sparql(body%' '.join(ids[i:i+400])).split('\n',1)[1];time.sleep(1)
     return o
-cached('l_val.csv',lambda:look(['P106','P39','P1196','P27','P641','P413'],'SELECT ?v ?a ?e WHERE{VALUES ?v {%s} OPTIONAL{?v rdfs:label ?a. FILTER(lang(?a)="ar")} OPTIONAL{?v rdfs:label ?e. FILTER(lang(?e)="en")}}'))
+cached('l_val.csv',lambda:look(['P106','P39','P1196','P27','P641','P413','P54'],'SELECT ?v ?a ?e WHERE{VALUES ?v {%s} OPTIONAL{?v rdfs:label ?a. FILTER(lang(?a)="ar")} OPTIONAL{?v rdfs:label ?e. FILTER(lang(?e)="en")}}'))
 cached('l_place.csv',lambda:look(['P19','P20'],'SELECT ?v ?c ?k ?a WHERE{VALUES ?v {%s} OPTIONAL{?v wdt:P625 ?c} OPTIONAL{?v wdt:P17 ?k} OPTIONAL{?v rdfs:label ?a. FILTER(lang(?a)="ar")}}'))
-# الشهرة: عدد لغات ويكيبيديا وقديش مكتوب عنه، مع زيادة لأهل الفن والرياضة لأنن أكتر ناس بيخطروا ع البال
-cached('c_fame.csv',lambda:sparql('SELECT DISTINCT ?p ?s ?i WHERE{%s %s. ?p wikibase:statements ?s; wikibase:identifiers ?i.}'%(U,AR)))
-FAME={Q(r[0]):(int(r[1]),int(r[2])) for r in R('c_fame.csv')[1:]}
+# الشهرة: قديش الناس بتقرا عن كل واحد بويكيبيديا (QRank، CC0). الملف 120 ميغا، منقراه ع الماشي ومنحتفظ بس بالسوريين
+def fame():
+    import gzip
+    W={Q(r[0]).encode() for r in R('c_base.csv')[1:]};o=[]
+    for l in gzip.GzipFile(fileobj=urllib.request.urlopen(urllib.request.Request('https://qrank.wmcloud.org/download/qrank.csv.gz',headers=UA),timeout=60)):
+        q,_,v=l.strip().partition(b',')
+        if q in W:o.append(q.decode()+','+v.decode())
+    return '\n'.join(o)+'\n'
+cached('qrank.csv',fame)
+FAME={r[0]:int(r[1]) for r in R('qrank.csv')}
 
 C={P:defaultdict(list) for P in PR}
 for P in PR:
@@ -59,12 +66,22 @@ JOB=[('act',r'\bactor|actress'),('dub',r'voice actor|dub'),('com',r'comedian'),(
 ('spt',r'football|athlet|wrestler|swimmer|boxer|basketball|chess|weightlift|judoka|cyclist|sport shooter|tennis|kickbox|handball|bodybuilder|equestrian|triathlete|coach|referee'),('ball',r'football player'),('coach',r'coach|referee'),('bsk',r'basketball'),('fgt',r'wrestler|boxer|judoka|kickbox|weightlift|bodybuilder')]
 JOB=[(t,re.compile(x)) for t,x in JOB]
 SKIP=re.compile(r'jihadist|terrorist|criminal|kidnapper|fugitive|arms trafficker|prophet|refugee|assassin|mujahid')
+# ناس ما إلهم محل بلعبة سهرة: ضحايا معتقلات، قادة جهاديين، ووزير مستوطن
+DROP=set('بتسلئيل سموتريش|مازن الحمادة|رانية العباسي|حمزة الخطيب|حمزة علي الخطيب|أبو مصعب السوري|أبو جابر الشيخ|عصام البويضاني|زهران علوش|باهوز إردال'.split('|'))
 POS={'goalkeeper':'gk','defender':'dfn','forward':'fwd','striker':'fwd','midfielder':'mid','centre-back':'dfn','winger':'fwd','full-back':'dfn'}
 yr=lambda l:min((int(x) for x in (re.match(r'(-?\d+)',v)[1] for v in l if re.match(r'-?\d+-',v))),default=None)
+LA_={Q(r[0]):r[1].strip() for r in R('l_val.csv') if len(r)>1};LP={Q(r[0]):r[3].strip() for r in R('l_place.csv') if len(r)>3}
+# تفاصيل دقيقة لآخر الأسئلة: مدينة الولادة، العقد، النادي، والمهنة بالزبط
+ARB=re.compile(r'^[\u0621-\u0652 \-]{2,32}$')
+def det(k,b):
+    o={'c'+LP.get(Q(v),'') for v in C['P19'][k] if Q(v)!='Q858'}|{'t'+LA_.get(Q(v),'') for v in C['P54'][k]}|{'j'+LA_.get(Q(v),'') for v in C['P106'][k]}
+    o={x for x in o if ARB.match(x[1:]) and not re.search('منتخب|تحت',x)}
+    if b and b>=1880:o.add('b%d'%(b//10*10))
+    return o
 desc={Q(r[0]):r[1] for r in R('c_desc.csv')[1:]};out=[];why=defaultdict(int)
 for u,t,n in R('c_base.csv')[1:]:
     k=Q(u);n=int(n);jobs=[LAB.get(Q(v),'') for v in C['P106'][k]+C['P39'][k]];T=set()
-    if any(SKIP.search(j) for j in jobs) or re.search(r'النبي|عليه السلام|\bنبي',t+' '+desc.get(k,'')):why['skip']+=1;continue
+    if any(SKIP.search(j) for j in jobs) or re.sub(r'\s*\([^)]*\)','',t) in DROP or re.search(r'النبي|عليه السلام|\bنبي',t+' '+desc.get(k,'')):why['skip']+=1;continue
     for g,x in JOB:
         if any(x.search(j) for j in jobs):T.add(g)
     if not T:why['nojob']+=1;continue
@@ -90,6 +107,7 @@ for u,t,n in R('c_base.csv')[1:]:
         if 1860<e<1918 and T&{'pol','war','jrn'}:T.add('?fr')
     if d and d>=2010:T.add('d10')
     if b and d and 0<d-b<45:T.add('yng')
+    if re.search('إسرائيلي|إسرائيلية',desc.get(k,'')) or (e or 0)>1940 and any(Q(v)=='Q801' for v in C['P27'][k]) and not any(Q(v)=='Q858' for v in C['P27'][k]):why['notsy']+=1;continue
     m=[LAB.get(Q(v),'') for v in C['P1196'][k]]
     if any(re.search('homicide|capital|battle|killing',x) for x in m):T.add('kil')
     pb=[PL.get(Q(v)) for v in C['P19'][k]];pd=[PL.get(Q(v)) for v in C['P20'][k]]
@@ -111,15 +129,18 @@ for u,t,n in R('c_base.csv')[1:]:
     nm=re.sub(r'\s*\([^)]*\)','',t).replace('|',' ').strip();ds=re.sub(r'[|`\\$]','',desc.get(k,'')).strip()
     if len(ds)>48:ds=ds[:48].rsplit(' ',1)[0]
     if re.search(r'\d',ds) and len(ds)<16:ds=''
-    st,idn=FAME.get(k,(0,0));f=n*2+st*.4+idn*.25
-    if T&{'act','sing','ball','tvh'}:f*=1.5 if (b or 0)>1930 else 1.1
-    if T&{'pres','roy'}:f*=1.3
-    if T&{'anc','med'}:f*=.55
-    out.append((f,nm,ds,' '.join(sorted(T))))
+    f=FAME.get(k,0)/1000
+    if n>25:f*=(25/n)**1.2   # مشهور برّا أكتر من جوّا
+    if T&{'anc'}:f*=.4
+    if 'sy' not in T and (e or 0)>1900:f*=.3
+    out.append((f,nm,ds,' '.join(sorted(T)),det(k,b)))
 out.sort(key=lambda x:-x[0]);print(len(out),dict(why));print([o[1] for o in out[:40]])
 TAGS=sorted({t.strip('?') for o in out for t in o[3].split()});AL=[c for c in map(chr,range(48,127)) if c not in '?\\`|'];assert len(TAGS)<=len(AL),len(TAGS)
+from collections import Counter
+N36=lambda n:(N36(n//36) if n>35 else '')+'0123456789abcdefghijklmnopqrstuvwxyz'[n%36]
+XC=Counter(x for o in out for x in o[4]);XS=[x for x,c in XC.most_common() if not(x[0]=='j' and (c>25 or re.search('تسجيلات|تلفز|شخصية|موظف|مؤد',x))) and c>0];XI={x:N36(i) for i,x in enumerate(XS)}
 enc=lambda s:''.join(('?' if t[0]=='?' else '')+AL[TAGS.index(t.strip('?'))] for t in s.split())
-open(ROOT+'/js/mandal-wiki.js','w').write('// مولّد من tools/mandal-wiki.py — ويكي بيانات (CC0). الاسم|مين هو|الصفات|الشهرة\nMANDAL.K="%s";MANDAL.AL=%s;MANDAL.W=`%s`;\n'%(' '.join(TAGS),json.dumps(''.join(AL)),'\n'.join(f'{n}|{d}|{enc(t)}|{max(1,round(p))}' for p,n,d,t in out)))
+open(ROOT+'/js/mandal-wiki.js','w').write('// مولّد من tools/mandal-wiki.py — ويكي بيانات (CC0). الاسم|مين هو|الصفات|الشهرة\nMANDAL.K="%s";MANDAL.AL=%s;MANDAL.X=%s;MANDAL.W=`%s`;\n'%(' '.join(TAGS),json.dumps(''.join(AL)),json.dumps('|'.join(XS),ensure_ascii=False),'\n'.join(f'{n}|{d}|{enc(t)}|{max(1,round(p))}|{",".join(sorted(XI[y] for y in x if y in XI))}' for p,n,d,t,x in out)))
 print('KB',os.path.getsize(ROOT+'/js/mandal-wiki.js')//1024,len(TAGS))
 from collections import Counter
 print(Counter(t for o in out for t in o[3].split()).most_common(90));sig=Counter(o[3] for o in out);print('same tags',sum(v for v in sig.values() if v>1),sig.most_common(4))
