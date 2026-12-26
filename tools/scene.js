@@ -201,6 +201,35 @@ const signPx=(h,y0,y1,top)=>(p,r,a,o)=>{
     else if(e<5){const side=u<Math.min(y-y0,y1-y),t=side?y-y0:x+h,b=e-2,q=t%8,k=Math.abs(q-4);p(x,y,q==0?(b==1?'r':'w'):k<=b+.5?'w':b==0?'T':k==4-0?'w':'D')}
     else if(e==5)p(x,y,'G');else p(x,y,e==6?'#140c1c':(x*5+y*29+900)%41<3&&y%3==0?'D':'V')}
   for(const f of [-1,1])for(const y of [y0+3,y1-3])star(f*(h-3),y)};
+// القانون وطاولته: نفس الشكل القديم بالزبط، بتفاصيل أكتر. القديم محفوظ بتاغ qanun-simple
+const qanunPx=(p,r,a,o)=>{const R=y=>y>=206?31:Math.round(1+(y-183)*1.3);
+  // الطاولة
+  o((p,r)=>{for(const f of [0,1])for(let y=224;y<=246;y++){const x=(f?22:-24)+(y>234?(f?1:-1):0);for(let i=0;i<4;i++)p(x+i,y,i==0?'L':i==3?'D':'n');if(y==226||y==235||y==243){for(let i=0;i<4;i++)p(x+i,y,i<2?'y':'G')}if(y>244)for(let i=0;i<4;i++)p(x+i,y,'D')}
+    for(let x=-20;x<=22;x++){p(x,237,'L');p(x,238,(x+40)%7==0?'D':'n');p(x,239,'D')}for(let v=-1;v<=1;v++)for(let u=-2;u<=2;u++)if(Math.abs(u)+Math.abs(v)<3)p(1+u,238+v,u||v?'G':'r')});
+  o((p,r)=>{r(-25,218,51,6,'D');r(-25,218,51,1,'V');r(-25,223,51,1,'n');for(let x=-23;x<=24;x+=2){p(x,219,'G')}
+    [-20,-12,-4,4,12,20].forEach((x,i)=>{for(let v=-2;v<=2;v++)for(let u=-3;u<=3;u++){const q=Math.abs(u)+Math.abs(v)*1.2;if(q<3.5)p(x+u,221+v,q<1?'y':q<2.3?(i%2?'w':'t'):i%2?'G':'T')}});for(const x of [-16,-8,0,8,16])p(x,221,'r')});
+  o((p,r)=>{r(-28,213,57,1,'y');r(-28,214,57,1,'G');r(-28,215,57,2,'n');r(-28,217,57,1,'D');for(let x=-26;x<=27;x+=9)r(x,216,4,1,'D');r(-28,213,1,4,'L')});
+  // الصندوق
+  o((p,r)=>{for(let y=183;y<=212;y++)for(let x=-29;x<=R(y);x++)p(x,y,y==183||x==-29?'L':'n');
+    // وش خشب فاتح بعروقه
+    for(let y=185;y<=208;y++){const e=Math.min(R(y)-4,28);for(let x=-18;x<=e;x++)p(x,y,(x*2+y*13+300)%19<3?'#e0c08c':x>e-2||y==208?'#e0c08c':'#f0d890')}
+    // تطعيم حوالين الوش
+    for(let x=-18;x<=R(185)-4;x+=1)p(x,185,x%3?'G':'w');for(let x=-18;x<=27;x++)p(x,208,x%3?'G':'w');
+    // رقمة الجلد: أربع قطع
+    for(let i=0;i<4;i++){const y=185+i*6;r(-27,y,6,5,'w');r(-27,y+4,6,1,'e');r(-22,y,1,5,'e');p(-26,y+1,'#e8d8a8');p(-24,y+3,'#e8d8a8');p(-25,y+2,'l')}
+    // الفرس
+    r(-20,184,2,26,'D');r(-20,184,1,26,'L');
+    // شمسات محفورة
+    const sun=(cx,cy,k)=>{for(let v=-k-1;v<=k+1;v++)for(let u=-k-1;u<=k+1;u++){const d=Math.hypot(u,v);if(d>k+.4)continue;p(cx+u,cy+v,d>k-.7?'n':d>k-1.7?'y':u==0&&v==0?'r':u==0||v==0||Math.abs(u)==Math.abs(v)?'G':'V')}};
+    sun(-8,194,5);sun(5,202,4);sun(-9,203,3);
+    // الأوتار: لمعة ع الجلد ودهبي ع الوش
+    for(let y=187;y<=207;y+=3)for(let x=-27;x<=R(y)-3;x++){const q=Math.hypot(x+8,y-194)<4.6||Math.hypot(x-5,y-202)<3.6||Math.hypot(x+9,y-203)<2.6;if(!q||x%2)p(x,y,x<-20?'x':q?'y':(x+y)%6==0?'w':'G')}
+    // حرف المفاتيح المايل، والعُرَب الزغيرة
+    for(let y=184;y<=208;y++){const e=R(y);for(let x=e-3;x<=e;x++)p(x,y,x==e-3?'V':x==e?'L':'D');if(y%2)p(e-4,y,'w')}
+    r(-29,210,61,3,'D');for(let x=-28;x<=30;x++){const q=(x+60)%6;p(x,210,'G');p(x,211,q<3?(q==1?'r':'w'):q==4?'t':'D');p(x,212,q==1?'w':'D')}});
+  // المفاتيح
+  for(let i=0;i<7;i++){const x=2+i*4,y=181+Math.round(i*3.13);o((p,r)=>{r(x,y,2,4,'G');r(x,y,1,4,'y');p(x,y,'w');p(x+1,y+3,'n')})}
+};
 const all=(...f)=>pxl((...q)=>f.forEach(g=>g(...q)));
 // من سوق الأنتيكا: صدر نحاس محفور، مفتاح دار قديم ومراية صدف، ورفّ عليه دلّة وصندوق صدف وقزاز منفوخ
 const antiquePx=(p,r,a,o)=>{
@@ -308,8 +337,7 @@ win:`<g transform="translate(-1 0)">${all(mashPx)}</g><g transform="translate(0 
 ${[-1,1].map(f=>`<g transform="scale(${f} 1)"><path d="M42-112h27V0H42z" fill="#88481c"/><path d="M47-106h17v44H47zM47-54h17v46H47z" fill="#502810"/><path d="M55-100l6 16-6 16-5-16zM55-48l6 17-6 17-5-17z" fill="#c89838"/></g>`).join('')}<path d="M-78-6H78V10H-78z" fill="#fff6dc"/><path d="M-78 5H78v5H-78z" fill="#c8a070"/></g>${tin(-44)}${stool(48)}`,
 oud:`<g transform="translate(0 520)">${arch(62,142,'#c89838')}${arch(50,138,'#083844')}<path d="M-50-8H50V0H-50z" fill="#88481c"/><path d="M-5-160H7L32-178l-5-9L4-172z" fill="#301408"/>${[[10,-178,6,-187],[18,-184,14,-193],[17,-164,22,-156],[25,-170,30,-162]].map(([a,b,c,d])=>`<path d="M${a} ${b}L${c} ${d}" stroke="#ffcc33" stroke-width="4"/>`).join('')}<path d="M-6-162H7V-94H-6z" fill="#502810"/><path d="M0-8C-46-8-46-62-8-110H8C46-62 46-8 0-8z" fill="#88481c"/><path d="M0-13C-38-13-39-60-6-105H6C39-60 38-13 0-13z" fill="#f0d890"/><path d="M6-105C39-60 38-13 0-13 26-24 24-66 3-105z" fill="#c89838"/><circle cy="-66" r="13" fill="#88481c"/><circle cy="-66" r="9" fill="#140c1c"/><circle cx="-16" cy="-45" r="5" fill="#140c1c"/><circle cx="16" cy="-45" r="5" fill="#140c1c"/><path d="M-9-48H9l3 12-12 7-12-7z" fill="#88481c"/><path d="M-14-26h28v6h-28z" fill="#502810"/><path d="M-3-160h2V-24h-2zM3-160h2V-24H3z" fill="#fff6dc"/></g><g transform="translate(-30 740)"><path d="M-28 0q-14-60 14-78v-24h28v24q28 18 14 78z" fill="#c89838"/><path d="M4-98h10v20q28 18 14 78H10q12-50-6-98z" fill="#88481c"/><path d="M-16-108h32v10h-32z" fill="#ffcc33"/></g>${tin(44,'#ff8868')}`,
 // قانون: شبه منحرف، رقمة جلد ع اليسار، والمفاتيح ع الضلع المايل
-qanun:`<g transform="translate(-2 0)">${all(antiquePx)}</g><g transform="translate(0 640)"><path d="M-84 0H84v14H-84z" fill="#88481c"/><path d="M-84 0H84v5H-84z" fill="#c89838"/><path d="M-76 14H76v18H-76z" fill="#502810"/>${[-60,-36,-12,12,36,60].map((x,i)=>`<path d="M${x} 15l9 8-9 8-9-8z" fill="${i%2?'#fff6dc':'#18a0a0'}"/>`).join('')}<path d="M-76 32h12l-4 68h-10zM64 32h12l2 68H68z" fill="#502810"/><path d="M-72 72H72v8H-72z" fill="#502810"/>
-<path d="M-90-2V-92H2L92-22V-2z" fill="#88481c"/><path d="M-84-14V-86H0L82-22V-14z" fill="#f0d890"/><path d="M-90-10H92V-2H-90z" fill="#502810"/>${[...Array(11)].map((_,i)=>`<path d="M${-82+i*16}-9h8v6h-8z" fill="${i%2?'#fff6dc':'#c89838'}"/>`).join('')}<path d="M-84-86h22v72h-22z" fill="#fff6dc"/><path d="M-84-69h22v4h-22zM-84-51h22v4h-22zM-84-33h22v4h-22z" fill="#88481c"/><path d="M-66-88h6v76h-6z" fill="#502810"/>${[[-26,-58],[10,-34],[-30,-30]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i?8:11}" fill="#88481c"/><circle cx="${x}" cy="${y}" r="${i?3:5}" fill="#140c1c"/>`).join('')}${[0,1,2,3,4,5].map(i=>`<path d="M-60 ${-79+i*11}H${(8+i*14).toFixed(0)}v3H-60z" fill="#c89838"/>`).join('')}<path d="M-2-92H8L92-28v10z" fill="#502810"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M${6+i*12} ${-98+i*9.4}h6v11h-6z" fill="#ffcc33"/>`).join('')}</g>`,
+qanun:`<g transform="translate(-2 0)">${all(antiquePx,qanunPx)}</g>`,
 tree:`<g transform="translate(0 740)"><path d="M-44-80h88l-12 80h-64z" fill="#0c5c68"/><path d="M14-80h30l-12 80H12z" fill="#083844"/><path d="M-48-88h96v16h-96z" fill="#18a0a0"/><path d="M-34-50l12-14 12 14-12 14zM-6-50l12-14 12 14-12 14z" fill="#fff6dc"/><path d="M-9-230H9v144H-9z" fill="#88481c"/><circle cx="-34" cy="-250" r="44" fill="#1c6c38"/><circle cx="36" cy="-246" r="42" fill="#1c6c38"/><circle cy="-296" r="48" fill="#38b048"/><circle cx="-16" cy="-244" r="34" fill="#38b048"/>${[[-52,-240],[-20,-280],[22,-306],[44,-256],[4,-236],[-34,-310],[30,-222]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="#f07818"/><path d="M${x-5} ${y-7}h5v5h-5z" fill="#ffcc33"/>`).join('')}</g>`,
 clock:`<g transform="translate(-2 276)">${clockPx()}</g>${stool(-40)}${tin(44)}`,
 plates:`${platePx(-10,107,0)}${platePx(12,120,1)}${platePx(-9,137,2)}${basketPx()}`,
