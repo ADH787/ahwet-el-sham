@@ -34,10 +34,11 @@ A.pf=()=>{const c=qs[i],t=Geo.xy(c.lat,c.lon);km=Geo.km(pin[0]-t[0],pin[1]-t[1])
 A.pn=()=>{i++;pin=null;done=false;Core.nextTurn();draw()};draw()};
 document.addEventListener('click',e=>{if(e.target.closest('.map.pin'))A._pin(e)});
 // تركيب: اسحب القطعة، أو اكبس عليها ثم ع محلها
+const tray=(left,sel,a)=>`<div class="tray">${left.map(g=>{const [x,y,X,Y]=g.b;return `<button class="pc ${sel==g.id?'sel':''}" data-pc="${g.id}" data-a="${a}" data-v="${g.id}"><svg viewBox="${g.id=='DI'?`0 0 ${zx.w} ${zx.h}`:`${x-4} ${y-4} ${X-x+8} ${Y-y+8}`}"><path d="${g.id=='DI'?zx.di:g.d}" fill="${HC[GEO.g.indexOf(g)%5]}"/></svg>${g.n}</button>`}).join('')}</div>`;
 A.mpuz=()=>{let left=shuffle(GEO.g),ok=new Set(),t0=Date.now(),miss=0,sel=null;
 const draw=()=>Core.show(()=>L('ركّب الخريطة','ركّب الخريطة'),()=>ok.size==GEO.g.length?(()=>{const s=Math.round((Date.now()-t0)/1000),p=Math.max(100,1000-miss*50-s*2);if(!A._pz){A._pz=p;Core.award(Core.night.turn%Core.night.teams.length,p,L('تركيب الخريطة','تركيب الخريطة'));Core.nextTurn();Core.snd('win')}return wmap(g=>`fill="${HC[GEO.g.indexOf(g)%5]}" class="pl"`,GEO.g.map(g=>lab(g,'dk')).join(''),true)+finish(A._pz,A.mpuz)})()
 :`<div class="mh">${Core.turnChip()}<span>${L('اسحب القطعة لمحلها، أو اكبسها وبعدين اكبس محلها.','اسحب القطعة إلى مكانها أو اضغطها ثم اضغط مكانها.')}</span><span>${ok.size}/14</span></div>${wmap(g=>ok.has(g.id)?`fill="${HC[GEO.g.indexOf(g)%5]}" class="pl"`:`class="slot" data-a="ps" data-v="${g.id}" tabindex="0" role="button" aria-label="${L('مكان فاضي','مكان فارغ')}"`,GEO.g.filter(g=>ok.has(g.id)).map(g=>lab(g,'dk')).join(''),ok.has('DI'))}
-<div class="tray">${left.map(g=>{const [x,y,X,Y]=g.b,w=Math.max(X-x,Y-y);return `<button class="pc ${sel==g.id?'sel':''}" data-pc="${g.id}" data-a="pt" data-v="${g.id}"><svg viewBox="${g.id=='DI'?`0 0 ${zx.w} ${zx.h}`:`${x-4} ${y-4} ${X-x+8} ${Y-y+8}`}"><path d="${g.id=='DI'?zx.di:g.d}" fill="${HC[GEO.g.indexOf(g)%5]}"/></svg>${g.n}</button>`}).join('')}</div>`,Views.map);
+${tray(left,sel,'pt')}`,Views.map);
 A._pz=0;
 A._try=(id,slot)=>{if(id==slot){ok.add(id);left=left.filter(g=>g.id!=id);sel=null;Core.snd('ok');draw()}else{miss++;Core.snd('no');Core.toast(pick(BOOS))}};
 A.pt=id=>{sel=sel==id?null:id;Core.again()};A.ps=v=>{if(sel)A._try(sel,v);else Core.toast(L('نقّي قطعة أول','اختر قطعة أولاً'))};

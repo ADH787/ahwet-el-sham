@@ -71,7 +71,7 @@ A.tsay=m=>{bubble(me,+m);conn?.open&&conn.send({t:'say',m:+m})};
 const BW=1000,BH=760,PW=67.5,LX=45,BARW=55,R=30;
 function pos(i,view){const v=view?23-i:i;const topRow=v>11,c=topRow?v-12:11-v;return{x:LX+c*PW+(c>5?BARW:0)+PW/2,top:topRow}}
 function svg(){
-  const s=G.s,view=how=='join'?1:0,mine=how=='local'||G.turn==me,L_=mine&&G.rolled&&!G.over?T.legal(s,G.turn,G.dice,mode):[];
+  const s=G.s,view=how=='join'||how=='room'&&me==1?1:0,mine=how=='local'||G.turn==me,L_=mine&&G.rolled&&!G.over?T.legal(s,G.turn,G.dice,mode):[];
   const froms=new Set(L_.map(m=>m.from)),tos=new Map(L_.filter(m=>m.from===sel).map(m=>[m.to,m]));
   const chk=(x,y,o,r=R,x2='')=>`<image href="${IMG['ck'+(o?1:0)]}" x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" ${x2}/>`;
   const ring=(x,y,r,c)=>{const u=r/6;return `<path transform="translate(${x-r} ${y-r}) scale(${u})" d="M3-.5h6v1h2v2h1v6h-1v2h-2v1H3v-1H1v-2H0v-6h1v-2h2zM3 1v1H2v1H1v6h1v1h1v1h6v-1h1V9h1V3h-1V2H9V1z" fill="${c}" fill-rule="evenodd" pointer-events="none"/>`};
@@ -107,5 +107,7 @@ const table=()=>Core.show(()=>mode=='fr'?'فرنجية':'محبوسة',()=>{cons
  return `<div class="twv">${pl(1-view)}${svg()}${pl(view)}<div class="ctl"><p role="status">${net||st}</p><div class="row">${G.over?`<button class="pri xl" data-a="tagain">${L('دور جديد','جولة جديدة')}</button>${how=='local'&&Core.on&&G.over.w>=0&&!G.paid?`<button class="xl" data-a="taw" data-v="${G.over.w}">${L('سجّلها بالسهرة','أضف إلى لوحة السهرة')} \u200e+${G.over.mars?400:200}</button>`:''}`:mine?(!G.rolled?`<button class="pri xl" data-a="troll">${L('كبّ الزهر','ارمِ الزهر')}</button>`:`<button class="xl" data-a="tundo" ${(G.hist.length??G.hist)?'':'disabled'}>${L('تراجع','تراجع')}</button><button class="pri xl" data-a="tdone" ${ended?'':'disabled'}>${L('خلصت','إنهاء الدور')}</button>`):''}</div>${how=='host'||how=='join'?`<div class="chips say">${SAY.map((s,i)=>`<button data-a="tsay" data-v="${i}">${s}</button>`).join('')}</div>`:''}
 <details><summary>${L('كيف منلعب؟','كيف نلعب؟')}</summary><p>${mode=='fr'?L('الأبيض بيمشي لبيته تحت ع اليمين. إذا حجر خصمك لحاله بتاكله وبيرجع من الأول. جيب حجارك الـ15 ع بيتك وطلّعهن. مارس = الخصم ما طلّع ولا حجر، وبنقطتين.','تتحرك أحجارك نحو بيتك أسفل اليمين. الحجر المنفرد يؤكل ويعود من البداية. اجمع الأحجار الـ15 في بيتك ثم أخرجها. المارس فوز بنقطتين.'):L('الـ15 حجر بيبلّشوا من آخر خانة. ما في أكل: إذا حجر خصمك لحاله، حط حجرك فوقه وبينحبس لحد ما تقوم عنه. حجرين لخصمك أو حجر حابس = الخانة مسكّرة.','تبدأ الأحجار الـ15 من آخر خانة. لا أكل: إن وجدت حجراً منفرداً للخصم ضع حجرك فوقه فيُحبس حتى تتحرك. الخانة مغلقة إن كان عليها حجران للخصم أو حجر حابس.')}</p></details></div></div>`},leave);
 Views.tawla=()=>{UrG.stop();if(G){table();Core.onLeave(()=>clearTimeout(aiT));bot()}else{home()}};
-return {get G(){return G},set G(v){G=v}};
+// نفس الرسمة للسهرة الأونلاين، بلا ما تلمس الدور المحلي
+const room=(g,m,seat,s)=>{const o=[G,mode,how,me,sel];[G,mode,how,me,sel]=[g,m,'room',seat,s];try{return svg().replaceAll('data-a="tp"','data-a="rtp"')}finally{[G,mode,how,me,sel]=o}};
+return {room,get G(){return G},set G(v){G=v}};
 })();
