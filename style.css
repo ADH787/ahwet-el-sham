@@ -296,3 +296,8 @@ textarea{width:100%;font:inherit;font-size:24px;padding:12px;border:0;background
 .room .bg.su{width:min(100%,460px,calc(100dvh - 440px))}
 @media(min-width:900px){.rev .w1{right:auto;left:calc(50% + 160px)}.rev .w3{left:auto;right:calc(50% + 160px)}}
 .br .cb_{gap:16px}.cb_ button{height:clamp(72px,14dvh,120px)}.bxp{font-size:20px;margin:0 0 8px}
+.dl{fill:none;stroke:#140c1c55;stroke-width:3;pointer-events:none}.oth{fill:#c9b684;stroke:#8d7c54;stroke-width:4}.dz.lnd svg{background:#8fa39a}.mh small{font-size:22px;opacity:.85}
+.map.dz{--mh:58vh;width:min(100%,calc(var(--mh)*1.322 + 16px))!important;margin-inline:auto!important}.map.dz svg{max-height:none!important}.room .map.dz{--mh:100vh}
+@media(min-width:801px){.room .map.dz{--mh:calc(100dvh - 380px)}}
+@media(min-width:1000px){#view:has(>.map+.play .opts)>.dz{--mh:calc(100vh - 270px)}}@media(max-width:999px){#view:has(>.map+.play .opts)>.dz{--mh:max(170px,calc(100vh - 510px))}}
+.map.dz text{font-size:62px!important;stroke-width:10px}

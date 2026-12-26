@@ -22,7 +22,7 @@
 للاستضافة: ارفع المجلد كما هو على أي استضافة ملفات ثابتة (Firebase Hosting، GitHub Pages، Netlify).
 
 ## مصادر
-حدود المحافظات: geoBoundaries (gbOpen، SYR ADM1). الخط: AhwaPixel، نسخة معدّلة من Handjet (OFL).
+حدود المحافظات: geoBoundaries (gbOpen، SYR ADM1)، وحدود المناطق (SYR ADM2، من OCHA، CC BY 3.0 IGO، عن طريق `tools/districts.mjs`). الخط: AhwaPixel، نسخة معدّلة من Handjet (OFL).
 
 ## الشدّة
 `js/tarneeb-engine.js` قوانين الطرنيب والـ41 واللاعب الآلي، `js/trix-engine.js` التركس، `js/tarneeb.js` الطاولة للكل، `js/card-art.js` رسم الورق، و`js/cards.js` حاسبة النقاط.
