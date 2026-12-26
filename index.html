@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>قهوة الشام</title>
 <meta name="claude:search" content="Arabic party game hub in 8-bit pixel art, set in a Syrian café that you walk through. Trivia board, quick quiz, buzzer, true or false, quiz ladder, proverbs, emoji puzzles, riddles, word guess, timeline, memory, imposter, charades, taboo, drawing, who am I, would you rather, tawleh (backgammon), the Royal Game of Ur, arcade mini games, interactive map puzzles of Syria, and card score counters. Like Jeopardy, Jackbox or Seen Jeem for a gathering.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#083844">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23083844' d='M0 0h8v8H0z'/%3E%3Cpath fill='%23fff6dc' d='M1 1h6v1H1z'/%3E%3Cpath fill='%23d8283c' d='M2 2h4v2H2zM1 4h6v3H1z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -13,7 +13,7 @@
 <header id="hud">
   <div id="bscore" data-a="go" data-v="score" role="button" tabindex="0"></div>
   <span class="sp"></span>
-  <button data-a="view" id="bview" class="seg" aria-label="شكل الموقع"></button>
+  <button data-a="view" id="bview"></button>
   <button data-a="lang" id="blang" class="seg"></button>
   <button data-a="mute" id="bmute" aria-label="الصوت"></button>
 </header>
@@ -23,6 +23,7 @@
 <div id="toast" role="status"></div>
 <script src="js/data.js"></script>
 <script src="js/data-more.js"></script>
+<script src="js/data-quiz.js"></script>
 <script src="js/geo.js"></script>
 <script src="js/tawla-engine.js"></script>
 <script src="js/sprites.js"></script>
@@ -32,13 +33,18 @@
 <script src="js/hub.js"></script>
 <script src="js/party.js"></script>
 <script src="js/trivia.js"></script>
+<script src="js/tarneeb-engine.js"></script>
+<script src="js/card-art.js"></script>
 <script src="js/cards.js"></script>
+<script src="js/tarneeb.js"></script>
 <script src="js/map.js"></script>
 <script src="js/tawla.js"></script>
 <script src="js/games.js"></script>
 <script src="js/ur.js"></script>
+<script src="js/brain.js"></script>
 <script src="js/net.js"></script><script src="js/room.js"></script>
 <script src="js/home.js"></script>
+<script src="js/box.js"></script>
 <script>Cafe.draw();Core.route();</script>
 </body>
 </html>

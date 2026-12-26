@@ -7,12 +7,12 @@ const ST=[ // من اليمين لليسار
 ['kitchen',['البوفيه','البوفيه'],['إيموجي وكمّل المثل','رموز وأمثال'],'#ff9030'],
 ['bell',['طاولة الجرس','طاولة الجرس'],['جرس، صح وكذب، 5 ثواني','جرس وصح وخطأ'],'#70e050'],
 ['tawla',['طاولة الزهر','طاولة الزهر'],['محبوسة، فرنجية، ولعبة أور','محبوسة وفرنجية ولعبة أور'],'#48e0c8'],
-['cards',['طاولة الشدّة','طاولة الورق'],['حاسبة طرنيب وتركس وهاند','حاسبة نقاط الورق'],'#ff70b0'],
+['cards',['طاولة الشدّة','طاولة الورق'],['العب طرنيب، أو احسب النقاط','طرنيب وحاسبة نقاط الورق'],'#ff70b0'],
 ['map',['حيط الخريطة','جدار الخريطة'],['ألغاز جغرافيا','ألغاز جغرافية'],'#70e050'],
 ['board',['لوح الحزازير','لوح الألغاز'],['حزازير وكلمات','ألغاز وكلمات'],'#ffcc33'],
 ['bench',['مصطبة الختيارية','مصطبة الكبار'],['لو خيّروك وعلاك مصدّي','لو خيّروك وحكايات'],'#ff9030'],
 ['salfe',['البحرة','البحرة'],['برّا السالفة','خارج الموضوع'],'#58b8f8'],
-['arcade',['زاوية الأتاري','ركن الأتاري'],['الحق الكاسة والخرطوم','ألعاب أركيد'],'#ff70b0'],
+['arcade',['زاوية الأتاري','ركن الأتاري'],['ألعاب خفّة وألعاب مخ','ألعاب أركيد وذكاء'],'#ff70b0'],
 ['wheel',['دولاب الأحكام','عجلة الأحكام'],['للخسران بس','للخاسرين فقط'],'#ff4858']];
 const X=i=>W-330-S*i-S/2;
 const at=id=>X(ST.findIndex(s=>s[0]==id));
@@ -38,7 +38,7 @@ ${ST.map(([id,n,d,c],i)=>`<g class="st" data-a="walk" data-v="${id}" tabindex="0
 <g id="cat" data-a="cat" tabindex="0" role="button" aria-label="بسينة القهوة" transform="translate(${X(2)+90} 732)" shape-rendering="crispEdges"><g class="bn"><rect width="105" height="90" fill="transparent"/><image href="${IMG.cat}" width="105" height="90"/></g><g id="catfez" transform="translate(12 -22) scale(1.5)" ${fez?'':'visibility="hidden"'}>${px(up(SPR.fez[0]))}</g></g>
 ${CATS.map(([n,x,y,w,h,name],i)=>`<g class="kt" data-a="kit" data-v="${i}" tabindex="0" role="button" aria-label="${name}" transform="translate(${x-w/2} ${y-h})"><rect width="${w}" height="${h}" fill="transparent"/><g class="bn" style="animation-delay:-${i*.37}s"><image href="${IMG[n]}" width="${w}" height="${h}"/></g></g>`).join('')}
 <g id="waiter" data-a="joke" tabindex="0" role="button" aria-label="أبو صطيف" style="transform:translate(${wx}px,840px)"><g class="bob" transform="translate(-68 -270) scale(7.5)"><image class="f1" href="${IMG.w1}" width="28" height="35"/><image class="f2" href="${IMG.w2}" width="28" height="35"/><image href="${IMG.w0}" width="28" height="35"/></g><g id="say" visibility="hidden"><g class="bub">${box(-200,-380,400,84,'#fff6dc','#140c1c')}<text class="b" y="-327" text-anchor="middle" font-size="32" font-weight="700" fill="#140c1c"></text></g><path d="M-10-301h30v10h-10v10h-10z" fill="#fff6dc"/></g></g></svg>`;
-  $('#places').innerHTML=`<button class="allg" data-a="view" data-v="list">${L('كل الألعاب','كل الألعاب')}</button><button class="allg rm_" data-a="go" data-v="room">${Room.label()}</button>`+ST.map(([id,n,,c])=>`<button data-a="look" data-v="${id}" style="--c:${c}">${L2(n)}</button>`).join('');
+  $('#places').innerHTML=`<button class="allg" data-a="view" data-v="list">${L('كل الألعاب','كل الألعاب')}</button><button class="allg rm_" data-a="go" data-v="room">${Room.label()}</button><button class="allg bx_" data-a="go" data-v="box">${L('اقترح لعبة','اقترح لعبة')}</button>`+ST.map(([id,n,,c])=>`<button data-a="look" data-v="${id}" style="--c:${c}">${L2(n)}</button>`).join('');
   fit();
   if(first){el.scrollLeft=1e6;requestAnimationFrame(()=>el.scrollLeft=1e6);setTimeout(()=>document.body.classList.contains('in')||hi(),900)}else el.scrollLeft=keep;
 }
@@ -61,12 +61,17 @@ A.cat=()=>{if(++pets>=5&&!fez){fez=true;$('#catfez').setAttribute('visibility','
 const D=293.7,Eb=311.1,Fs=370,G=392,Aa=440,Bb=466.2,C=523.3,MU=[[D,1],[Fs,1],[G,1],[Aa,2],[G,1],[Fs,1],[Eb,1],[Fs,1],[G,1],[Fs,1],[Eb,1],[D,3],[0,1],[Aa,1],[Bb,1],[C,1],[Bb,1],[Aa,2],[G,1],[Fs,1],[G,1],[Aa,1],[G,1],[Fs,1],[Eb,1],[Fs,1],[D,3]];
 const dabke=()=>{document.body.classList.add('dabke');Core.tune([...MU,...MU],.17);say('يلا ع الدبكة! دقّوا الأرض!');Core.egg('dabke');setTimeout(()=>document.body.classList.remove('dabke'),11000)};
 A.title=()=>{if(++ttl%10==0)dabke()};
+// نوطات بتطير من الآلة، وحدة مع كل نغمة
+const NOTE=['M10 0h5v30h-5zM0 25h15v10h-15zM15 0h5v5h-5zM20 5h5v10h-5z','M10 0h30v5h-30zM10 5h5v25h-5zM35 5h5v20h-5zM0 25h15v10h-15zM25 20h15v10h-15z'],NCOL=['#ffcc33','#ff7888','#48e0c8','#fff6dc','#58b8f8'];
+const notes=(k,n,ms)=>{if(reduce())return;const [,x,y,w]=HOT.find(h=>h[0]==k);for(let i=0;i<n;i++)setTimeout(()=>{const v=el.firstChild;if(!v||document.body.classList.contains('in'))return;
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('transform',`translate(${Math.round((x+w*(.15+Math.random()*.6))/5)*5} ${y+45})`);g.setAttribute('pointer-events','none');
+  g.innerHTML=`<g class="nt" style="--dx:${(Math.random()*110-55)|0}px"><path d="${NOTE[i%2]}" fill="${NCOL[i%5]}" stroke="#140c1c" stroke-width="5" paint-order="stroke"/></g>`;v.append(g);setTimeout(()=>g.remove(),1700)},i*ms)};
 const SEC={lamp(){if(el.classList.contains('dark'))return;el.classList.add('dark');Core.snd('no');say(pick(['انقطعت الكهربا! حدا معه شمعة؟','التقنين وصل ع القهوة!','يا أبو صطيف، المولّدة!']));setTimeout(()=>{el.classList.remove('dark');Core.snd('ok');say('إجت الكهربا! يا سلاااام!')},2600)},
 door(){Core.snd('dice');say(pick(['مين؟ «أنا.» مين أنا؟ «أنا أنا.»','الجار بدّه بصلتين.','بيّاع اليانصيب… قولوله مسافرين.','المختار! خبّوا الدفاتر.','«مرحبا، هون عرس بيت أبو أحمد؟»','ساعي البريد، ومعه رسالة من سنة 1998.']))},
 win(){say(pick(['أم زكي ورا الشبّاك، عم تعدّ مين طالع ومين فايت.','الشبّاك عم يتطلّع فيك.','«ولك مين هدول القاعدين؟»']))},
 clock(){say(pick(['الساعة هلق: بعد شوي.','وقفت من يوم ما وقف الترام.','صار وقت الشاي. دايماً.','خمس دقايق وجايين. من ساعتين.']))},
-oud(){Core.tune([[D,1],[Eb,1],[Fs,1],[G,1],[Aa,2],[Fs,1],[D,3]],.14);say('إيدك عن العود، هاد لجدّي!')},
-qanun(){Core.tune([[D,1],[Eb,1],[Fs,1],[G,1],[Aa,1],[Bb,1],[C,1],[D*2,3],[C,1],[Bb,1],[Aa,1],[G,1],[Fs,1],[Eb,1],[D,3]],.09);say(pick(['78 وتر، وبيضل واحد مو مدوزن.','هاد قانون… القانون الوحيد الماشي بالقهوة.']))},
+oud(){Core.tune([[D,1],[Eb,1],[Fs,1],[G,1],[Aa,2],[Fs,1],[D,3]],.14);notes('oud',7,190);say('إيدك عن العود، هاد لجدّي!')},
+qanun(){Core.tune([[D,1],[Eb,1],[Fs,1],[G,1],[Aa,1],[Bb,1],[C,1],[D*2,3],[C,1],[Bb,1],[Aa,1],[G,1],[Fs,1],[Eb,1],[D,3]],.09);notes('qanun',14,105);say(pick(['78 وتر، وبيضل واحد مو مدوزن.','هاد قانون… القانون الوحيد الماشي بالقهوة.']))},
 tree(){say(pick(['ارجع النارنجة لمحلها!','نارنج مو برتقال يا فهيم. جرّبه وشوف.','وقعت وحدة… ع راس الزبون.']))},
 radio(){Core.tune(MU,.17);say('هون دمشق… يعني تقريباً.')},
 coin(){Core.snd('tap');say(pick(['رميت ليرة؟ قديمة ولا جديدة؟ شيل صفرين.','أمنيتك وصلت، وناطرة دورها.','السمكة بلعتها.']))}};

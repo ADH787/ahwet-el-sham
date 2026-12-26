@@ -7,7 +7,15 @@ export class Rooms extends DurableObject{
   of(t){return this.ctx.getWebSockets(t).filter(w=>w.readyState==1&&!w.deserializeAttachment()?.x)}
   drop(w,c,r){const a=w.deserializeAttachment();w.serializeAttachment({...a,x:1});try{w.close(c,r)}catch{}}
   tell(m){const h=this.of('host')[0];if(h)try{return h.send(m)}catch{}if(this.q.length<300)this.q.push(m)}
+  // صندوق الاقتراحات: جدول واحد. رقم الشبكة بيضل بالذاكرة بس لنمنع الإزعاج، وما بينحفظ
+  async note(req){
+    const {k,txt,by,ip}=await req.json(),now=Date.now(),H=this.hits=this.hits||new Map();for(const [i,l] of H)if(l.at(-1)<now-3600000)H.delete(i);
+    const l=(H.get(ip)||[]).filter(t=>t>now-3600000);if(l.length>=5)return new Response(null,{status:429});
+    const q=this.ctx.storage.sql;q.exec('CREATE TABLE IF NOT EXISTS suggestions(id INTEGER PRIMARY KEY,date TEXT,kind TEXT,name TEXT,text TEXT)');
+    if(q.exec('SELECT COUNT(*) AS n FROM suggestions').one().n>=5000)return new Response(null,{status:507});
+    q.exec('INSERT INTO suggestions(date,kind,name,text) VALUES(?,?,?,?)',new Date().toISOString().slice(0,16),k,by,txt);H.set(ip,[...l,now]);return new Response(null,{status:204})}
   async fetch(req){
+    if(req.method=='POST')return this.note(req);
     const u=new URL(req.url).searchParams,role=u.get('role'),key=u.get('key'),[a,b]=Object.values(new WebSocketPair());
     const no=(c,r)=>{this.ctx.acceptWebSocket(b,['no']);b.serializeAttachment({x:1});b.close(c,r);return new Response(null,{status:101,webSocket:a})};
     const own=await this.ctx.storage.get('key');

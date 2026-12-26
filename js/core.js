@@ -13,14 +13,16 @@ const A={};                                          // أفعال الأزرا�
 const Views={};                                      // الشاشات
 const Core=(()=>{
 // الفرق والنقاط ما بينحفظوا: كل زيارة سهرة جديدة، ومنمحي شو كان محفوظ من قبل
-for(const k of ['night','teams','bg','cards','lang'])try{localStorage.removeItem('sham.'+k)}catch{}
+for(const k of ['night','teams','bg','cards','lang','view'])try{localStorage.removeItem('sham.'+k)}catch{}
 const newNight=()=>({teams:[{n:'فريق الزعيم',s:0},{n:'فريق العكيد',s:0}],log:[],turn:0});
 let night=newNight();
 night.teams.forEach((t,i)=>t.c??=i%6);
 let on=false;                    // بلا فرق إلا إذا اختاروها لما يفتحوا اللعبة
 let tpick=false;const T=()=>on?night.turn%night.teams.length:0;
 let redraw=null,tick=null,ac=null,cleanup=null,openId='',direct=false,skip=null;
-const listy=()=>store.get('view','walk')=='list';   // walk: القهوة، list: كل الألعاب بصفحة
+// walk: القهوة، list: كل الألعاب بصفحة. كل زيارة بتبلّش بالمشي، والاختيار بيضل بس لهالزيارة
+let view_='walk';try{view_=sessionStorage.getItem('sham.view')||'walk'}catch{}
+const listy=()=>view_=='list';
 const save=()=>hud();
 function snd(k){
   if(muted)return;
@@ -42,7 +44,7 @@ function hud(){
   $('#bscore').setAttribute('aria-label',L('لوح النقاط','لوحة النقاط'));
   const seg=(on,a)=>a.map((t,i)=>`<span class="${on==i?'on':''}">${t}</span>`).join('');
   $('#blang').innerHTML=seg(lang=='sy'?0:1,['سوري','فصحى']);$('#blang').setAttribute('aria-label',lang=='sy'?'اللهجة: سوري. اكبس للفصحى':'اللغة: فصحى. اضغط للهجة السورية');
-  $('#bview').innerHTML=seg(listy()?1:0,[L('القهوة','المقهى'),L('كل الألعاب','كل الألعاب')]);
+  $('#bview').innerHTML=listy()?`${icon('fez',26)}<b><u>${L('امشي ب','تجوّل في ')}</u>${L('القهوة','المقهى')}</b>`:`<i class="grd"></i><b><u>كل </u>الألعاب</b>`;$('#bview').setAttribute('aria-label',listy()?L('امشي بالقهوة','تجوّل في المقهى'):'كل الألعاب');
   $('#bmute').innerHTML=icon(muted?'mut':'spk',24);
 }
 function award(i,pts,why){if(!on){if(pts>0){snd('ok');toast(pick(CHEERS))}else snd('no');return}night.teams[i].s+=pts;night.log.unshift({i,pts,why});night.log.length=Math.min(night.log.length,60);save();snd(pts>0?'ok':'no');if(pts>0)toast(pick(CHEERS)+' \u200e+'+pts)}
@@ -69,7 +71,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&openId)A.back();
   if((e.key=='Enter'||e.key==' ')&&e.target.matches?.('g[data-a],path[data-a],[role=button][data-a]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 A.go=go;A.cafe=()=>go('');
-A.view=v=>{store.set('view',v||(listy()?'walk':'list'));hud();go('')};
+A.view=v=>{view_=v||(listy()?'walk':'list');try{sessionStorage.setItem('sham.view',view_)}catch{}hud();go('')};
 A.lang=()=>{lang=lang=='sy'?'ms':'sy';store.set('lng',lang);hud();Cafe.draw();again()};
 A.mute=()=>{muted=!muted;store.set('mute',muted);hud()};
 // أزرار «مين جاوب؟»
