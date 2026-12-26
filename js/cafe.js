@@ -44,11 +44,18 @@ ${CATS.map(([n,x,y,w,h,name],i)=>`<g class="kt" data-a="kit" data-v="${i}" tabin
 }
 const mx=x=>x*el.firstChild.getBoundingClientRect().width/W;
 function look(id,smooth=true){if(!ST.some(s=>s[0]==id))return;el.scrollTo({left:mx(at(id))-el.clientWidth/2,behavior:smooth&&!reduce()?'smooth':'auto'})}
-function walk(x,cb){const w=$('#waiter'),dur=reduce()?0:Math.min(1300,350+Math.abs(x-wx)*1.1);w.style.transitionDuration=dur+'ms';w.classList.add('go');wx=x;w.style.transform=`translate(${x}px,840px)`;clearTimeout(moving);moving=setTimeout(()=>{w.classList.remove('go');cb&&cb()},dur)}
+// وين هو هلق فعلاً، حتى لو بنص الطريق
+const now_=()=>{const m=/matrix\(([^)]+)/.exec(getComputedStyle($('#waiter')).transform);return m?+m[1].split(',')[4]:wx};
+// aim: وين رايحة الكاميرا. إذا أبو صطيف بعيد وما حدا شايفه، بيفوت من طرف الشاشة اللي هو صوبه بدل ما يمشي كل القهوة ع العمى
+function walk(x,cb,aim){const w=$('#waiter');let from=now_();
+  if(aim!=null&&!reduce()){const s=el.firstChild.getBoundingClientRect().width/W,vw=el.clientWidth/s,l=el.scrollLeft/s,t=Math.max(0,Math.min(W-vw,aim-vw/2)),lo=Math.min(l,t)-150,hi_=Math.max(l,t)+vw+90;
+    if(from<lo&&x>lo)from=lo;else if(from>hi_&&x<hi_)from=hi_}
+  const d=Math.abs(x-from),dur=reduce()?0:Math.min(1700,250+d*1.15);
+  w.style.transitionDuration='0ms';w.style.transform=`translate(${from}px,840px)`;w.getBoundingClientRect();w.style.transitionTimingFunction=`steps(${Math.max(8,Math.round(dur/45))})`;w.style.transitionDuration=dur+'ms';w.classList.add('go');wx=x;w.style.transform=`translate(${x}px,840px)`;clearTimeout(moving);moving=setTimeout(()=>{w.classList.remove('go');cb&&cb()},dur)}
 const OFF=()=>innerWidth>1000?280:innerWidth>600?205:130; // وين بيوقف أبو صطيف، بلا ما يغطّي الطاولة
-const step=id=>{look(id);walk(at(id)+OFF())};
+const step=id=>{look(id);walk(at(id)+OFF(),null,at(id))};
 A.look=step;
-A.walk=id=>{look(id);walk(at(id)+OFF(),()=>Core.go(id))};
+A.walk=id=>{look(id);walk(at(id)+OFF(),()=>Core.go(id),at(id))};
 // الفقاعة بتضل جوّا الشاشة حتى لو أبو صطيف ع الطرف
 const keep=()=>{const g=$('#say .bub');if(!g)return;g.removeAttribute('transform');const b=g.getBoundingClientRect(),k=406/b.width,d=b.right>innerWidth-8?innerWidth-8-b.right:b.left<8?8-b.left:0;g.setAttribute('transform',`translate(${Math.max(-170,Math.min(170,d*k))} 0)`)};
 // الحكي الطويل بينزل ع سطرين تلاتة والفقاعة بتكبر لفوق
