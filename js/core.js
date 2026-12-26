@@ -33,6 +33,8 @@ function snd(k){
 }
 // نغمة من عنّا: [تردد، طول]
 function tune(n,beat=.16){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();let t=ac.currentTime+.05;for(const [f,d] of n){if(f){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.035,t);g.gain.setValueAtTime(.02,t+d*beat*.6);g.gain.setValueAtTime(.0001,t+d*beat*.92);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d*beat)}t+=d*beat}}catch{}}
+// الصوت إذا مو مكتوم
+function audio(){if(muted)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume();return ac}catch{return null}}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(tt);tt=setTimeout(()=>t.className='',2600)}
 function stop(){clearInterval(tick);tick=null}
 // مؤقّت واحد بكل اللعبة
@@ -92,7 +94,7 @@ const nextTurn=()=>{if(!on)return;const t=night.teams[T()];if(t.p?.length)t.k=((
 const EGGS={lamp:['انقطعت الكهربا','في شي مدلّى من السقف'],door:['مين ع الباب؟','حدا عم يدقّ'],cat:['بسينة بطربوش','البسينة بتحب الدلال'],quit:['استقالة أبو صطيف','لا تزعج الشغّيل'],radio:['راديو الختيارية','موسيقا فوق المصطبة'],dabke:['حفلة دبكة','كود الأتاري القديم بالأسهم، أو عشر كبسات ع اسم القهوة'],clock:['ساعة القهوة','شو الوقت؟'],oud:['عود جدّي','طاقة بالحيط فيها وتر'],cats:['مختار البسينات','سبع بسينات غير بسينة البوفيه، سلّم عليهن كلهن'],qanun:['فوق القانون','وتاره كتار، وقاعد جنب الأتاري'],tree:['حرامي النارنج','شجرة ومحمّلة'],win:['أم زكي عم تراقب','ورا الشبّاك في حدا'],coin:['ليرة بالبحرة','تمنّى أمنية'],six:['دوشيش!','بدّها حظ بالزهر'],ur:['ملك أور','اربح لعبة أقدم من الطاولة'],name:['الاسم إله هيبة','سمّي فريقك ع اسم حدا من المسلسلات']};
 const egg=id=>{const g=store.get('eggs',[]);if(g.includes(id))return;g.push(id);store.set('eggs',g);snd('win');setTimeout(()=>toast(`لقيت مخبّاية: ${EGGS[id][0]} (${g.length}/${Object.keys(EGGS).length})`),900)};
 setTimeout(hud);
-return {direct:(v=1)=>direct=!!v,get on(){return on},set on(v){on=!!v;if(on)night.used=true;hud()},get night(){return night},set night(v){night=v},newNight,save,snd,toast,timer,stop,hud,award,show,again,route,go,awardBtns,deal,turnChip,nextTurn,onLeave:f=>cleanup=f,T,egg,EGGS,tune,get open(){return openId}};
+return {direct:(v=1)=>direct=!!v,get on(){return on},set on(v){on=!!v;if(on)night.used=true;hud()},get night(){return night},set night(v){night=v},newNight,save,snd,toast,timer,stop,hud,award,show,again,route,go,awardBtns,deal,turnChip,nextTurn,onLeave:f=>cleanup=f,T,egg,EGGS,tune,audio,get open(){return openId}};
 })();
 // قائمة ألعاب بزاوية وحدة
 // الألعاب اللي بتزبط بفرق: منسأل عنها لما تنفتح اللعبة بس
