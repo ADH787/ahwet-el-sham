@@ -28,7 +28,7 @@ const fit=()=>{const v=el?.firstChild;if(!v)return;const h=el.clientHeight,d=dev
 addEventListener('resize',fit);
 function draw(){
   el=$('#cafe');const keep=el.scrollLeft,first=!el.firstChild;
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-label="${L('قهوة الشام من جوّا','مقهى الشام من الداخل')}"><image href="art/cafe.png" width="${W}" height="${H}" preserveAspectRatio="none"/>
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-label="${L('قهوة الشام من جوّا','مقهى الشام من الداخل')}"><image href="${Town.art()}" width="${W}" height="${H}" preserveAspectRatio="none"/>
 <g fill="#b8ecf8" class="w" transform="translate(${at('salfe')} 0)"><path d="M-5 535h10v45h-10zM-30 550h10v10h-10zM-45 580h10v15h-10zM-50 625h10v15h-10zM20 550h10v10h-10zM35 580h10v15h-10zM40 625h10v15h-10z"/><path d="M-5 545h10v35h-10zM-40 560h10v10h-10zM-50 600h10v15h-10zM-55 650h10v15h-10zM30 560h10v10h-10zM40 600h10v15h-10zM45 650h10v15h-10z"/></g>
 <g text-anchor="middle"><text class="d" x="${at('board')}" y="422" font-size="54" fill="#fff6dc">إله سنان</text><text class="d" x="${at('board')}" y="482" font-size="54" fill="#ffcc33">وما بيعض!</text></g>
 ${HOT.map(([k,x,y,w,h,n])=>`<rect data-a="egg" data-v="${k}" x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent" class="hot" aria-label="${n}"/>`).join('')}
@@ -38,7 +38,7 @@ ${ST.map(([id,n,d,c],i)=>`<g class="st" data-a="walk" data-v="${id}" tabindex="0
 <g id="cat" data-a="cat" tabindex="0" role="button" aria-label="بسينة القهوة" transform="translate(${X(2)+90} 732)" shape-rendering="crispEdges"><g class="bn"><rect width="105" height="90" fill="transparent"/><image href="${IMG.cat}" width="105" height="90"/></g><g id="catfez" transform="translate(12 -22) scale(1.5)" ${fez?'':'visibility="hidden"'}>${px(up(SPR.fez[0]))}</g></g>
 ${CATS.map(([n,x,y,w,h,name],i)=>`<g class="kt" data-a="kit" data-v="${i}" tabindex="0" role="button" aria-label="${name}" transform="translate(${x-w/2} ${y-h})"><rect width="${w}" height="${h}" fill="transparent"/><g class="bn" style="animation-delay:-${i*.37}s"><image href="${IMG[n]}" width="${w}" height="${h}"/></g></g>`).join('')}
 <g id="waiter" data-a="joke" tabindex="0" role="button" aria-label="أبو صطيف" style="transform:translate(${wx}px,840px)"><g class="bob" transform="translate(-68 -270) scale(7.5)"><image class="f1" href="${IMG.w1}" width="28" height="35"/><image class="f2" href="${IMG.w2}" width="28" height="35"/><image href="${IMG.w0}" width="28" height="35"/></g><g id="say" visibility="hidden"><g class="bub">${box(-200,-380,400,84,'#fff6dc','#140c1c')}<text class="b" y="-327" text-anchor="middle" font-size="32" font-weight="700" fill="#140c1c"></text></g><path d="M-10-301h30v10h-10v10h-10z" fill="#fff6dc"/></g></g></svg>`;
-  $('#places').innerHTML=`<button class="allg" data-a="view" data-v="list">${L('كل الألعاب','كل الألعاب')}</button><button class="allg rm_" data-a="go" data-v="room">${Room.label()}</button><button class="allg bx_" data-a="go" data-v="box">${L('اقترح لعبة','اقترح لعبة')}</button>`+ST.map(([id,n,,c])=>`<button data-a="look" data-v="${id}" style="--c:${c}">${L2(n)}</button>`).join('');
+  $('#places').innerHTML=`<button class="allg" data-a="view" data-v="list">${L('كل الألعاب','كل الألعاب')}</button><button class="allg rm_" data-a="go" data-v="room">${Room.label()}</button><button class="allg tw_" data-a="go" data-v="town">${L('بلد القهوة','مدينة المقهى')}: ${Town.name()}</button><button class="allg bx_" data-a="go" data-v="box">${L('اقترح لعبة','اقترح لعبة')}</button>`+ST.map(([id,n,,c])=>`<button data-a="look" data-v="${id}" style="--c:${c}">${L2(n)}</button>`).join('');
   fit();
   if(first){el.scrollLeft=1e6;requestAnimationFrame(()=>el.scrollLeft=1e6);setTimeout(()=>document.body.classList.contains('in')||hi(),900)}else el.scrollLeft=keep;
 }
@@ -78,7 +78,7 @@ coin(){Core.snd('tap');say(pick(['رميت ليرة؟ قديمة ولا جديد
 A.egg=k=>{if(gone)return;SEC[k]();Core.egg(k)};
 const KON='ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight'.split(',');let ks=[];
 addEventListener('keydown',e=>{ks=[...ks,e.key].slice(-8);if(!document.body.classList.contains('in')&&ks.join()==KON.join()){ks=[];dabke()}});
-const hi=()=>{const d=new Date(),k=(d.getMonth()+1)+'-'+d.getDate();say({'4-17':'عيد الجلاء! الشاي اليوم ع حساب القهوة.','12-8':'8 كانون الأول… كاسة شاي ع روح الأبطال.','3-21':'عيد الأم! حدا يدقّ لأمه هلق.','12-31':'خليك لبعد نص الليل، في كنافة.','1-1':'سنة جديدة، ونفس الكرسي المكسور.','12-24':'كل عام وإنتو بخير! الكنافة ع النار.','12-25':'كل عام وإنتو بخير! الكنافة ع النار.'}[k]||pick(['يا أهلا وسهلا! نقّوا طاولة.','نوّرتوا القهوة!','تفضّلوا، الشاي ع الطريق.']))};
+const hi=()=>{const d=new Date(),k=(d.getMonth()+1)+'-'+d.getDate();say({'4-17':'عيد الجلاء! الشاي اليوم ع حساب القهوة.','12-8':'8 كانون الأول… كاسة شاي ع روح الأبطال.','3-21':'عيد الأم! حدا يدقّ لأمه هلق.','12-31':'خليك لبعد نص الليل، في كنافة.','1-1':'سنة جديدة، ونفس الكرسي المكسور.','12-24':'كل عام وإنتو بخير! الكنافة ع النار.','12-25':'كل عام وإنتو بخير! الكنافة ع النار.'}[k]||(Math.random()<.6&&Town.hi())||pick(['يا أهلا وسهلا! نقّوا طاولة.','نوّرتوا القهوة!','تفضّلوا، الشاي ع الطريق.']))};
 addEventListener('keydown',e=>{if(document.body.classList.contains('in')||!/^Arrow(Left|Right)$/.test(e.key)||e.target.closest?.('#hud'))return;e.preventDefault();
   let i=ST.reduce((b,_,k)=>Math.abs(X(k)+OFF()-wx)<Math.abs(X(b)+OFF()-wx)?k:b,0);if(e.key=='ArrowLeft'&&!(i==0&&wx>X(0)+OFF()+10))i++;if(e.key=='ArrowRight')i--;i=Math.max(0,Math.min(ST.length-1,i));step(ST[i][0]);$(`[data-a=walk][data-v=${ST[i][0]}]`).focus({preventScroll:true})});
 // سحب بالفأرة
@@ -86,5 +86,5 @@ let drag=null;addEventListener('pointerdown',e=>{if(e.pointerType=='mouse'&&e.ta
 addEventListener('pointermove',e=>{if(!drag)return;const d=e.clientX-drag.x;if(Math.abs(d)>6)drag.m=1;if(drag.m)el.scrollLeft=drag.s-d});
 addEventListener('pointerup',()=>{if(drag?.m){const f=e=>e.stopPropagation();addEventListener('click',f,true);setTimeout(()=>removeEventListener('click',f,true),50)}drag=null});
 addEventListener('wheel',e=>{if(e.target.closest?.('#cafe')&&Math.abs(e.deltaY)>Math.abs(e.deltaX))el.scrollLeft+=e.deltaY},{passive:true});
-return {draw,W,ST,CATS,at,focus:id=>{look(id,false);walk(at(ST.some(s=>s[0]==id)?id:'trivia')+OFF())}};
+return {draw,say,W,ST,CATS,at,focus:id=>{look(id,false);walk(at(ST.some(s=>s[0]==id)?id:'trivia')+OFF())}};
 })();

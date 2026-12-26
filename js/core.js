@@ -52,7 +52,7 @@ function hud(){
 function award(i,pts,why){if(!on){if(pts>0){snd('ok');toast(pick(CHEERS))}else snd('no');return}night.teams[i].s+=pts;night.log.unshift({i,pts,why});night.log.length=Math.min(night.log.length,60);save();snd(pts>0?'ok':'no');if(pts>0)toast(pick(CHEERS)+' \u200e+'+pts)}
 // draw بترجع HTML؛ منحفظها لنعيد الرسم لما تتغير اللغة
 // إذا زر المتابعة نازل تحت الشاشة، منثبّته تحت بلا ما ينزلوا له
-function dock(){const v=$('#view');v.classList.remove('dk');$$('.dock',v).forEach(x=>x.classList.remove('dock'));const l=$$('.pri.xl,.award',v),c=l[l.length-1];if(!c||c.closest('form'))return;const t=c.closest('.row')||c,b=t.getBoundingClientRect();if(!b.height||b.height>innerHeight*.4||b.bottom+$('#panel').scrollTop<innerHeight-6)return;t.classList.add('dock');v.classList.add('dk')}
+function dock(){const v=$('#view');v.classList.remove('dk');$$('.dock',v).forEach(x=>x.classList.remove('dock'));const l=$$('.pri.xl,.award',v),c=l[l.length-1];if(!c||c.closest('form,.rban'))return;const t=c.closest('.row')||c,b=t.getBoundingClientRect();if(!b.height||b.height>innerHeight*.4||b.bottom+$('#panel').scrollTop<innerHeight-6)return;t.classList.add('dock');v.classList.add('dk')}
 addEventListener('resize',()=>openId&&dock());
 // Enter للمتابعة، و1-4 للجواب
 document.addEventListener('keydown',e=>{if(!openId||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,button,[role=button],summary'))return;const v=$('#view');if($('.kb',v))return;if(e.key=='Enter'){const l=$$('.pri.xl:not([disabled])',v);l[l.length-1]?.click()}else if(/^[1-4]$/.test(e.key))$$('.opts button',v)[e.key-1]?.click()});
