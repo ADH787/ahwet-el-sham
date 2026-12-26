@@ -1,0 +1,8 @@
+name = "ahwet-el-sham"
+pages_build_output_dir = ".site"
+compatibility_date = "2026-12-01"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Rooms"
+script_name = "ahwet-el-sham-rooms"
