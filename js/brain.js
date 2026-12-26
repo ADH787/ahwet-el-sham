@@ -8,7 +8,7 @@ cats:[120,['بسينات القهوة','قطط المقهى'],['بسينة بك�
 lights:[90,['طفّي الفوانيس','أطفئ الفوانيس'],['كل كبسة بتقلب الفانوس وجيرانه','كل ضغطة تقلب الفانوس وجيرانه'],['بدنا ياهن كلهن مطفيين','أطفئها كلها']],
 slide:[120,['البلاط المخربط','البلاط المبعثر'],['زحلق البلاط ورجّعه بالترتيب','حرّك البلاط وأعده إلى ترتيبه'],['رتّبهن من 1، والفاضي بالآخر','رتّبها من 1 والفراغ في النهاية']],
 schulte:[60,['عدّ بالترتيب','الأرقام بالترتيب'],['كبّس الأرقام بالترتيب، وبسرعة','اضغط الأرقام بالترتيب بأسرع ما يمكن'],['بلّش من 1','ابدأ من 1']],
-color:[45,['شو اللون؟','ما اللون؟'],['مكتوب أحمر ولونه أزرق. لا تنغشّ!','اختر لون الخط لا معنى الكلمة'],['اختار لون الخط، مو شو مكتوب','اختر لون الخط، لا الكلمة']],
+color:[45,['شو اللون؟','ما اللون؟'],['مكتوب أحمر ولونه أزرق. لا تنغشّ!','اختر لون الكلمة المكتوبة لا لون الخط'],['كبّس اللون المكتوب، مو لون الخط','اضغط اللون المكتوب، لا لون الخط']],
 sudo:[150,['سودوكو صغيرة','سودوكو صغيرة'],['مربعات صغيرة ع قد فنجان قهوة','شبكات صغيرة وسريعة'],['كل رقم مرة بالسطر والعمود والمربع','كل رقم مرة في الصف والعمود والمربع']],
 hanoi:[120,['برج الصواني','برج هانوي'],['انقل الصواني، والكبيرة ما بتقعد ع الصغيرة','انقل الصواني، ولا تضع كبيرة على صغيرة'],['انقلهن كلهن ع العمود اللي عليه سهم','انقلها كلها إلى العمود ذي السهم']],
 flags:[60,['علم مين؟','علم أي بلد؟'],['أعلام من كل العالم، وفي كتير بيشبهوا بعض','أعلام من العالم، وبعضها متشابه'],['الغلط بينقّص نقاط','الخطأ ينقص النقاط']]};
@@ -64,7 +64,7 @@ schulte(r){let n,m,at;const mk=()=>{n=r.lv?5:4;m=shuffle(range(n*n)).map(x=>x+1)
   return{sol:()=>m.indexOf(at),html:()=>grid(n,m.map((x,i)=>cell(i,x,x<at?'dn':'')),'sc'),
   on(v){if(m[v]==at){Core.snd('tap');at++;r.add(5,1);if(at>n*n){at=0;r.win(50,mk)}}else if(m[v]>at&&at)r.bad(5)}}},
 color(r){let w,c,o;const C=[['أحمر','#ff5060'],['أزرق','#58b0ff'],['أخضر','#48d058'],['أصفر','#ffcc33'],['بنفسجي','#c888ff']];const mk=()=>{const p=c;do c=rnd(5);while(c==p);do w=rnd(5);while(w==c);o=shuffle([c,w,...shuffle(range(5).filter(x=>x!=c&&x!=w)).slice(0,2)])};mk();
-  return{sol:()=>c,html:()=>`<div class="ink_" style="color:${C[c][1]}">${C[w][0]}</div><div class="opts">${o.map(i=>cell(i,C[i][0])).join('')}</div>`,on(v){if(+v==c)r.add(15);else r.bad(10);mk()}}},
+  return{sol:()=>w,html:()=>`<div class="ink_" style="color:${C[c][1]}">${C[w][0]}</div><div class="opts cb_">${o.map(i=>cell(i,'','',`background:${C[i][1]}`,C[i][0])).join('')}</div>`,on(v){if(+v==w)r.add(15);else r.bad(10);mk()}}},
 sudo(r){let n,h,w,s,g,g0,pk;const mk=()=>{[n,h,w]=r.lv<2?[4,2,2]:[6,2,3];({s,g}=sudoMake(n,h,w,r.lv<2?7+r.lv*2:14+r.lv*2));g0=g.slice();pk=g.indexOf(0)};mk();
   return{sol:()=>g[pk]?'c'+g.indexOf(0):'n'+s[pk],html:()=>grid(n,g.map((x,i)=>cell('c'+i,x||'',`${g0[i]?'fx':x?'ok_':''} ${pk==i?'pk':''} ${(i%n+1)%w==0&&i%n<n-1?'er':''} ${((i/n|0)+1)%h==0&&(i/n|0)<n-1?'eb':''}`,'',x||L('فاضي','فارغ'))),'su')+`<div class="nums" dir="ltr">${range(n).map(i=>cell('n'+(i+1),i+1)).join('')}</div>`,
   on(v){const k=+v.slice(1);if(v[0]=='c'){if(!g[k]){pk=k;Core.snd('tap')}return}if(g[pk])return;if(s[pk]!=k)return r.bad(10);g[pk]=k;r.add(10,1);Core.snd('tap');const e=g.indexOf(0);if(e<0)r.win(n*10,mk);else if(!g.slice(pk).includes(0))pk=e;else pk=g.indexOf(0,pk)}}},
@@ -84,10 +84,12 @@ const start=(k,where,redraw)=>{const r={k,lv:0,n:0,off:false,draw(){if(!r.off&&C
   html(){cur=r;return `<div class="br">${r.g.html()}<p class="worth">${L(...BR[k][3])}</p></div>`},stop(){r.off=true}};cur=r;r.g=G[k](r);return r};
 A.br=v=>{const r=cur;if(!r||r.off||!$('.br'))return;r.g.on(v);r.draw()};
 const NAMES=Object.keys(BR);
+// علم مين؟ ع حيط الخريطة، والباقي بزاوية الأتاري
+const PL=k=>k=='flags'?'map':'arcade';
 for(const k of NAMES)A[k]=()=>{Core.stop();let over=null;const ttl=()=>L(...BR[k][1]);
-  const draw=()=>Core.show(ttl,()=>over!=null?endCard(L('خلصت الفيشة','انتهت اللعبة'),over,over>=300?'مخّك شغّال ع الديزل، ما بينطفي!':'اشرب كاسة شاي وارجع، المخ بدّه سكر.',k,'arcade'):`<div class="play">${Core.turnChip()}<div class="mh"><span>${L('النقاط','النقاط')} <b class="bs">${r.n}</b></span><b class="tm">${Math.ceil(t?.left()??BR[k][0])}</b></div>${r.html()}</div>`,()=>{r.stop();Core.stop();Views.arcade()});
-  let t=null;const r=start(k,'arcade',()=>Core.again());draw();
-  t=Core.timer(BR[k][0],()=>{if(r.off)return;r.stop();if(Core.open!='arcade')return;over=r.n;const b=store.get('best',{});if(over>(b[k]||0)){b[k]=over;store.set('best',b)}if(over)Core.award(T_(),over,ttl());Core.nextTurn();draw()})};
-const menuRows=b=>NAMES.map(k=>[k,'',L(...BR[k][1]),L(...BR[k][2])+(b[k]?` · ${L('أعلى نتيجة','الأعلى')} ${b[k]}`:'')]);
+  const draw=()=>Core.show(ttl,()=>over!=null?endCard(L('خلصت الفيشة','انتهت اللعبة'),over,over>=300?'مخّك شغّال ع الديزل، ما بينطفي!':'اشرب كاسة شاي وارجع، المخ بدّه سكر.',k,PL(k)):`<div class="play">${Core.turnChip()}<div class="mh"><span>${L('النقاط','النقاط')} <b class="bs">${r.n}</b></span><b class="tm">${Math.ceil(t?.left()??BR[k][0])}</b></div>${r.html()}</div>`,()=>{r.stop();Core.stop();Views[PL(k)]()});
+  let t=null;const r=start(k,PL(k),()=>Core.again());draw();
+  t=Core.timer(BR[k][0],()=>{if(r.off)return;r.stop();if(Core.open!=PL(k))return;over=r.n;const b=store.get('best',{});if(over>(b[k]||0)){b[k]=over;store.set('best',b)}if(over)Core.award(T_(),over,ttl());Core.nextTurn();draw()})};
+const menuRows=(b,at='arcade')=>NAMES.filter(k=>PL(k)==at).map(k=>[k,'',L(...BR[k][1]),L(...BR[k][2])+(b[k]?` · ${L('أعلى نتيجة','الأعلى')} ${b[k]}`:'')]);
 return{BR,NAMES,start,menuRows,has:k=>!!BR[k],get cur(){return cur},T:{catMake,catSolve,sudoMake,sudoCount,FLAGS}}})();
-ALLG.arcade.push(...Brain.NAMES);
+ALLG.arcade.push(...Brain.NAMES.filter(k=>k!='flags'));ALLG.map.push('flags');

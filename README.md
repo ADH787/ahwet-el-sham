@@ -25,11 +25,11 @@
 حدود المحافظات: geoBoundaries (gbOpen، SYR ADM1). الخط: AhwaPixel، نسخة معدّلة من Handjet (OFL).
 
 ## الشدّة
-`js/tarneeb-engine.js` قوانين الطرنيب والـ41 واللاعب الآلي، `js/tarneeb.js` الطاولة، `js/card-art.js` رسم الورق، و`js/cards.js` حاسبة النقاط.
+`js/tarneeb-engine.js` قوانين الطرنيب والـ41 واللاعب الآلي، `js/trix-engine.js` التركس، `js/tarneeb.js` الطاولة للكل، `js/card-art.js` رسم الورق، و`js/cards.js` حاسبة النقاط.
 
 ## سهرة أونلاين (js/room.js)
-39 لعبة، منها 37 بتنلعب بتنين: الطاولة وأور والذاكرة (`BD`)، الأسئلة (`QZ`)، وألعاب كل واحد ع شاشته (`XT`).
+41 لعبة، منها 39 بتنلعب بتنين: الطاولة وأور والذاكرة (`BD`)، الأسئلة (`QZ`)، وألعاب كل واحد ع شاشته (`XT`).
 غرفة بكود من 5 أرقام أو رابط `#room-12345`، لحد 12 لاعب، عبر سيرفر الموقع. المضيف هو الحكم وبيبعت لكل لاعب شاشته بس. إذا سكّر المضيف الصفحة بتخلص السهرة، وإذا عمل تحديث بترجع بنفس الكود. ما بتشتغل بمعاينة claude.ai.
 
 ## صندوق الاقتراحات
-`js/box.js` ← `functions/suggest.js` ← غرفة اسمها `suggestions` بنفس الـDurable Object (جدول `suggestions`). للقراءة: Cloudflare ← Workers & Pages ← Durable Objects ← Data Studio، واكتب الاسم `suggestions`.
+`js/box.js` ← `functions/suggest.js` ← غرفة `suggestions` بالـDurable Object. كل ربع ساعة `.github/workflows/suggestions.yml` بيشغّل `tools/suggestions.mjs`، وكل اقتراح جديد بيصير [Issue](https://github.com/ADH787/ahwet-el-sham/issues?q=label%3Asuggestion).

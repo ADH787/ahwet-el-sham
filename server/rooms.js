@@ -11,11 +11,16 @@ export class Rooms extends DurableObject{
   async note(req){
     const {k,txt,by,ip}=await req.json(),now=Date.now(),H=this.hits=this.hits||new Map();for(const [i,l] of H)if(l.at(-1)<now-3600000)H.delete(i);
     const l=(H.get(ip)||[]).filter(t=>t>now-3600000);if(l.length>=5)return new Response(null,{status:429});
-    const q=this.ctx.storage.sql;q.exec('CREATE TABLE IF NOT EXISTS suggestions(id INTEGER PRIMARY KEY,date TEXT,kind TEXT,name TEXT,text TEXT)');
+    const q=this.ctx.storage.sql;q.exec('CREATE TABLE IF NOT EXISTS suggestions(id INTEGER PRIMARY KEY,date TEXT,kind TEXT,name TEXT,text TEXT)');this.pub();
     if(q.exec('SELECT COUNT(*) AS n FROM suggestions').one().n>=5000)return new Response(null,{status:507});
-    q.exec('INSERT INTO suggestions(date,kind,name,text) VALUES(?,?,?,?)',new Date().toISOString().slice(0,16),k,by,txt);H.set(ip,[...l,now]);return new Response(null,{status:204})}
+    q.exec('INSERT INTO suggestions(date,kind,name,text,pub) VALUES(?,?,?,?,1)',new Date().toISOString().slice(0,16),k,by,txt);H.set(ip,[...l,now]);return new Response(null,{status:204})}
+  pub(){const q=this.ctx.storage.sql;if(!q.exec('PRAGMA table_info(suggestions)').toArray().some(c=>c.name=='pub'))q.exec('ALTER TABLE suggestions ADD COLUMN pub INTEGER DEFAULT 0')}
+  // بيقراها GitHub ليفتح Issue لكل اقتراح
+  list(after){const q=this.ctx.storage.sql;if(!q.exec("SELECT name FROM sqlite_master WHERE name='suggestions'").toArray().length)return Response.json([]);this.pub();
+    return Response.json(q.exec('SELECT id,date,kind,name,text FROM suggestions WHERE pub=1 AND id>? ORDER BY id LIMIT 20',after).toArray())}
   async fetch(req){
     if(req.method=='POST')return this.note(req);
+    if(new URL(req.url).pathname=='/suggest')return this.list(+new URL(req.url).searchParams.get('after')||0);
     const u=new URL(req.url).searchParams,role=u.get('role'),key=u.get('key'),[a,b]=Object.values(new WebSocketPair());
     const no=(c,r)=>{this.ctx.acceptWebSocket(b,['no']);b.serializeAttachment({x:1});b.close(c,r);return new Response(null,{status:101,webSocket:a})};
     const own=await this.ctx.storage.get('key');

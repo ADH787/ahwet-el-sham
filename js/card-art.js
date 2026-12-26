@@ -93,7 +93,91 @@ const tassel=t=>{const R=t.split('\n').map(l=>[...l]);[[0,15],[1,15],[2,16],[3,1
 const memo={},m=(k,f)=>memo[k]||(memo[k]=f());
 const pip=s=>m('s'+s,()=>svg(both(SUIT[s]),'pip'));
 const face=(s,k)=>m(k+s,()=>svg(k=='j'?tassel(both(ART.j)):both(ART[k]),'fc '+k,CLO[s]));
+// وجوه الشلّة: أبو صطيف، أبو عبدو، أم زكي، أبو مروان، وآخر واحد للاعبين الحقيقيين
+const AV=[`....dddd
+...rrrrr
+...rrrrr
+...ddddd
+..kkkkkk
+..ksssss
+..kskkss
+..kssNss
+..kssNNs
+..kssnnn
+..ksnkkk
+..kkssss
+...kksss
+.kkwwkss
+kwwwwwkk
+kwwwrrww
+kwwwrrww`,`...wwwww
+..wwwwww
+.wwrwwrw
+.kkkkkkk
+.wkkkkkk
+.wwsssss
+.wwskkss
+.wwsssNs
+.wwslsNs
+.wwlllll
+.wwllkkk
+.wwlllll
+.wwwllll
+.kwwwlll
+kTTTwwll
+kTTTTwwl
+kTTTTTww`,`....tttt
+..tttttt
+.ttttttt
+.tttssss
+.ttsssss
+.ttsNNss
+.ttskkss
+.ttsssns
+.ttossss
+.ttssrrr
+.tttssss
+..tttsss
+.ktttttt
+kTTtttty
+kTTTtttt
+kTTTTttt
+kTTTTTtt`,`........
+...LLLLL
+..LLLLLL
+..LLssss
+..Lsssss
+..LsNNss
+..kkkkkk
+..kwkwks
+..kkkkss
+..ksssNs
+..kssNNN
+..ksssss
+...kksss
+.kknnkss
+knnnnwkk
+knnncwwd
+knnncwwd`,`....NNNN
+...NNNNN
+..NNNNNN
+..NNNsNN
+..Nsssss
+..ksNNss
+..kskkss
+..ksssss
+..kssnns
+..ksssss
+..kssrrr
+..kkssss
+...kksss
+.kkCCkss
+kCCCCCkk
+kCDCCCCC
+kCDCCCCC`];
+const SHIRT=[['#d8283c','#8c1430'],['#58b8f8','#18a0a0'],['#ffcc33','#c89838'],['#38b048','#1c6c38']];
+const av=(i,c=0)=>m('v'+i+c,()=>svg(both(AV[i]),'av',SHIRT[c]));
 const RK=['2','3','4','5','6','7','8','9','10','J','Q','K','A'],SN=[['كبة','القلوب'],['بستوني','البستوني'],['ديناري','الديناري'],['سباتي','السباتي']],RN=[['شب','الولد'],['بنت','البنت'],['ختيار','الملك'],['آس','الآس']];
 const name=c=>{const v=c%13,s=c/13|0;return (v>8?L(...RN[v-9]):RK[v])+' '+L(...SN[s])};
 const inner=c=>{const v=c%13,s=c/13|0;return `<span class="ix ${s%2?'':'rd'}"><b>${RK[v]}</b>${pip(s)}</span>${v==12&&s==1?face(1,'a'):v>8&&v<12?face(s,'jqk'[v-9]):`<span class="mid">${pip(s)}</span>`}`};
-return{pip,inner,name,SN,face}})();
+return{pip,inner,name,SN,RK,face,av}})();

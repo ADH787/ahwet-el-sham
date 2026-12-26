@@ -7,7 +7,7 @@ const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i
 const ORD=[0,1,2,3]; // كبة، بستوني، ديناري، سباتي: أحمر وأسود ورا بعض
 const sort=h=>h.slice().sort((a,b)=>ORD[S(a)]-ORD[S(b)]||V(b)-V(a));
 const start=(m,target)=>deal({m,target:target||41,sc:m=='tr'?[0,0]:[0,0,0,0],dealer:Math.random()*4|0,n:0});
-function deal(s){const d=mix(range(52));Object.assign(s,{hands:range(4).map(i=>sort(d.slice(i*13,i*13+13))),ph:'bid',turn:nx(s.dealer),bids:[null,null,null,null],hi:null,trump:s.m=='t41'?0:null,trick:[],won:[0,0,0,0],seen:[],res:null,over:null,n:s.n+1});return s}
+function deal(s){if(s.log?.length)s.old=s.log;s.log=[];const d=mix(range(52));Object.assign(s,{hands:range(4).map(i=>sort(d.slice(i*13,i*13+13))),ph:'bid',turn:nx(s.dealer),bids:[null,null,null,null],hi:null,trump:s.m=='t41'?0:null,trick:[],won:[0,0,0,0],seen:[],res:null,over:null,n:s.n+1});return s}
 const legalBids=s=>s.m=='t41'?range(12).map(i=>i+2):range(7).map(i=>i+7).filter(n=>!s.hi||n>s.hi.n);
 const legal=(s,p)=>{const h=s.hands[p];if(!s.trick.length)return h;const l=S(s.trick[0][1]),f=h.filter(c=>S(c)==l);return f.length?f:h};
 const beats=(a,b,t)=>S(a)==S(b)?V(a)>V(b):S(a)==t; // a نزلت بعد b
@@ -25,7 +25,7 @@ function act(s,p,a){
   if(s.ph=='play'){if(!legal(s,p).includes(a.card))return false;s.hands[p]=s.hands[p].filter(c=>c!=a.card);s.trick.push([p,a.card]);s.seen.push(a.card);if(s.trick.length==4)s.ph='trick';else s.turn=nx(p);return true}
   return false}
 // اللمّة خلصت: مين أخدها؟
-function collect(s){if(s.ph!='trick')return;const w=best(s)[0];s.won[w]++;s.trick=[];s.turn=w;s.ph='play';if(!s.hands[0].length&&s.hands.every(h=>!h.length))score(s)}
+function collect(s){if(s.ph!='trick')return;const w=best(s)[0];s.won[w]++;s.log.push({t:s.trick,w});s.trick=[];s.turn=w;s.ph='play';if(!s.hands[0].length&&s.hands.every(h=>!h.length))score(s)}
 // طرنيب: جابها الفريق بياخد لمّاته، ما جابها بيخسر طلبه والخصم بياخد لمّاته. 13 لمّة كبّوت
 const calc=(b,q,t)=>{const r=[0,0];if(t>=q)r[b]=q==13?26:t==13?16:t;else{r[b]=-q;r[1-b]=13-t}return r};
 function score(s){s.ph='hand';
@@ -64,6 +64,7 @@ function ai(s,p){const h=s.hands[p];
   if(s.trick.length==2&&(w[0]!=(p+2)%4||V(top)-V(w[1])>2))return{card:top};
   return{card:low(L)}}
 // شو بيشوف اللاعب p: ورقه بس، وعدد ورق غيره. -1 = متفرّج
-const view=(s,p)=>({m:s.m,target:s.target,sc:s.sc,ph:s.ph,turn:s.turn,dealer:s.dealer,bids:s.bids,hi:s.hi,trump:s.trump,trick:s.trick,won:s.won,res:s.res,over:s.over,n:s.n,cnt:s.hands.map(h=>h.length),hand:p>=0?s.hands[p]:[]});
-return{S,V,start,deal,next,act,collect,legal,legalBids,ai,view,calc,best,est}})();
+const view=(s,p)=>({m:s.m,target:s.target,sc:s.sc,ph:s.ph,turn:s.turn,dealer:s.dealer,bids:s.bids,hi:s.hi,trump:s.trump,trick:s.trick,won:s.won,res:s.res,over:s.over,n:s.n,log:['play','trick'].includes(s.ph)?s.log.slice(-1):s.log.length?s.log:s.old||[],cnt:s.hands.map(h=>h.length),hand:p>=0?s.hands[p]:[]});
+const wins=s=>[s.over,s.over+2];
+return{S,V,wins,start,deal,next,act,collect,legal,legalBids,ai,view,calc,best,est}})();
 if(typeof module!='undefined')module.exports=Trn;

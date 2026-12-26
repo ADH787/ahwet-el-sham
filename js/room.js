@@ -70,8 +70,8 @@ mnear:['mnear',2,['البوصلة','البوصلة'],['مين أقرب ومين 
 mpuz:['mpuz',2,['ركّب الخريطة','ركّب الخريطة'],['سباق: مين بيركّب سوريا أول؟','سباق: من يركّب سوريا أولاً؟']],
 catch:['catch',2,['الحق الكاسة!','التقط الكأس!'],['كلكن سوا، ومين بيلقّط أكتر؟','العبوا معاً، ومن يلتقط أكثر؟']],
 snake:['snake',2,['خرطوم الأركيلة','خرطوم الأركيلة'],['خمسين ثانية، والأطول بيربح','خمسون ثانية والأطول يفوز']]};
-const GR=[[['قدّام بعض','وجهاً لوجه'],'trn t41 tawla tawfr ur mem'],[['سؤال وجواب','أسئلة وأجوبة'],'quick mix tf prov whom wsaid city ridd'],[['ع الورقة والقلم','كتابة ورسم'],'emoji draw taboo word scr time'],[['خريطة سوريا','خريطة سوريا'],'mpin mgov mname mnear mpuz'],[['ضحك ولعب','ضحك ولعب'],'rather catch snake salfe most'],[['ألعاب مخ','ألعاب ذكاء'],Brain.NAMES.join(' ')]].map(([t,l])=>[t,l.split(' ')]);
-GM.trn=['trp',2,['طرنيب','طرنيب'],['لحد أربعة، وشلّة القهوة بتعبّي المقاعد الفاضية','حتى أربعة، ولاعبون آليون للمقاعد الفارغة']];GM.t41=['trp',2,['طرنيب 41','طرنيب 41'],['كل واحد بيطلب لحاله، والكبة طرنيب','طلب فردي والقلوب طرنيب']];
+const GR=[[['قدّام بعض','وجهاً لوجه'],'trn t41 trx trxc tawla tawfr ur mem'],[['سؤال وجواب','أسئلة وأجوبة'],'quick mix tf prov whom wsaid city ridd'],[['ع الورقة والقلم','كتابة ورسم'],'emoji draw taboo word scr time'],[['جغرافيا','جغرافيا'],'mpin mgov mname mnear mpuz flags'],[['ضحك ولعب','ضحك ولعب'],'rather catch snake salfe most'],[['ألعاب مخ','ألعاب ذكاء'],Brain.NAMES.filter(k=>k!='flags').join(' ')]].map(([t,l])=>[t,l.split(' ')]);
+GM.trn=['trp',2,['طرنيب','طرنيب'],['لحد أربعة، وشلّة القهوة بتعبّي المقاعد الفاضية','حتى أربعة، ولاعبون آليون للمقاعد الفارغة']];GM.trx=['trp',2,['تركس','تركس'],['أربع ممالك، 20 دور. للسهرات الطويلة','أربع ممالك، 20 جولة']];GM.trxc=['trp',2,['تركس كومبلكس','تركس كومبلكس'],['العقود الأربعة سوا وبعدها تركس، 8 أدوار','العقود الأربعة معاً ثم تركس، 8 جولات']];GM.t41=['trp',2,['طرنيب 41','طرنيب 41'],['كل واحد بيطلب لحاله، والكبة طرنيب','طلب فردي والقلوب طرنيب']];
 for(const k of Brain.NAMES)GM[k]=[k,2,Brain.BR[k][1],Brain.BR[k][2]];
 const ARCD=['catch','snake',...Brain.NAMES],DR=g=>g=='draw'||g=='taboo';
 
@@ -118,18 +118,18 @@ const twb=mode=>({start:()=>({s:Tawla.start(mode),mode,turn:rnd(2),rolled:null,d
     if(d.a=='done'&&G.rolled&&!G.none&&!lg().length)this.pass(R)},
   view:G=>({...G,hist:G.hist.length})});
 // الطرنيب: لحد أربع لاعبين. تنين بيكونوا شركا، والآلي بياخد المقاعد الفاضية واللي انقطع خطه
-const CDS={trn:'tr',t41:'t41'};
-const trb=m=>({start(R){const n=R.pl.length,G=Trn.start(m,m=='tr'?31:21);G.seats=n==2?[0,-1,1,-1]:n==3?[0,1,2,-1]:[0,1,2,3];R.G=G;this.go(R);return G},
+const CDS={trn:'tr',t41:'t41',trx:'tx',trxc:'cx'};
+const trb=(m,E=CardT.eng(m))=>({start(R){const n=R.pl.length,G=E.start(m,m=='tr'?31:21);G.seats=n==2?[0,-1,1,-1]:n==3?[0,1,2,-1]:[0,1,2,3];R.G=G;this.go(R);return G},
   go(R){const G=R.G,nx=()=>{this.go(R);sync()};clearTimeout(R.tm);
-    if(G.ph=='redeal')return lat(2000,()=>{Trn.next(G);nx()});
-    if(G.ph=='trick')return lat(1200,()=>{Trn.collect(G);nx()});
-    if(G.ph=='hand')return lat(6500,()=>{Trn.next(G);nx()});
-    if(G.ph=='over')return lat(1500,()=>{const w=[0,1,2,3].filter(p=>p%2==G.over&&G.seats[p]>=0).map(p=>G.seats[p]);w.forEach(i=>give(byId(R.pl[i]),500));won(w.length?w[0]:-1,0)});
+    if(G.ph=='redeal')return lat(2000,()=>{E.next(G);nx()});
+    if(G.ph=='trick')return lat(1200,()=>{E.collect(G);nx()});
+    if(G.ph=='hand')return lat(6500,()=>{E.next(G);nx()});
+    if(G.ph=='over')return lat(1500,()=>{const w=E.wins(G).filter(p=>G.seats[p]>=0).map(p=>G.seats[p]);w.forEach(i=>give(byId(R.pl[i]),500));won(w.length?w[0]:-1,0)});
     const h=G.seats[G.turn],here_=()=>{const p=h>=0&&byId(R.pl[h]);return p&&p.on&&!p.gone};
-    if(!here_())lat(h<0?800:5000,()=>{if(!here_())Trn.act(G,G.turn,Trn.ai(G,G.turn));nx()})},
-  on(R,i,d){const G=R.G,p=G.seats.indexOf(i);if(i<0||p<0||typeof d.v!='string')return;if(Trn.act(G,p,CardT.parse(d.v))){this.go(R);sync()}},
-  view:(G,i)=>({...Trn.view(G,i<0?-1:G.seats.indexOf(i)),seats:G.seats})});
-const BD={trn:trb('tr'),t41:trb('t41'),tawla:twb('mahbusa'),tawfr:twb('fr'),
+    if(!here_())lat(h<0?800:5000,()=>{if(!here_())E.act(G,G.turn,E.ai(G,G.turn));nx()})},
+  on(R,i,d){const G=R.G,p=G.seats.indexOf(i);if(i<0||p<0||typeof d.v!='string')return;if(E.act(G,p,CardT.parse(d.v))){this.go(R);sync()}},
+  view:(G,i)=>({...E.view(G,i<0?-1:G.seats.indexOf(i)),seats:G.seats})});
+const BD={trn:trb('tr'),t41:trb('t41'),trx:trb('tx'),trxc:trb('cx'),tawla:twb('mahbusa'),tawfr:twb('fr'),
 ur:{start:()=>({...Ur.start(),turn:rnd(2),n:0}),
   step(R,m){const G=R.G,i=G.turn,r=Ur.move(G,i,m);R.G={...r.s,roll:null,sum:null,last:G.roll,lsum:G.sum,n:G.n+1,mv:{pl:i,a:m.a,t:m.t,hit:r.hit,ro:r.again},turn:r.again||r.win?i:1-i};if(r.win)won(i,500);else sync()},
   on(R,i,d){const G=R.G;if(i!=G.turn)return;
@@ -269,7 +269,7 @@ function hear(d){
     if(was&&d.ph=='show')Core.snd(d.d?.got?'ok':'no');if(was&&d.ph=='end')Core.snd('win');
     if(was&&was.ph=='lobby'&&d.g&&Core.open!='room')Core.toast(L('بلّشت اللعبة! ارجع ع السهرة','بدأت اللعبة! عد إلى السهرة'));awake()}
   badge();if(Core.open=='room')fresh?screen():again()}
-const boardSnd=(w,d)=>{if(d.ph!='board'||w?.ph!='board'||Core.open!='room')return;const a=w.d.G,b=d.d.G;if(b.trick){if(b.trick.length>a.trick.length||b.ph!=a.ph||JSON.stringify(b.bids)!=JSON.stringify(a.bids))Core.snd(b.ph=='play'&&a.ph=='trump'?'ok':'tap');return}if((b.rolled||b.roll)&&!(a.rolled||a.roll))return Core.snd('dice');if(d.g=='mem'?b.up.length||Object.keys(b.ok).length!=Object.keys(a.ok).length:JSON.stringify(b.s||b.p)!=JSON.stringify(a.s||a.p))Core.snd(b.mv?.hit&&b.n!=a.n?'no':'tap')};
+const boardSnd=(w,d)=>{if(d.ph!='board'||w?.ph!='board'||Core.open!='room')return;const a=w.d.G,b=d.d.G;if(b.trick){if(b.cnt.join()!=a.cnt?.join()||b.ph!=a.ph||JSON.stringify(b.bids)!=JSON.stringify(a.bids))Core.snd(b.ph=='play'&&a.ph=='trump'?'ok':'tap');return}if((b.rolled||b.roll)&&!(a.rolled||a.roll))return Core.snd('dice');if(d.g=='mem'?b.up.length||Object.keys(b.ok).length!=Object.keys(a.ok).length:JSON.stringify(b.s||b.p)!=JSON.stringify(a.s||a.p))Core.snd(b.mv?.hit&&b.n!=a.n?'no':'tap')};
 const badge=()=>{document.body.classList.toggle('inroom',!!V);$$('[data-a=go][data-v=room]').forEach(b=>{const t=$('.rl',b)||b;t.textContent=label()})};
 const label=()=>V?L('ارجع ع السهرة','العودة إلى السهرة'):L('سهرة أونلاين','سهرة عبر الإنترنت');
 
@@ -355,7 +355,7 @@ if(ph=='clue')return `${head()}<div class="card">${sec}</div>${cl}${!d.in?'':min
 if(ph=='vote')return `${head()}<div class="card"><div class="big">${L('مين برّا السالفة؟','من خارج الموضوع؟')}</div>${d.w?`<p>${L('السالفة:','الكلمة:')} <b>${esc(d.w)}</b></p>`:''}</div>${cl}${d.in?`<div class="opts">${d.pl.filter(i=>i!=V.me).map(i=>`<button data-a="ra" data-v="${i}" class="${ui.sel===i?'sel':''}" ${mine?'disabled':''}>${chip(P(i))}</button>`).join('')}</div>`:''}${mine?wait():''}`;
 if(ph=='guess')return `${head()}<div class="card"><div class="ans ${d.hit?'':'out'}">${d.hit?L('كشفتوه!','كشفتموه!'):L('زمط منكن!','نجا منكم!')}<span>${L('برّا السالفة كان','كان خارج الموضوع')} ${esc(P(d.out).n)}</span></div>${d.imp?`<p>${L('حزّر شو السالفة:','خمّن الكلمة:')}</p>`:`<p>${L('هلق عم يحزّر شو السالفة…','يحاول الآن تخمين الكلمة…')}</p>`}</div>${d.imp?`<div class="opts">${d.six.map((w,k)=>`<button data-a="ra" data-v="${k}" ${mine?'disabled':''}>${esc(w)}</button>`).join('')}</div>`:cl}`;
 return `${head()}<div class="card"><small>${L('السالفة كانت','الكلمة كانت')}</small><div class="big">${esc(d.w)}</div><p>${L('برّا السالفة:','خارج الموضوع:')} ${chip(P(d.out))} ${d.hit?L('وانكشف','وقد انكشف'):L('وزمط منكن','ونجا منكم')}، ${d.right?L('وعرف الكلمة كمان!','وعرف الكلمة أيضاً!'):L('وما عرف الكلمة.','ولم يعرف الكلمة.')}</p></div>${cl}${nxt(L('شوفوا النقاط','عرض النقاط'))}`}};
-G_.tawfr=G_.tawla;G_.t41=G_.trn;A.rcd=v=>send({t:'b',v});G_.snake=G_.catch;for(const k of Brain.NAMES)G_[k]=G_.catch;
+G_.tawfr=G_.tawla;G_.t41=G_.trx=G_.trxc=G_.trn;A.rcd=v=>send({t:'b',v});G_.snake=G_.catch;for(const k of Brain.NAMES)G_[k]=G_.catch;
 const CO=['#140c1c','#d8283c','#2858c8','#38b048','#ffcc33','#88481c','#fff6dc'],CN=['أسود','أحمر','أزرق','أخضر','أصفر','بني','محّاية'];
 const dtop=()=>{const d=V.d,me=d.by==V.me;return head(d.w?`<b class="big">${esc(d.w)}</b>`:`<b class="big rbl" dir="rtl" aria-label="${L('عدد الحروف','عدد الحروف')} ${d.len.map(Number).join('، ')}">${d.len.map((n,w)=>[...Array(Math.min(20,+n))].map((_,k)=>`<i>${d.h&&!w&&!k?esc(d.h):''}</i>`).join('')).join('<u></u>')}</b>`)};
 const side=()=>`<div class="rlog" role="log">${V.d.log.slice(-6).reverse().map(l=>`<p>${chip(P(l.i))} ${l.ok?`<b class="ok">${L('عرفها!','عرفها!')}</b>`:esc(l.v)}</p>`).join('')||`<p>${V.d.by==V.me?L('ارسم بلا أحرف ولا أرقام.','ارسم دون حروف أو أرقام.'):`${esc(P(V.d.by).n)} ${L('عم يرسم','يرسم الآن')}`}</p>`}</div>`;

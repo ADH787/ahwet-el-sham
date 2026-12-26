@@ -8,3 +8,6 @@ export const onRequestPost=async({request,env})=>{
   const s=(v,n)=>typeof v=='string'?v.trim().slice(0,n):'',k=s(d?.k,10),txt=s(d?.txt,800),by=s(d?.by,30);
   if(!['game','q','bug','idea'].includes(k)||txt.length<2)return R(400);
   return env.ROOMS.get(env.ROOMS.idFromName('suggestions')).fetch('https://rooms/suggest',{method:'POST',body:JSON.stringify({k,txt,by,ip:request.headers.get('CF-Connecting-IP')||''})})};
+// GET /suggest?after=رقم: الاقتراحات العلنية الجديدة
+export const onRequestGet=({request,env})=>{const a=Math.max(0,parseInt(new URL(request.url).searchParams.get('after'),10)||0);
+  return env.ROOMS.get(env.ROOMS.idFromName('suggestions')).fetch('https://rooms/suggest?after='+a)};

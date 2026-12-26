@@ -4,12 +4,12 @@ const KINDS=[['game',['لعبة جديدة','لعبة جديدة']],['q',['سؤ�
 const HINT={game:['شو اللعبة وكيف بتنلعب؟','ما اللعبة وكيف تُلعب؟'],q:['اكتب السؤال وجوابه الصح','اكتب السؤال وإجابته الصحيحة'],bug:['وين كنت، وشو صار معك؟','أين كنت وماذا حدث؟'],idea:['احكيلنا شو ببالك','أخبرنا بفكرتك']};
 let k='game',txt='',by='',st='';
 Views.box=()=>{if(st=='done')st='';Core.show(()=>L('صندوق الاقتراحات','صندوق الاقتراحات'),()=>st=='done'
-?`<div class="card"><div class="big">${L('وصلت! يسلمو إيديك.','وصل اقتراحك، شكراً لك!')}</div><p>${L('الشاي عنّا المرة الجاي.','نقرأ كل الاقتراحات.')}</p><button class="pri xl" data-a="bxn">${L('عندي كمان وحدة','اقتراح آخر')}</button></div>`
+?`<div class="card"><div class="big">${L('وصلت! يسلمو إيديك.','وصل اقتراحك، شكراً لك!')}</div><p>${L('رح تبيّن ع GitHub بعد شوي. الشاي عنّا المرة الجاي.','سيظهر على GitHub بعد قليل.')}</p><button class="pri xl" data-a="bxn">${L('عندي كمان وحدة','اقتراح آخر')}</button></div>`
 :`<form id="bxf" class="setup"><h2>${L('شو ناقص القهوة؟','ماذا ينقص المقهى؟')}</h2><div class="chips" role="group">${KINDS.map(([v,n])=>`<button type="button" data-a="bxk" data-v="${v}" aria-pressed="${k==v}">${L2(n)}</button>`).join('')}</div>
 <textarea id="bxt" maxlength="800" rows="4" required aria-label="${L('اقتراحك','اقتراحك')}" placeholder="${L(...HINT[k])}">${esc(txt)}</textarea>
 <label>${L('اسمك (إذا بدك)','اسمك (اختياري)')} <input id="bxb" maxlength="30" autocomplete="off" value="${esc(by)}"></label>
 <p class="err" role="status">${st=='err'?L('ما وصلت. جرّب كمان شوي.','لم يصل الاقتراح، حاول بعد قليل.'):st=='many'?L('شوي شوي! بعتت كتير، ارجعلنا بعد ساعة.','أرسلت كثيراً، حاول بعد ساعة.'):''}</p>
-<button class="pri xl" ${st=='wait'?'disabled':''}>${st=='wait'?L('عم تنبعت…','يُرسل…'):L('ابعتها','أرسل')}</button></form>
+<p class="bxp">${L('اقتراحك واسمك بيبيّنوا للكل ع صفحة المشروع بـGitHub. لا تكتب رقمك ولا شي خاص.','يظهر اقتراحك واسمك للجميع في صفحة المشروع على GitHub، فلا تكتب معلومات خاصة.')}</p><button class="pri xl" ${st=='wait'?'disabled':''}>${st=='wait'?L('عم تنبعت…','يُرسل…'):L('ابعتها','أرسل')}</button></form>
 <div class="card bxg"><b>${L('بتعرف تبرمج أو ترسم بكسل؟','هل تجيد البرمجة أو رسم البكسل؟')}</b><p>${L('كود القهوة مفتوح للكل. فوت وساعدنا.','شيفرة الموقع مفتوحة للجميع، شاركنا.')}</p><a class="btn" href="https://github.com/ADH787/ahwet-el-sham" target="_blank" rel="noopener noreferrer">${L('شارك ع GitHub','شارك على GitHub')}</a></div>`)};
 A.bxk=v=>{k=v;Core.again()};A.bxn=()=>{st='';Core.again()};
 document.addEventListener('input',e=>{if(e.target.id=='bxt')txt=e.target.value;if(e.target.id=='bxb')by=e.target.value});
