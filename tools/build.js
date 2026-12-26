@@ -102,7 +102,7 @@ await objs(out,PROP.win,ART.salfe);
 const lay=()=>{const g=new Int16Array(w*h).fill(-1);return{g,w,h,put(x,y,k){x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<w&&y<h&&k>=0)g[y*w+x]=k}}};
 const a0=ART.salfe.indexOf('<path d="M-150 660V360'),a1=ART.salfe.indexOf('<path d="M-166 692-98 664'),OB=lay(),pane=pxl(p=>{for(let y=85;y<=126;y++)for(let x=-12;x<=12;x++)if(y>=97||Math.hypot(x,y-97)<=12.4)p(x,y,'#ff00ff')});
 await objs(OB,PROP.win+`<g transform="translate(-1 0)">${pane}</g>`,ART.salfe.slice(0,a0)+'<path d="M-150 660V360Q-150 288 0 256 150 288 150 360V660z" fill="#ff00ff"/>'+ART.salfe.slice(a1));
-const TW={},sx=Math.round(X(ORDER.indexOf('salfe'))/Q),dx=Math.round((W-170)/Q),wins=GAP.map((k,i)=>k=='win'?Math.round((X(i)-S/2)/Q):-1e4);
+const TW={},OPEN=(()=>{const X0=Math.round(X(ORDER.indexOf('salfe'))/Q)-50,o=[];for(let y=0;y<134;y++){let r='';for(let x=0;x<100;x++)r+=OB.g[(y+85)*w+x+X0]==40?'1':'0';o.push(BigInt('0b'+r).toString(36))}return o})(),sx=Math.round(X(ORDER.indexOf('salfe'))/Q),dx=Math.round((W-170)/Q),wins=GAP.map((k,i)=>k=='win'?Math.round((X(i)-S/2)/Q):-1e4);
 const thumb=c=>{const t=document.createElement('canvas');t.width=150;t.height=112;t.getContext('2d').drawImage(c,sx-75,84,150,112,0,0,150,112);return t.toDataURL('image/png')};
 TW.sham={th:thumb(out.c)};
 for(const [id,t] of Object.entries(TOWNS)){const G=lay(),v=t.view(),pn=t.pane();
@@ -115,7 +115,7 @@ for(const [id,t] of Object.entries(TOWNS)){const G=lay(),v=t.view(),pn=t.pane();
     else if(t.door&&Math.abs(x-dx)<34&&y>70&&y<214&&t.door[k]!=null)k=t.door[k];
     G.g[y*w+x]=k}
   const c=document.createElement('canvas');c.width=w;c.height=h;const o=c.getContext('2d'),I=o.createImageData(w,h);for(let i=0;i<w*h;i++){const q=COL[G.g[i]]||[255,0,255];I.data.set([q[0],q[1],q[2],255],i*4)}o.putImageData(I,0,0);TW[id]={art:c.toDataURL('image/png'),th:thumb(c)}}
-const IMG={};
+const IMG={};IMG.open=OPEN.join(' ');
 // أبو صطيف والبسّة: نفس السبرايت القديم، مضاعف البكسل
 const spr=(n,parts,cw,ch)=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;const o=c.getContext('2d');for(const [t,oy] of parts)up(t).split('\n').map((r,y)=>{const q=t.trim().split('\n')[y>>1];return n=='w0'&&y>15&&y<24?[...r].map((k,x)=>x>9&&x<26?q[x>>1]:k).join(''):r}).forEach((r,y)=>[...r].forEach((k,x)=>{if(k!='.'){o.fillStyle=PAL[k];o.fillRect(x,y+oy,1,1)}}));if(n=='w0'){o.clearRect(36,0,20,18);o.clearRect(36,18,7,3);SPR.tray.trim().split('\n').forEach((r,y)=>[...r].forEach((k,x)=>{if(k!='.'){o.fillStyle=PAL[k];o.fillRect(36+x,y,1,1)}}))}IMG[n]=c.toDataURL('image/png')};
 spr('w0',[[SPR.waiter[0],0]],56,70);spr('w1',[[SPR.waiter[1],54]],56,70);spr('w2',[[SPR.waiter[2],54]],56,70);

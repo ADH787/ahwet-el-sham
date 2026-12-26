@@ -28,18 +28,19 @@ const fit=()=>{const v=el?.firstChild;if(!v)return;const h=el.clientHeight,d=dev
 addEventListener('resize',fit);
 function draw(){
   el=$('#cafe');const keep=el.scrollLeft,first=!el.firstChild;
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-label="${L('قهوة الشام من جوّا','مقهى الشام من الداخل')}"><image href="${Town.art()}" width="${W}" height="${H}" preserveAspectRatio="none"/>${Ram.layer(W,at)}
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-label="${L('قهوة الشام من جوّا','مقهى الشام من الداخل')}"><image href="${Town.art()}" width="${W}" height="${H}" preserveAspectRatio="none"/><g id="wth" pointer-events="none"></g>${Ram.layer(W,at)}
 <g fill="#b8ecf8" class="w" transform="translate(${at('salfe')} 0)"><path d="M-5 535h10v45h-10zM-30 550h10v10h-10zM-45 580h10v15h-10zM-50 625h10v15h-10zM20 550h10v10h-10zM35 580h10v15h-10zM40 625h10v15h-10z"/><path d="M-5 545h10v35h-10zM-40 560h10v10h-10zM-50 600h10v15h-10zM-55 650h10v15h-10zM30 560h10v10h-10zM40 600h10v15h-10zM45 650h10v15h-10z"/></g>
 <g text-anchor="middle"><text class="d" x="${at('board')}" y="422" font-size="54" fill="#fff6dc">إله سنان</text><text class="d" x="${at('board')}" y="482" font-size="54" fill="#ffcc33">وما بيعض!</text></g>
 ${HOT.map(([k,x,y,w,h,n])=>`<rect data-a="egg" data-v="${k}" x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent" class="hot" aria-label="${n}"/>`).join('')}
 <g transform="translate(${W-170} 142)" data-a="title" class="hot"><rect x="-160" y="-84" width="320" height="125" fill="transparent"/><text class="d" y="-4" text-anchor="middle" font-size="60" fill="#ffcc33">${L('قهوة الشام','مقهى الشام')}</text></g>
 ${ST.map(([id,n,d,c],i)=>`<g class="st" data-a="walk" data-v="${id}" tabindex="0" role="button" aria-label="${L2(n)}: ${L2(d)}" transform="translate(${X(i)} 0)"><rect x="-205" y="60" width="410" height="760" fill="transparent"/><g class="sign"><rect x="-203" y="98" width="406" height="152" fill="none"/><path d="M-165 187h140v4h-140zM25 187h140v4h-140zM-4 181h8v4h4v8h-4v4h-8v-4h-4v-8h4zM-20 186h8v6h-8zM12 186h8v6h-8z" fill="#c89838"/><text class="d" y="162" text-anchor="middle" font-size="54" fill="${c}">${L2(n)}</text><text class="b" y="221" text-anchor="middle" font-size="31" fill="#fff6dc">${L2(d)}</text></g></g>`).join('')}
 <rect data-a="egg" data-v="radio" class="hot" x="${at('bench')-185}" y="235" width="140" height="120" fill="transparent" aria-label="راديو"/><rect data-a="egg" data-v="coin" class="hot" x="${at('salfe')-130}" y="655" width="260" height="110" fill="transparent" aria-label="البحرة"/>
+<g id="fun"></g>
 <g id="cat" data-a="cat" tabindex="0" role="button" aria-label="بسينة القهوة" transform="translate(${X(2)+90} 732)" shape-rendering="crispEdges"><g class="bn"><rect width="105" height="90" fill="transparent"/><image href="${IMG.cat}" width="105" height="90"/></g><g id="catfez" transform="translate(12 -22) scale(1.5)" ${fez?'':'visibility="hidden"'}>${px(up(SPR.fez[0]))}</g></g>
 ${CATS.map(([n,x,y,w,h,name],i)=>`<g class="kt" data-a="kit" data-v="${i}" tabindex="0" role="button" aria-label="${name}" transform="translate(${x-w/2} ${y-h})"><rect width="${w}" height="${h}" fill="transparent"/><g class="bn" style="animation-delay:-${i*.37}s"><image href="${IMG[n]}" width="${w}" height="${h}"/></g></g>`).join('')}
-<g id="waiter" data-a="joke" tabindex="0" role="button" aria-label="أبو صطيف" style="transform:translate(${wx}px,840px)"><g class="bob" transform="translate(-68 -270) scale(7.5)"><image class="f1" href="${Town.waiter(1)}" width="28" height="35"/><image class="f2" href="${Town.waiter(2)}" width="28" height="35"/><image href="${Town.waiter(0)}" width="28" height="35"/></g><g id="say" visibility="hidden"><g class="bub">${box(-200,-380,400,84,'#fff6dc','#140c1c')}<text class="b" y="-327" text-anchor="middle" font-size="32" font-weight="700" fill="#140c1c"></text></g><path d="M-10-301h30v10h-10v10h-10z" fill="#fff6dc"/></g></g></svg>`;
+<g id="fol"></g><g id="waiter" data-a="joke" tabindex="0" role="button" aria-label="أبو صطيف" style="transform:translate(${wx}px,840px)"><g class="bob" transform="translate(-68 -270) scale(7.5)"><image class="f1" href="${Town.waiter(1)}" width="28" height="35"/><image class="f2" href="${Town.waiter(2)}" width="28" height="35"/><image href="${Town.waiter(0)}" width="28" height="35"/></g><g id="say" visibility="hidden"><g class="bub">${box(-200,-380,400,84,'#fff6dc','#140c1c')}<text class="b" y="-327" text-anchor="middle" font-size="32" font-weight="700" fill="#140c1c"></text></g><path d="M-10-301h30v10h-10v10h-10z" fill="#fff6dc"/></g></g></svg>`;
   $('#places').innerHTML=ST.map(([id,n,,c])=>`<button data-a="look" data-v="${id}" style="--c:${c}">${L2(n)}</button>`).join('');
-  fit();
+  fit();Fun.draw(el);
   if(first){el.scrollLeft=1e6;requestAnimationFrame(()=>el.scrollLeft=1e6);setTimeout(()=>document.body.classList.contains('in')||hi(),900)}else el.scrollLeft=keep;
 }
 const mx=x=>x*el.firstChild.getBoundingClientRect().width/W;
@@ -65,10 +66,10 @@ let sayT;const say=(m,fact)=>{[0,300,700,1200,1800].forEach(t=>setTimeout(keep,t
   const h=84+(ls.length-1)*38,b=$('.bub',s);b.querySelectorAll('path').forEach(e=>e.remove());b.insertAdjacentHTML('afterbegin',box(-200,-296-h,400,h,'#fff6dc',fact?'#0c5c68':'#140c1c'));s.setAttribute('visibility','visible');
   clearTimeout(sayT);sayT=setTimeout(()=>$('#say')?.setAttribute('visibility','hidden'),3200+(ls.length-1)*1500)};
 const KIT=new Set(),CAT_SAY=['البرغل ما بحبه. في سمك؟','خخخخ… عم إحلم بالكبّة.','البحرة إلي، والسمك إلي.','الحكواتي عم يحكي، وأنا عم نام.','هالكرسي محجوز من سنة الـ75.','شفت الجواب ع اللوح وما بقول.','ماما! أبو صطيف عطاني جبنة!'];
-A.kit=i=>{KIT.add(i);Core.tune([[880,1],[1175,1],[784,2]],.08);Core.toast(CATS[i][5]+': '+CAT_SAY[i]);if(KIT.size==CATS.length)setTimeout(()=>Core.egg('cats'),1500)};
+A.kit=i=>{Fun.cat(+i);KIT.add(i);Core.tune([[880,1],[1175,1],[784,2]],.08);Core.toast(CATS[i][5]+': '+CAT_SAY[i]);if(KIT.size==CATS.length)setTimeout(()=>Core.egg('cats'),1500)};
 let jk=0,pets=0,ttl=0,gone=false;var fez=store.get('eggs',[]).includes('cat');
 A.joke=()=>{if(gone)return;if(++jk%9==0){gone=true;say('خلص! بدّي استقيل!');setTimeout(()=>walk(W+200,()=>setTimeout(()=>{walk(W-330,()=>{gone=false;say('رجعت… نسيت الطربوش.')});Core.egg('quit')},1500)),1300)}else{const f=!!((tk_++)%2);say(f?L2(Core.deal('fact',Ram.facts())):Core.deal('joke',JOKES),f)}};var tk_=Math.random()<.5?0:1;
-A.cat=()=>{if(++pets>=5&&!fez){fez=true;$('#catfez').setAttribute('visibility','visible');Core.toast('البسينة صارت عكيدة!');Core.egg('cat')}else Core.toast(pick(fez?['عكيدة البسينات بأمرك.','مياو، ناولني السلحدار.','الطربوش ضيّق شوي.']:['مياو… جوعانة، في شاورما؟','البسينة نايمة ع الحساب.','اتركني، عم احضر باب الحارة.','خرخرخرخر…','كمان، ورا الأدن.']))};
+A.cat=v=>{if(v!='pet')return Fun.cat(7);if(++pets>=5&&!fez){fez=true;$('#catfez').setAttribute('visibility','visible');Core.toast('البسينة صارت عكيدة!');Core.egg('cat')}else Core.toast(pick(fez?['عكيدة البسينات بأمرك.','مياو، ناولني السلحدار.','الطربوش ضيّق شوي.']:['مياو… جوعانة، في شاورما؟','البسينة نايمة ع الحساب.','اتركني، عم احضر باب الحارة.','خرخرخرخر…','كمان، ورا الأدن.']))};
 // حجاز ع الري: من تأليف القهوة
 const D=293.7,Eb=311.1,Fs=370,G=392,Aa=440,Bb=466.2,C=523.3,MU=[[D,1],[Fs,1],[G,1],[Aa,2],[G,1],[Fs,1],[Eb,1],[Fs,1],[G,1],[Fs,1],[Eb,1],[D,3],[0,1],[Aa,1],[Bb,1],[C,1],[Bb,1],[Aa,2],[G,1],[Fs,1],[G,1],[Aa,1],[G,1],[Fs,1],[Eb,1],[Fs,1],[D,3]];
 const dabke=()=>{document.body.classList.add('dabke');Core.tune([...MU,...MU],.17);say('يلا ع الدبكة! دقّوا الأرض!');Core.egg('dabke');setTimeout(()=>document.body.classList.remove('dabke'),11000)};
@@ -80,13 +81,13 @@ const notes=(k,n,ms)=>{if(reduce())return;const [,x,y,w]=HOT.find(h=>h[0]==k);fo
   g.innerHTML=`<g class="nt" style="--dx:${(Math.random()*110-55)|0}px"><path d="${NOTE[i%2]}" fill="${NCOL[i%5]}" stroke="#140c1c" stroke-width="5" paint-order="stroke"/></g>`;v.append(g);setTimeout(()=>g.remove(),1700)},i*ms)};
 const SEC={lamp(){if(el.classList.contains('dark'))return;el.classList.add('dark');Core.snd('no');say(pick(['انقطعت الكهربا! حدا معه شمعة؟','التقنين وصل ع القهوة!','يا أبو صطيف، المولّدة!']));setTimeout(()=>{el.classList.remove('dark');Core.snd('ok');say('إجت الكهربا! يا سلاااام!')},2600)},
 door(){Core.snd('dice');say(pick(['مين؟ «أنا.» مين أنا؟ «أنا أنا.»','الجار بدّه بصلتين.','بيّاع اليانصيب… قولوله مسافرين.','المختار! خبّوا الدفاتر.','«مرحبا، هون عرس بيت أبو أحمد؟»','ساعي البريد، ومعه رسالة من سنة 1998.']))},
-win(){say(pick(['أم زكي ورا الشبّاك، عم تعدّ مين طالع ومين فايت.','الشبّاك عم يتطلّع فيك.','«ولك مين هدول القاعدين؟»']))},
+win(){Fun.sky()},
 clock(){say(pick(['الساعة هلق: بعد شوي.','وقفت من يوم ما وقف الترام.','صار وقت الشاي. دايماً.','خمس دقايق وجايين. من ساعتين.']))},
 oud(){const m=Maqam.play('oud');notes('oud',m.n,m.ms);say(`مقام ${m.name}. ${pick(['إيدك عن العود، هاد لجدّي!','جدّي كان يبكّي فيه الحارة.','آآآه يا ليل!'])}`)},
 qanun(){const m=Maqam.play('qanun');notes('qanun',m.n,m.ms);say(`مقام ${m.name}. ${pick(['78 وتر، وبيضل واحد مو مدوزن.','القانون الوحيد الماشي بالقهوة.'])}`)},
 tree(){say(pick(['ارجع النارنجة لمحلها!','نارنج مو برتقال يا فهيم. جرّبه وشوف.','وقعت وحدة… ع راس الزبون.']))},
-radio(){Core.tune(MU,.17);say('هون دمشق… يعني تقريباً.')},
-coin(){Core.snd('tap');say(pick(['رميت ليرة؟ قديمة ولا جديدة؟ شيل صفرين.','أمنيتك وصلت، وناطرة دورها.','السمكة بلعتها.']))}};
+radio(){Fun.radio()},
+coin(){Fun.coin()}};
 A.egg=k=>{if(gone)return;SEC[k]();Core.egg(k)};
 const KON='ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight'.split(',');let ks=[];
 addEventListener('keydown',e=>{ks=[...ks,e.key].slice(-8);if(!document.body.classList.contains('in')&&ks.join()==KON.join()){ks=[];dabke()}});
@@ -98,5 +99,5 @@ let drag=null;addEventListener('pointerdown',e=>{if(e.pointerType=='mouse'&&e.ta
 addEventListener('pointermove',e=>{if(!drag)return;const d=e.clientX-drag.x;if(Math.abs(d)>6)drag.m=1;if(drag.m)el.scrollLeft=drag.s-d});
 addEventListener('pointerup',()=>{if(drag?.m){const f=e=>e.stopPropagation();addEventListener('click',f,true);setTimeout(()=>removeEventListener('click',f,true),50)}drag=null});
 addEventListener('wheel',e=>{if(e.target.closest?.('#cafe')&&Math.abs(e.deltaY)>Math.abs(e.deltaX))el.scrollLeft+=e.deltaY},{passive:true});
-return {draw,say,W,ST,CATS,at,focus:id=>{look(id,false);walk(at(ST.some(s=>s[0]==id)?id:'trivia')+OFF())}};
+return {draw,say,gp,dabke:()=>MU,W,ST,CATS,at,focus:id=>{look(id,false);walk(at(ST.some(s=>s[0]==id)?id:'trivia')+OFF())}};
 })();

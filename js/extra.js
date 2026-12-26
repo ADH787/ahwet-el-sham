@@ -31,9 +31,12 @@ const bow=(ac,t,f,d,out)=>{const g=env(ac,t,.05,.12,d,out),lp=ac.createBiquadFil
 const drum=(ac,t,h,riq,out)=>{const o=ac.createOscillator(),g=ac.createGain(),D=h=='D';o.type=D?'sine':'triangle';o.frequency.setValueAtTime(D?(riq?190:165):riq?520:780,t);o.frequency.exponentialRampToValueAtTime(D?(riq?150:78):riq?420:560,t+.09);g.gain.setValueAtTime(D?.6:.22,t);g.gain.exponentialRampToValueAtTime(.0001,t+(D?(riq?.16:.36):.09));o.connect(g).connect(out);o.start(t);o.stop(t+.4);
   const n=noise(ac),f=ac.createBiquadFilter(),gn=ac.createGain();f.type='highpass';f.frequency.value=riq?6800:D?300:2200;gn.gain.setValueAtTime(riq?.2:D?.05:.26,t);gn.gain.exponentialRampToValueAtTime(.0001,t+(riq?.2:.05));n.connect(f).connect(gn).connect(out);n.start(t);n.stop(t+.25)};
 // p: {k:الآلة، m:رقم المقام، s:خطوات} أو {r:إيقاع، k}
+const BT=p=>p.w?RY[p.w][3]*(p.w=='maq'||p.w=='sai'?1:2):p.k=='qanun'?.2:.3,len=p=>p.s.reduce((a,x)=>a+x[1],0)*BT(p);
 const play=p=>{const ac=Core.audio();if(!ac)return false;try{stop();const g=bus=ac.createGain();g.gain.value=1;g.connect(ac.destination);let t=ac.currentTime+.08;
-  if(p.r){const [,,pt,dt]=RY[p.r]||RY.maq;for(let l=0;l<3;l++)for(const h of pt){if(h!='-')drum(ac,t,h,p.k=='riq',g);t+=dt}return true}
-  const [,root,up]=Maqam.M[p.m]||Maqam.M[0],base=p.k=='oud'?130.81:p.k=='nay'?523.25:261.63,hz=i=>base*2**((root+up[((i%7)+7)%7]+Math.floor(i/7)*1200)/1200),bt=p.k=='qanun'?.2:.3;
+  const beat=(r,k,n)=>{const [,,pt,dt]=RY[r]||RY.maq;let u=t;for(let l=0;l<n;l++)for(const h of pt){if(h!='-')drum(ac,u,h,k=='riq',g);u+=dt}return u-t};
+  if(p.r){beat(p.r,p.k,3);return true}
+  if(p.w){const y=RY[p.w];beat(p.w,'darb',Math.ceil(len(p)/(y[2].length*y[3])))}
+  const [,root,up]=Maqam.M[p.m]||Maqam.M[0],base=p.k=='oud'?130.81:p.k=='nay'?523.25:261.63,hz=i=>base*2**((root+up[((i%7)+7)%7]+Math.floor(i/7)*1200)/1200),bt=BT(p);
   p.s.forEach(([i,d],j)=>{const f=hz(i),len=d*bt;if(p.k=='nay')blow(ac,t,f,len*1.02,g);else if(p.k=='kaman')bow(ac,t,f,len*1.03,g);else for(const q of p.k=='qanun'?[f,f/2]:[f]){const {b,r}=Maqam.string(ac,p.k,q),s=ac.createBufferSource(),v=ac.createGain();s.buffer=b;s.playbackRate.value=r;v.gain.value=Maqam.T[p.k].vol*(q==f?1:.5);s.connect(v).connect(g);s.start(t)}t+=len});return true}catch{return false}};
 const phrase=()=>{let i=pick([0,2,4]);const s=[[i,1]];for(let k=0;k<9;k++){i=Math.max(-1,Math.min(8,i+pick([-2,-1,-1,1,1,2])));s.push([i,pick([1,1,1,2])])}s.push([0,3]);return s};
 const scale=()=>[...[0,1,2,3,4,5,6,7].map(i=>[i,1]),...[6,5,4,3,2,1].map(i=>[i,1]),[0,1],[1,1],[2,2],[1,1],[0,3]];
@@ -46,7 +49,7 @@ const q=()=>{let k;do k=pick(['i','i','m','r']);while(k==lk&&k!='i');lk=k;
   const M=Maqam.M,i=pick([...M.keys()]),l=[i,...others([...M.keys()],i)];return{t:['شو هالمقام؟','ما هذا المقام؟'],o:l.map(x=>[M[x][0],M[x][0]]),p:l.map(x=>({k:'oud',m:x,s:scale()})),n:MN[M[i][0]]}};
 const btn=p=>`<button class="spk" data-a="eplay" data-v='${esc(JSON.stringify(p))}'>${icon('spk',44)}<b>${L('سمّعني','استمع')}</b></button>`;
 A.eplay=v=>{let p;try{p=JSON.parse(v)}catch{return}if(muted){A.mute();Core.toast(L('شغّلنا الصوت','تم تشغيل الصوت'))}play(p)};
-return{q,play,stop,btn,IN,RY}})();
+return{q,phrase,len,noise,play,stop,btn,IN,RY}})();
 
 // ---------- وين هالمكان؟ صورة حقيقية مبكسلة عم توضح ----------
 const Pic=(()=>{
