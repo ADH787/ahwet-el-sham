@@ -1,4 +1,4 @@
-// ---------- لعب القهوة: راديو، أركيلة، فنجان أم زكي، طقس الشبابيك، أمنيات البحرة، تلفون الحيط، وبسينات بتلحقك ----------
+// ---------- لعب القهوة: راديو، أركيلة، فنجان أم زكي، طقس الشبابيك، أمنيات البحرة، وتلفون الحيط ----------
 // الحكي هون سوري دايماً
 const Fun=(()=>{
 let el,sky=null,skyN=0;const W=7152,NS='http://www.w3.org/2000/svg',inn=()=>document.body.classList.contains('in'),slow=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -98,23 +98,10 @@ const plan=s=>{clearTimeout(ringT);ringT=setTimeout(ring,(s||120+Math.random()*1
 const phone=()=>{stopRing();callN=Core.deal('call',CALL);Core.egg('call');bla(9);pop('call','ألو؟ مين؟',`<p class="cl_">${callN[0]}</p>`,[[callN[1][0],'cal','1'],[callN[2][0],'cal','2']],()=>Core.snd('tap'))};
 A.cal=i=>{const c=callN;bla(12);pop('call','ألو؟ مين؟',`<p class="cl_"><small>${c[+i][0]}</small></p><p class="cl_">${c[+i][1]}</p>`,[['طاخ! سكّر الخط','popx','','pri']],()=>Core.snd('no'))};
 
-// ===== ٧. بسينات بتلحقك =====
-const FOL=[],HEART='M5 0h10v5H5zM20 0h10v5H20zM0 5h35v10H0zM5 15h25v5H5zM10 20h15v5H10zM15 25h5v5h-5z';
-const info=i=>i==7?{n:'أم فستق',im:IMG.cat,w:105,h:90}:(c=>({n:c[5],im:{k1:PROPS.s1,k3:PROPS.s3,k4:PROPS.s4}[c[0]]||IMG[c[0]],w:c[0]=='k6'?63:84,h:c[0]=='k6'?69:93}))(Cafe.CATS[i]);
-const home=i=>i==7?$('#cat',el):$(`.kt[data-v="${i}"]`,el);
-const homeX=i=>+/translate\(([-\d.]+)/.exec(home(i).getAttribute('transform'))[1];
-const cat=i=>{if(inn())return;const f=FOL.some(x=>x.i==i);pop('cat',info(i).n,`<img class="ctp" src="${info(i).im}" alt=""><p>${f?'لاحقتك وين ما رحت.':pick(['عم تتطلّع بإيدك: في سمك؟','شكلها جوعانة. دايماً شكلها جوعانة.','إذا طعميتها بتصير ضلّك.'])}</p>`,[[f?'سردينة كمان':'طعميها سردينة','fed',i,'pri'],i==7?['حكّيلها دقنها','cat','pet']:['حكّيلها دقنها','pet',i],...(f?[['ارجعي ع محلك','hom',i]]:[])])};
-const hearts=(x,y)=>{for(let k=0;k<4;k++)setTimeout(()=>{const g=G(`<g class="nt" style="--dx:${(k-1.5)*34}px"><path d="${HEART}" fill="#ff7888" stroke="#140c1c" stroke-width="5" paint-order="stroke"/></g>`,'#fun',`translate(${x} ${y})`);setTimeout(()=>g.remove(),1700)},k*160)};
-const mount=f=>{const q=info(f.i),g=G(`<g class="hop"><rect width="${q.w}" height="${q.h}" fill="transparent"/><image href="${q.im}" width="${q.w}" height="${q.h}"/></g>`,'#fol');g.setAttribute('class','fw');g.dataset.a=f.i==7?'cat':'kit';g.dataset.v=f.i==7?'':f.i;g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',q.n);f.g=g;f.h=q.h;g.style.transform=`translate(${f.x}px,${884-q.h}px)`;const o=home(f.i);if(o)o.style.display='none'};
-const move=(f,x,o={})=>{const m=/matrix\(([^)]+)/.exec(getComputedStyle(f.g).transform);let a=m?+m[1].split(',')[4]:f.x;const v=view();if(!o.raw){if(a<v.l-110)a=v.l-110;if(a>v.l+v.w+20)a=v.l+v.w+20}if(Math.abs(a-x)<24&&!o.raw)return;f.x=x;const s=f.g.style,d=slow()?0:Math.min(2200,200+Math.abs(x-a)*(1.7+f.i*.09));s.transitionDuration='0ms';s.transform=`translate(${a}px,${884-f.h}px)`;f.g.getBoundingClientRect();s.transitionDuration=d+'ms';s.transitionTimingFunction=`steps(${Math.max(4,d/50|0)})`;f.g.classList.add('go');s.transform=`translate(${x}px,${884-f.h}px)`;clearTimeout(f.t);f.t=setTimeout(()=>{f.g?.classList.remove('go');o.cb&&o.cb()},d)};
-const follow=()=>{if(!FOL.length||inn()||!el.firstChild)return;const v=view(),sp=Math.min(104,(v.w-60)/FOL.length),x0=v.l+v.w/2-sp*FOL.length/2;FOL.forEach((f,k)=>move(f,Math.round(Math.max(4,Math.min(W-110,x0+k*sp+(sp-90)/2)))))};
-A.fed=i=>{i=+i;let f=FOL.find(x=>x.i==i);Core.tune([[660,1],[880,1],[1320,2]],.08);if(!f){f={i,x:homeX(i)};FOL.push(f);mount(f)}hide();const bx=f.x;G(`<image class="fsh" href="${PROPS.fish}" width="45" height="24"/>`,'#fun',`translate(${bx+20} 800)`);setTimeout(()=>{$('#fun .fsh')?.parentNode.remove();hearts(bx+30,884-f.h-30);Core.toast(info(i).n+': '+pick(['وين ما بتروح، أنا وراك.','نم نم نم… إنت صرت من العيلة.','طيبة! في كمان؟','خلص، صرت صاحبي الرسمي.']));if(FOL.length==8)setTimeout(()=>Core.egg('feed'),1200)},500);setTimeout(follow,1000)};
-A.pet=i=>{const f=FOL.find(x=>x.i==+i),x=f?f.x:homeX(+i),y=f?800:+/translate\([-\d.]+ ([-\d.]+)/.exec(home(+i).getAttribute('transform'))[1];Core.tune([[196,.5],[185,.5],[196,.5],[185,.5],[196,.5],[185,1]],.09);hearts(x+30,y-10);Core.toast('خرخرخرخر…')};
-A.hom=i=>{const k=FOL.findIndex(x=>x.i==+i);if(k<0)return;hide();const [f]=FOL.splice(k,1);f.g.dataset.a='';const v=view(),hx_=homeX(+i),t=Math.max(v.l-140,Math.min(v.l+v.w+40,hx_));move(f,t,{raw:1,cb(){f.g.remove();const o=home(+i);if(o)o.style.display=''}});follow()};
-let st;
-Object.assign(Core.EGGS,{smoke:['معلّم الحلقات','شي بيبقبق جنب طاولة الزهر'],fal:['بصّارة الحارة','في فنجان ناطر ع البوفيه'],sky:['وزير الطقس','الشبّاك بيعمل اللي ما بتعمله النشرة'],call:['ألو؟ غلطان','إذا دقّ شي ع الحيط، ردّ'],feed:['موكب البسينات','طعمي الكل، والكل']});
+{const g=store.get('eggs',[]);if(g.includes('feed'))store.set('eggs',g.filter(k=>k!='feed'))} // مخبّاية انشالت
+Object.assign(Core.EGGS,{smoke:['معلّم الحلقات','شي بيبقبق جنب طاولة الزهر'],fal:['بصّارة الحارة','في فنجان ناطر ع البوفيه'],sky:['وزير الطقس','الشبّاك بيعمل اللي ما بتعمله النشرة'],call:['ألو؟ غلطان','إذا دقّ شي ع الحيط، ردّ']});
 A.fun=k=>({smoke,cup:()=>cup(0),phone})[k]();
 plan(50);
-return{sky:nextSky,radio:()=>on&&!popK?(radioOff(),Core.toast('انطفى الراديو')):radio(),coin,cat,FOL,ring,get mode(){return sky||base()},draw(e){el=e;const T=(k,n,x,y,w,h,b='')=>`<g ${k=='phone'?'id="phone"':''} data-a="fun" data-v="${k}" class="hot" tabindex="0" role="button" aria-label="${n}" transform="translate(${x} ${y})"><rect width="${w}" height="${h}" fill="transparent"/>${b}</g>`;
+return{sky:nextSky,radio:()=>on&&!popK?(radioOff(),Core.toast('انطفى الراديو')):radio(),coin,ring,get mode(){return sky||base()},draw(e){el=e;const T=(k,n,x,y,w,h,b='')=>`<g ${k=='phone'?'id="phone"':''} data-a="fun" data-v="${k}" class="hot" tabindex="0" role="button" aria-label="${n}" transform="translate(${x} ${y})"><rect width="${w}" height="${h}" fill="transparent"/>${b}</g>`;
   $('#fun',el).innerHTML=T('phone','تلفون الحيط',4266,292,110,160,`<g class="shk"><image href="${PROPS.phone}" x="9" y="6" width="90" height="144"/></g>`)+T('cup','فنجان أم زكي',5394,470,78,74,`<image href="${PROPS.cup}" x="12" y="30" width="54" height="42"/><path class="stm" d="M30 12h4v8h-4zM42 6h4v8h-4z" fill="#fff6dc"/>`)+T('smoke','أركيلة',4200,646,146,172)+'<g id="coins" pointer-events="none"></g>';
-  drawCoins();paint();FOL.forEach(mount);if(!el._f){el._f=1;el.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(follow,220)},{passive:true})}if(on)radioOff()}}})();
+  drawCoins();paint();if(on)radioOff()}}})();
