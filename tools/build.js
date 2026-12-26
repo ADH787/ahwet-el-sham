@@ -41,7 +41,8 @@ const Q=3,w=W/Q,h=H/Q,hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const COL=['#140c1c','#fff6dc','#d8283c','#8c1430','#5c0c24','#ffcc33','#f07818','#18a0a0','#0c5c68','#083844','#38b048','#1c6c38','#88481c','#502810','#301408','#c0c8d8','#7884a0','#58b8f8','#b8ecf8','#c89838','#e8d8a8','#102450','#c8a070','#e0c08c','#a87c54','#3c3038','#281c28','#a05840','#783c30','#2858a8','#f0d890','#ff8868','#b06a30','#e8a878','#c07850','#90e070','#ffe88c','#d08c78','#dccfae','#bfae8a',...XCOL].map(hex);
 // أفتح وأغمق لكل لون: ظل وضو تلقائي
 const LT={2:31,3:2,4:3,5:36,6:5,7:17,8:7,10:35,11:10,12:32,13:12,14:13,16:15,19:5,20:1,29:17,33:20,34:33,25:16,27:34},DK={1:20,2:3,3:4,5:19,6:27,7:8,8:9,10:11,12:13,13:14,15:16,17:29,18:17,19:12,20:22,30:19,31:2,32:12,33:34,34:27,16:25};
-const memo=new Map(),near=(r,g,b)=>{const K=r<<16|g<<8|b;let k=memo.get(K);if(k!==undefined)return k;let m=1e9;if(K==0xe8a878)return 33;if(K==0xc07850)return 34;if(K==0xff00ff)return 40;COL.forEach((c,i)=>{if(i>31&&i!=37)return;const d=(c[0]-r)**2*.9+(c[1]-g)**2*1.2+(c[2]-b)**2*.8;if(d<m){m=d;k=i}});memo.set(K,k);return k};
+const XI=new Map(COL.map((c,i)=>[c[0]<<16|c[1]<<8|c[2],i]).filter(([,i])=>i>40));XI.set(0xffe88c,36);
+const memo=new Map(),near=(r,g,b)=>{const K=r<<16|g<<8|b;let k=memo.get(K);if(k!==undefined)return k;let m=1e9;if(K==0xe8a878)return 33;if(K==0xc07850)return 34;if(K==0xff00ff)return 40;const xk=XI.get(K);if(xk)return xk;COL.forEach((c,i)=>{if(i>31&&i!=37)return;const d=(c[0]-r)**2*.9+(c[1]-g)**2*1.2+(c[2]-b)**2*.8;if(d<m){m=d;k=i}});memo.set(K,k);return k};
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const o=c.getContext('2d');return{w,h,c,put(x,y,k){if(x<0||y<0||x>=w||y>=h||k<0)return;o.fillStyle=`rgb(${COL[k]})`;o.fillRect(x,y,1,1)},url:()=>c.toDataURL('image/png')}};
 const B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]],rnd=n=>{const v=Math.sin(n*127.1)*43758.5;return v-Math.floor(v)},rn2=(x,y)=>rnd(x*12.9+y*78.2);
 const out=mk(w,h),put=out.put;
@@ -86,7 +87,6 @@ ${[442,628].map(y=>`<path d="M-97 ${y}H97v10H-97z" fill="#3c3038"/>${[...Array(1
 <path d="M-3 340h6v300h-6z" fill="#140c1c"/>${[-14,14].map(x=>`<path d="M${x-6} 452h12v9h-12z" fill="#ffcc33"/><path d="M${x-9} 460h18v24h-18zm5 4v14h8v-14z" fill="#ffcc33" fill-rule="evenodd"/>`).join('')}</g>`;
 // الأغراض بطبقة لحالها: مرة للشام، ومرة مكان المنظر فيها زهري (رقم 40) لباقي البلاد
 const objs=async(T,win,arch)=>{const ob=async(svg,cx)=>{const x0=Math.floor((cx-330)/Q),n=220,K=x0+svg;if(!RC.has(K))RC.set(K,await rast(svg,x0*Q,0,n*Q,H,n,h));blit(T,RC.get(K),n,h,x0,0)},obj=ob;
-for(const l of lampX)await obj(`<g transform="translate(${l*Q} 0)">${lantern}</g>`,l*Q);
 await obj(door,W-170);
 for(let i=0;i<GAP.length-1;i++)await obj(`<g transform="translate(${X(i)-S/2} 0)">${GAP[i]=='win'?win:PROP[GAP[i]]}</g>`,X(i)-S/2);
 for(let i=0;i<ORDER.length;i++)await obj(`<g transform="translate(${X(i)} 0)">${(ORDER[i]=='salfe'?arch:ART[ORDER[i]]).replace(/<ellipse[^>]*fill="#0003"\/>/g,'').replace(/<g class="w"[\s\S]*?<\/g>/,'')}</g>`,X(i));
@@ -95,6 +95,9 @@ for(let i=0;i<ORDER.length;i++)await obj(`<g transform="translate(${X(i)-X(i)%3}
 await obj(`<g transform="translate(${W-171} 0)">${all(signPx(53,20,59,0))}</g>`,W-170);
 };
 const RC=new Map();
+// الفوانيس: قبل الأغراض. اللي جنب الباب مزاح شوي ليبيّن كله بين الآرمتين
+const lamps=async(T,id)=>{const g=await rast(all(FANUS[id]),-60,0,120,240,40,80);lampX.forEach((l,i)=>blit(T,g,40,80,Math.round(l)-20-(i==0?12:0),0))};
+await lamps(out,'sham');
 await objs(out,PROP.win,ART.salfe);
 const lay=()=>{const g=new Int16Array(w*h).fill(-1);return{g,w,h,put(x,y,k){x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<w&&y<h&&k>=0)g[y*w+x]=k}}};
 const a0=ART.salfe.indexOf('<path d="M-150 660V360'),a1=ART.salfe.indexOf('<path d="M-166 692-98 664'),OB=lay(),pane=pxl(p=>{for(let y=85;y<=126;y++)for(let x=-12;x<=12;x++)if(y>=97||Math.hypot(x,y-97)<=12.4)p(x,y,'#ff00ff')});
@@ -105,7 +108,7 @@ TW.sham={th:thumb(out.c)};
 for(const [id,t] of Object.entries(TOWNS)){const G=lay(),v=t.view(),pn=t.pane();
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){let L=0;if(y>22&&y<175)for(const l of lampX){const d=1-Math.hypot((x-l)/103,(y-57)/87);if(d>L)L=d}
     G.g[y*w+x]=y<23?t.top(x,y):y<175?t.wall(x,y,L*17-((33-y)/23+(y>153?(y-153)/33:0))*8):y<213?t.dado(x,y):t.floor(x,y)}
-  t.hang(G.put,w);
+  t.hang(G.put,w);await lamps(G,id);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){let k=OB.g[y*w+x];if(k<0)continue;
     if(k==40){const wi=wins.find(q=>Math.abs(q-x)<16);k=wi!=null&&Math.abs(x-sx)>60?pn.at(x-wi+12,y-84):v.at(x-sx+50,y-85)}
     else if(t.arch&&(k==1||k==25)&&y>(Math.abs(x-sx)<70?87:70)&&y<220&&(Math.abs(x-sx)<64&&(Math.abs(x-sx)>=50||y<122)||Math.abs(x-dx)<47&&(Math.abs(x-dx)>35||y<108)||y<148&&wins.some(q=>Math.abs(q-x)<25)))k=t.arch[k];

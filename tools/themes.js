@@ -5,7 +5,7 @@ const TOWNS=(()=>{
 const rnd=n=>{const v=Math.sin(n*127.1)*43758.5;return v-Math.floor(v)},rn=(x,y)=>rnd(x*12.9+y*78.2),abs=Math.abs,fl=Math.floor,B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]],dz=(x,y)=>B[y&3][x&3]/16;
 // مداميك حجر: كل صف [عرض، غامق، وسط، فاتح، كحلة]
 const stone=(rows,h=15,o={})=>(x,y,l)=>{const row=fl((y-23)/h),t=(y-23)%h,[bw,a,m,z,j]=rows[row%rows.length],off=(row%2)*(bw>>1)+fl(rnd(row+(o.s||0))*10),bx=fl((x+off)/bw),jx=(x+off)%bw,k=l+(rnd(bx*7+row*31)-.5)*5,b=B[y&3][x&3];
-  if(t==h-1||jx==0)return j;if(o.hi&&(t==0||jx==1))return z;if(o.pock&&rn(x,y)>.985)return a;return k>b*.8+3?z:k>-b*.5-1.5?m:a};
+  if(t==h-1||jx==0)return j;if(o.hi&&(t==0||jx==1))return z;if(o.pock&&rn(x,y)>.985)return a;if(o.st&&Math.sin(x*.07+row*2.1)+Math.sin(y*.09+x*.031)+rn(x>>2,y>>1)*.5>1.85)return o.st;return k>b*.8+3?z:k>-b*.5-1.5?m:a};
 // كلسة: لون سادة بضو الفوانيس وتقشير خفيف
 const plaster=(a,m,z,crk,under)=>(x,y,l)=>{const n=Math.sin(x*.071+y*.05)+Math.sin(x*.031-y*.09+2)+Math.sin(x*.19+y*.13)*.35,b=B[y&3][x&3];if(under!=null){const g=Math.sin(x*.043+1)+Math.sin(y*.083+x*.019)+Math.sin(x*.27+y*.11)*.22+Math.sin(y*.41-x*.17)*.2+(rn(x>>1,y>>1)-.5)*.16;if(g>1.72)return g<1.8?crk:(y%7==0||(x+fl(y/7)*6)%13==0)?24:under}if(rn(x>>1,y)>.992)return crk;return l>b*.8+4?z:l>-b*.5-2?m:a};
 // شريط السقف (5..22) إطاره واحد وحشوته لكل بلد
@@ -103,19 +103,33 @@ T.sahel={n:'الساحل',tint:['#0c4c6c','#083850'],door:{12:59,28:53,13:21,27:
   for(let y=0;y<4;y++)p.R(8+y,106+y,22-2*y,1,y?7:1);return p},
  pane(){const p=pad(25,44);p.sky([17,58,18],26);p.water(26,18,52,53,18);p.disc(18,11,3,5);for(let y=0;y<14;y++)p.R(12-fl(y*.5),14+y,fl(y*.5),1,1);p.R(12,13,1,17,13);p.R(5,30,14,1,1);p.R(6,31,12,2,2);return p}};
 // ---------- إدلب: الزيتون والمدن المنسية ----------
-T.idlib={n:'إدلب',tint:['#3c4c2c','#2c3a20'],door:{12:55,28:55,13:11,27:54},arch:{1:44,25:55},
+T.idlib={n:'إدلب',tint:['#4c4a2c','#36341e'],door:{12:55,28:55,13:11,27:54},arch:{1:30,25:22},
  top:band((x,Y)=>{const X=x%18-9,d=Math.hypot(X*.7,Y+Math.sin(x*.35)*1);return abs(Y-Math.sin(x*.35)*2)<.8?43:abs(X)<5&&abs(Y+3)<1.6?54:abs(X-4)<3&&abs(Y-3)<1.6?55:d<1?1:13}),
- wall:stone([[53,46,45,44,24],[37,45,44,1,46],[45,46,45,44,24]],19,{pock:1,s:9}),
- dado:dado((x,y)=>{const X=x%30-15,d=Math.hypot(X,y);return d<2?5:d<11&&abs(((Math.atan2(y,X)/Math.PI*3+6.5)%1)-.5)<.3-abs(d-6)*.045?55:d<12?1:d<14?43:abs(X)>12&&abs(y)>11?2:44}),
- floor:tiles(46,29,46,(u,v,i,j,x,y)=>{const n=rn(x,y),k=rnd(i*5+j*17);return n>.94?55:n>.88?46:k>.6?44:k>.3?38:45}),
+ wall:stone([[43,22,23,30,24],[37,45,44,1,24],[31,22,23,30,24],[47,24,22,23,24]],17,{pock:1,s:9,st:42}),
+ dado:dado((x,y)=>{const X=x%30-15,d=Math.hypot(X,y);return d<2?5:d<11&&abs(((Math.atan2(y,X)/Math.PI*3+6.5)%1)-.5)<.3-abs(d-6)*.045?55:d<12?1:d<14?43:abs(X)>12&&abs(y)>11?2:30}),
+ floor:tiles(46,29,43,(u,v,i,j,x,y)=>{const n=rn(x,y),k=rnd(i*5+j*17);return n>.95?24:n>.9?22:k>.6?30:k>.3?38:23}),
  hang:hang(11,8,14,(p,x,n)=>{for(let y=0;y<n;y++){const X=x+Math.round(Math.sin(y/5+x)*1.5);p(X,23+y,43);if(y%3==1)for(let i=1;i<4;i++)p(X+i,23+y-(i>2),54);if(y%3==2)for(let i=1;i<4;i++)p(X-i,23+y-(i>2),55);if(y%6==4){p(X+1,23+y,11);p(X+1,24+y,9)}}}),
- view(){const p=pad(100,134);p.sky([58,18,36],70);p.cloud(60,16,1);p.hill(x=>62+Math.sin(x/17)*5,55,11,54);p.hill(x=>72+Math.sin(x/23+2)*4,54,55,10);
-  // كنيسة قلب لوزة: برجين وقوس
-  for(const x of [22,60]){p.R(x,38,18,52,44);p.R(x+14,38,4,52,45);for(let y=43;y<88;y+=6)p.R(x,y,18,1,46);for(let i=0;i<10;i++)p.R(x-1+i,37-i*.8,20-2*i,1,45);p.arch(x+5,44,7,10,25);p.arch(x+5,62,7,10,25)}
-  p.R(40,54,20,36,44);p.R(40,52,20,2,1);p.arch(41,58,18,32,45);p.arch(43,61,14,29,25);p.arch(46,66,8,24,13);p.R(18,88,64,4,46);
-  p.R(2,76,14,16,45);for(let i=0;i<7;i++)p.R(2+i,76-i,14-2*i,1,44);p.arch(6,82,6,10,25);p.R(84,82,14,10,45);p.R(84,80,4,2,45);p.R(93,78,5,4,45);
-  p.hill(x=>92+Math.sin(x/11),42,24,54);for(const [x,y,r] of [[10,102,10],[90,104,10],[32,112,8],[72,113,8]]){p.R(x-1,y+r-5,3,9,13);p.P(x+2,y+r-2,43);p.tree(x,y,r,55,11,54)}return p},
- pane(){const p=pad(25,44);p.sky([58,18,36],26);p.hill(x=>24+Math.sin(x/5)*2,54,55,10);p.hill(()=>34,42,24,54);p.R(11,28,3,9,13);p.tree(12,22,9,55,11,54);return p}};
+ view(){const p=pad(100,134);p.sky([52,17,18],70);p.cloud(8,22,18);p.cloud(40,30,18);p.hill(x=>76+Math.sin(x/17)*3,55,11,54);
+  // حيط حجر بمداميك، وبقع برتقالية من الشمس والمطر
+  const blk=(x,y,dk)=>{const r=fl(y/5),j=y%5==4||(x+(r%2)*4+fl(rnd(r)*3))%9==0,n=rnd(fl((x+(r%2)*4)/9)*3+r*17),st=y>78&&rn(x>>2,y>>1)>.72-(y-78)*.012;return j?(dk?43:24):st?42:dk?(n>.6?24:22):n>.75?30:n<.15?22:23};
+  const wall=(x0,x1,top,y1,dk)=>{for(let x=x0;x<=x1;x++)for(let y=Math.round(top(x));y<=y1;y++)p.P(x,y,blk(x,y,typeof dk=='function'?dk(x):dk))};
+  const cor=(x,y,w)=>{p.R(x-1,y,w+2,1,1);p.R(x-1,y+1,w+2,1,30);p.R(x,y+2,w,1,24)};
+  const pair=(x,y,h,ar)=>{for(const k of [0,6]){if(ar)p.arch(x+k,y,4,h,13);else p.R(x+k,y,4,h,13);p.R(x+k,y+(ar?2:0),1,h-(ar?2:0),25)}p.R(x-1,y+h,12,1,30)};
+  // صدر الكنيسة ورا، مكسّر من فوق
+  wall(34,66,x=>56+[0,0,3,3,1,1,5,5,6,6,4,4,7,7,7,5,5,8,8,6,6,6,3,3,4,4,1,1,2,2,0,0,0][x-34],94,true);
+  p.arch(42,63,16,32,30);p.arch(44,65,12,30,22);p.arch(46,67,8,8,13);p.R(43,75,14,3,1);p.R(43,77,14,1,24);p.R(45,78,10,17,13);p.R(45,78,1,17,25);p.R(36,82,5,13,13);p.R(59,82,5,13,13);p.R(35,80,7,2,30);p.R(58,80,7,2,30);
+  // البرج اليسار، تلات طوابق وراسه مكسور
+  wall(13,35,x=>x<29?41:41+[3,3,8,8,15,15,18][x-29],96,x=>x>31);cor(13,39,16);cor(13,57,20);cor(13,75,21);pair(17,46,8);pair(17,63,9);pair(17,81,14,1);
+  // البرج اليمين أعلى
+  wall(65,87,x=>x>71?25:25+[22,22,14,14,6,6,3][x-65],96,x=>x>82);cor(72,23,16);cor(68,40,20);cor(65,57,23);cor(65,75,23);pair(72,29,8);pair(71,45,9);pair(71,63,9);pair(71,81,14,1);
+  // بداية القوس الكبير اللي وقع بين البرجين
+  for(const [x,y] of [[36,62],[37,59],[36,59],[38,57],[63,62],[62,59],[63,59],[61,57]])p.R(x,y,2,3,30);
+  p.R(9,95,82,2,30);p.R(7,97,86,2,22);p.R(7,99,86,1,24);
+  p.hill(x=>100+Math.sin(x/11),42,43,41);for(let x=30;x<70;x++)for(let y=101;y<134;y++)if(abs(x-50)<8+(y-100)*.35&&rn(x,y)>.25)p.P(x,y,41);
+  for(let i=0;i<16;i++){const x=rnd(i*3)*96,y=104+rnd(i*7)*26,k=2+fl(rnd(i)*4);if(abs(x-50)<14)continue;p.R(x,y,k+2,2,45);p.R(x+1,y-1,k,1,1);p.R(x,y+2,k+2,1,46)}
+  // زيتون بجذع مفتول
+  for(const [x,y,r] of [[6,99,10],[94,101,10],[24,115,8],[79,117,8]]){for(let i=0;i<9;i++){p.R(x-1+Math.sin(i)*1.2,y+r-6+i,3,1,13);p.P(x+1+Math.sin(i)*1.2,y+r-6+i,43)}p.tree(x-3,y+1,r-3,55,11,54);p.tree(x+3,y-1,r-2,55,11,54);for(let i=0;i<14;i++)p.P(x-r+3+rnd(i+x)*(2*r-5),y-r+4+rnd(i*5+x)*(r+2),i%3?45:9)}return p},
+ pane(){const p=pad(25,44);p.sky([52,17,18],26);p.hill(x=>24+Math.sin(x/5)*2,54,55,10);p.hill(()=>34,42,43,41);for(let i=0;i<9;i++)p.R(11+Math.sin(i)*1.3,28+i,3,1,13);p.tree(9,22,7,55,11,54);p.tree(15,20,7,55,11,54);p.R(2,37,5,2,45);p.R(3,36,3,1,1);return p}};
 // ---------- تدمر: عواميد بالصحرا وقت الغروب ----------
 T.tadmor={n:'تدمر',tint:['#6c3c20','#4c2816'],door:null,arch:{1:30,25:42},
  top:band((x,Y)=>{const X=x%16,y=Y+7;if(y<1||y>12)return 43;return (y==2&&X<13)||(X==1&&y>1&&y<12)||(y==11&&X>0)||(X==12&&y>1&&y<9)||(y==8&&X>4&&X<13)||(X==5&&y>4&&y<9)?1:42}),

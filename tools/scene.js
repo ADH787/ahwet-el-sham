@@ -230,6 +230,43 @@ const qanunPx=(p,r,a,o)=>{const R=y=>y>=206?31:Math.round(1+(y-183)*1.3);
   // المفاتيح
   for(let i=0;i<7;i++){const x=2+i*4,y=181+Math.round(i*3.13);o((p,r)=>{r(x,y,2,4,'G');r(x,y,1,4,'y');p(x,y,'w');p(x+1,y+3,'n')})}
 };
+// سجادة الحيط: نفس الشكل والألوان، بإطار منقوش ومعيّن مسنّن وورود بالزوايا
+const rugPx=(p,r,a,o)=>{for(let y=100;y<=176;y++)for(let x=-23;x<=23;x++){const u=Math.abs(x),v=Math.abs(y-138),e=Math.min(23-u,38-v),t=23-u<38-v?v:u+3,v2=Math.floor(v/2)*2,q=u/13.4+v2/26.8;let c;
+  if(e==0)c='#5c0c24';else if(e==1)c=t%4==0?'G':'d';else if(e==2)c='d';else if(e==3)c='G';
+  else if(e<6){const k=t%8;c=k==0?'w':k==1||k==7?(e==4?'y':'w'):k==4?'#102450':'r'}
+  else if(e==6)c=t%2?'G':'y';
+  else if(q<=1.02){c=q>.94?'n':q>.86?'y':q>.66?((u+v2/2)%4==0?'r':'y'):q>.6?'n':q>.52?'o':q>.36?((u+v2/2)%4==1?'y':'r'):q>.3?'d':u<2&&v<3?'r':u+v/2<4&&(u<1||v<1)?'G':'w'}
+  else if(q<1.16&&v2%4==0&&v<26)c='G';
+  else{const A=(m,n)=>Math.abs(u-m)+Math.abs(v-n),f=A(12,25);c=f==0?'y':f<2?'r':f==2&&(u==12||v==25)?'w':f==3&&(u==12||v==25)?'g':A(6,29)==0?'y':A(6,29)==1?'t':A(14,14)==0?'y':A(14,14)==1?'t':A(14,5)<1?'G':e==7&&t%4==1?'#2858a8':'#102450'}
+  p(x,y,c)}
+  r(-23,177,47,1,'G');for(let x=-22;x<=22;x+=4){r(x,178,3,2,'w');p(x+1,180,'G');for(let j=0;j<4;j++){p(x,181+j,'w');p(x+1,181+j,j==3?'e':'w');p(x+2,181+j,'e')}}};
+// فوانيس: لكل بلد فانوسه. كل واحد: وين بيبلّش وبيخلص، نص عرضه عند كل سطر، ولون كل نقطة
+const FANUS=(()=>{const a=Math.abs,f=Math.floor,met=(z,c,d)=>(x,w)=>x<-w*.35?z:x>w*.45?d:c,br=met('#ffcc33','#c89838','#88481c'),ir=met('#7884a0','#3c3038','#281c28'),lit=(x,y,cy)=>{const d=Math.hypot(x,(y-cy)*.8);return d<2.6?'#fff6dc':d<5?'#ffe88c':'#ffcc33'};
+const chain=(p,to,c='#c89838',d='#502810')=>{for(let y=6;y<to;y++){const k=y%4;if(k==0||k==3)p(0,y,c);else{p(-1,y,c);p(1,y,d)}}};
+const body=(y0,y1,W,C,ch,cc,cd)=>(p,r)=>{chain(p,ch??y0,cc,cd);for(let y=y0;y<=y1;y++){const w=Math.round(W(y));if(w<0)continue;for(let x=-w;x<=w;x++){const c=C(x,y,w);if(c)p(x,y,c)}}};
+return{
+// نحاس مسدّس وقزاز ملوّن
+sham:body(24,67,y=>y<27?1:y<35?1+(y-26)*1.2:y<37?12:y<56?10:y<58?12:y<62?10-(y-57)*1.9:y<65?1:y<67?2:0,(x,y,w)=>{if(y<37||y>55)return y==30||y==33?(a(x)%3==1?'#502810':br(x,w)):br(x,w);if(a(x)==w||a(x)==4)return br(x,w);const m=a(x)<4,cx=m?0:x<0?-7:7,u=a(x-cx),v=a(y-46);
+  if(y<40&&u>y-37+(m?1:0))return '#c89838';if(m)return u+v<3?'#fff6dc':u+v<5?'#ffe88c':(u+v)%4==1?'#c89838':'#ffcc33';return u+a(v-5)*1<2?'#ffe88c':u+v<2?'#ffcc33':v==5?'#c89838':v>5?(x<0?'#18a0a0':'#2858a8'):(x<0?'#d8283c':'#38b048')}),
+// حلب: كرة نحاس أحمر مخرّمة
+halab:body(24,66,y=>y<28?1:y<32?4:y<34?6:y<=58?Math.sqrt(Math.max(0,156-(y-46)**2)):y<60?4:y<63?2:1,(x,y,w)=>{const c=met('#f0b878','#b87840','#783c30')(x,w);if(y<34||y>57||a(x)>=w)return c;if(y==45||y==46&&0)return '#f0b878';const X=x*(12.5/Math.max(5,w)),d=(a(f(X+40.5)%5-2))+(a((y+3)%6-3));return d<1.2?'#fff6dc':d<2.3?'#ffcc33':c}),
+// حمص: حديد أسود وقزاز أبيض
+homs:body(24,66,y=>y<27?2:y<35?2+(y-26)*1.15:y<37?12:y<59?9:y<61?11:y<63?7:y<66?1:0,(x,y,w)=>{if(y<37||y>58)return y==35||y==59?'#c0c8d8':ir(x,w);if(a(x)==w||x==0||y==47||y==37)return ir(x,w);const u=a(a(x)-4.5),v=a((y<47?42:53)-y);return u+v<2?'#ffe88c':a(u+v-4)<.8?'#7884a0':'#fff6dc'}),
+// حماة: قنديل قزاز منفوخ أزرق بتلات سلاسل
+hama:(p,r)=>{chain(p,22);r(-2,22,5,2,'#c89838');for(let y=24;y<38;y++){const k=(y-23)*.62;p(-k,y,'#c89838');p(k,y,'#88481c');if(y%2)p(0,y,'#c89838')}for(let y=38;y<=66;y++){const w=Math.round(y<41?10-(y-38)*1:y<45?7:y<58?6+5*Math.sin((y-44)/14*Math.PI):y<62?6-(y-57)*1.1:y<64?1:2);for(let x=-w;x<=w;x++){const d=Math.hypot(x,(y-50)*.9);p(x,y,y==38?'#c89838':y>61?'#c89838':x==-w+1&&y>45?'#b8ecf8':d<2.5?'#fff6dc':d<4.2?'#ffcc33':a(x)>=w?'#0c5c68':y%5==1&&y<48?'#58b8f8':x>w*.4?'#0c5c68':'#18a0a0')}}},
+// الساحل: فانوس مراكب
+sahel:(p,r)=>{chain(p,22,'#e8d8a8','#c8a070');for(let i=-7;i<=7;i++)p(i,22+Math.round(i*i/7),'#c0c8d8');body(28,64,y=>y<32?4+(y-28)*1.4:y<35?10:y<54?8:y<57?10:y<62?9:y<64?7:0,(x,y,w)=>y<32?met('#fff6dc','#c0c8d8','#7884a0')(x,w):y<35?met('#58b8f8','#2858a8','#102450')(x,w):y<54?(a(x)==w||a(x)==4||y==40||y==48?met('#c0c8d8','#7884a0','#3c3038')(x,w):lit(x,y,45)):y<57?met('#fff6dc','#e8d8a8','#c8a070')(x,w):met('#ff8868','#d8283c','#8c1430')(x,w),28,'#0000')((x,y,c)=>c!='#0000'&&y>=28&&p(x,y,c),r)},
+// إدلب: فانوس كاز أخضر
+idlib:(p,r)=>{chain(p,20,'#7884a0','#3c3038');for(let y=21;y<58;y++){const k=y<30?Math.sqrt(Math.max(0,100-(30-y)**2)):10;p(-k,y,'#7884a0');p(k,y,'#3c3038')}for(let y=26;y<=66;y++){const w=y<28?2:y<31?4:y<34?6:y<52?Math.round(4+3.2*Math.sin((y-33)/19*Math.PI)):y<55?5:y<57?7:y<64?10:y<66?8:-1;for(let x=-w;x<=w;x++)p(x,y,y<34||y>=52?(y==58?'#a0b070':met('#a0b070','#38b048','#1c6c38')(x,w)):a(x)==w?'#b8ecf8':x==-w+1?'#fff6dc':lit(x,y,45))}},
+// تدمر: سراج برونز بشعلة
+tadmor:(p,r)=>{chain(p,22,'#d89858','#783c30');r(-2,22,5,2,'#d89858');for(let y=24;y<51;y++){const k=(y-23)*.38;p(-k,y,'#d89858');p(k,y,'#b87840')}for(let y=36;y<51;y++){const w=y<43?(y-36)*.6:4.2-(y-43)*.15;for(let x=-f(w);x<=w;x++){const q=a(x)/Math.max(1,w)+(50-y)*.03;p(x,y,q<.42&&y>41?'#fff6dc':q<.75?'#ffcc33':'#f07818')}}for(let y=51;y<=65;y++){const w=Math.round(y<53?12:y<60?Math.sqrt(Math.max(0,121-(y-52)**2*2)):y<62?3:y<64?5:1);for(let x=-w;x<=w;x++)p(x,y,y==54?((x+20)%4<2?'#ffcc33':'#783c30'):met('#f0b878','#b87840','#783c30')(x,w))}},
+// حوران: كرة موزاييك متل أرضيات شهبا
+horan:body(24,66,y=>y<28?1:y<33?5:y<=59?Math.sqrt(Math.max(0,160-(y-46)**2)):y<62?5:y<64?2:1,(x,y,w)=>{if(y<34||y>58)return ir(x,w);if(a(x)>=w)return '#281c28';const i=f((x+30)/3),j=f(y/3);if((x+30)%3==2||y%3==2)return '#3c3038';const b=a(i-10)+a(j-15);return b<1?'#fff6dc':b==1?'#ffcc33':b==2?'#f07818':b==3?'#d8283c':(i+j)%2?'#58b8f8':'#2858a8'}),
+// معلولا: نجمة قزاز زرقا
+qalamoun:(p,r)=>{chain(p,31,'#fff6dc','#5898b8');for(let y=-14;y<=14;y++)for(let x=-14;x<=14;x++){const u=a(x),v=a(y),s=Math.max(u,v)<9||u+v<13,i=Math.max(u,v)<8&&u+v<12.5;if(!s||u>12)continue;const d=Math.hypot(x,y);p(x,46+y,d<3?'#fff6dc':d<5?'#ffcc33':u==v||u<1||v<1?'#fff6dc':Math.max(u,v)>=8||u+v>=12?'#1c6890':(x>y)==(x>-y)?(x>0==y>0?'#58b8f8':'#88c0d8'):'#2858a8')}r(-1,60,3,2,'#5898b8');for(let i=-1;i<=1;i++)r(i,62,1,5-a(i),'#ffcc33')},
+// الفرات: سلّة قصب بشراشيب
+furat:(p,r)=>{chain(p,24,'#c89468','#502810');for(let y=24;y<=53;y++){const w=Math.round(y<27?2:3+(y-27)*.36);for(let x=-w;x<=w;x++){const g=(f((x+30)/2)+f(y/2))%2;p(x,y,y==52||y==53||y==27?'#783c30':y>38&&y<43?((x+40+y)%4<2?'#d8283c':'#fff6dc'):g?(x>w*.4?'#a87048':'#e0b088'):y>42?(a(x)<w*.5?'#ffcc33':'#d89858'):'#c89468')}}for(let x=-12;x<=12;x+=3){r(x,54,2,5+(x+12)%2*2,(x+12)%2?'#ffcc33':'#d8283c')}for(let y=54;y<58;y++)for(let x=-3;x<=3;x++)if(a(x)<4-(y-54)*.8)p(x,y,'#ffe88c')}
+}})();
 const all=(...f)=>pxl((...q)=>f.forEach(g=>g(...q)));
 // من سوق الأنتيكا: صدر نحاس محفور، مفتاح دار قديم ومراية صدف، ورفّ عليه دلّة وصندوق صدف وقزاز منفوخ
 const antiquePx=(p,r,a,o)=>{
@@ -341,10 +378,8 @@ qanun:`<g transform="translate(-2 0)">${all(antiquePx,qanunPx)}</g>`,
 tree:`<g transform="translate(0 740)"><path d="M-44-80h88l-12 80h-64z" fill="#0c5c68"/><path d="M14-80h30l-12 80H12z" fill="#083844"/><path d="M-48-88h96v16h-96z" fill="#18a0a0"/><path d="M-34-50l12-14 12 14-12 14zM-6-50l12-14 12 14-12 14z" fill="#fff6dc"/><path d="M-9-230H9v144H-9z" fill="#88481c"/><circle cx="-34" cy="-250" r="44" fill="#1c6c38"/><circle cx="36" cy="-246" r="42" fill="#1c6c38"/><circle cy="-296" r="48" fill="#38b048"/><circle cx="-16" cy="-244" r="34" fill="#38b048"/>${[[-52,-240],[-20,-280],[22,-306],[44,-256],[4,-236],[-34,-310],[30,-222]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="#f07818"/><path d="M${x-5} ${y-7}h5v5h-5z" fill="#ffcc33"/>`).join('')}</g>`,
 clock:`<g transform="translate(-2 276)">${clockPx()}</g>${stool(-40)}${tin(44)}`,
 plates:`${platePx(-10,107,0)}${platePx(12,120,1)}${platePx(-9,137,2)}${basketPx()}`,
-niche:`<path d="M-70 300h140v230H-70z" fill="#8c1430"/><path d="M-60 310h120v210H-60z" fill="#d8283c"/><path d="M-50 320h100v190H-50z" fill="#102450"/><path d="M0 335l40 80-40 80-40-80z" fill="#ffcc33"/><path d="M0 365l25 50-25 50-25-50z" fill="#d8283c"/><path d="M0 392l12 23-12 23-12-23z" fill="#fff6dc"/>${[-65,-45,-25,-5,15,35,55].map(x=>`<path d="M${x} 530h8v22h-8z" fill="#fff6dc"/>`).join('')}${tin(-38,'#ffcc33')}${stool(40)}`};
+niche:`${all(rugPx)}${tin(-38,'#ffcc33')}${stool(40)}`};
 
-// لمبة معلّقة
-const lantern=`<path d="M-2 25h4v70h-4z" fill="#140c1c"/><path d="M-13 95h26l12 16v8L0 141-25 119v-8z" fill="#c89838"/><path d="M-9 99H9l10 13v5L0 134-19 117v-5z" fill="#ffcc33"/><path d="M-5 104H5l5 8-10 12-10-12z" fill="#fff6dc"/>`;
 
 // بسينات الحارة: قاعدة ونايمة، بألوان مختلفة. m لون، d غامق، b بطن، e عيون
 const sitCat=(m,d,b,e,k)=>`<path d="M52 78q24 2 20-22-2-10-10-8" fill="none" stroke="${m}" stroke-width="9"/><path d="M66 46h-7v7h7z" fill="${d}"/><path d="M14 84Q8 50 26 42h16q20 10 16 42z" fill="${m}"/><path d="M46 52l12 6v5l-14-5zM48 66l11 3v5l-13-3z" fill="${d}"/><path d="M26 44h16l2 26q-9 8-18 0z" fill="${b}"/><path d="M18 76h14v9H18zM36 76h14v9H36z" fill="${b}"/><path d="M8 6l16 9h18L58 6l2 26q-2 17-26 17T8 32z" fill="${m}"/><path d="M12 12l8 6-7 6zM54 12l-8 6 7 6z" fill="#ff8868"/><path d="M28 14h4v9h-4zM36 14h4v9h-4z" fill="${d}"/><path d="M${k?13.5:15} 24H27V36H${k?13.5:15}zM${k?40.5:42} 24H54V36H${k?40.5:42}z" fill="${e}"/><path d="${k?'M18 24h4.5v12H18zM45 24h4.5v12H45z':'M18 24h6v12h-6zM45 24h6v12h-6z'}" fill="#140c1c"/><path d="M25 36h18v9q-9 5-18 0z" fill="${b}"/><path d="M31 35h6v5h-6z" fill="#d8283c"/><path d="M33 41h3v4h-3z" fill="#140c1c"/>`;

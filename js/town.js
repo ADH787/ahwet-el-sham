@@ -18,8 +18,8 @@ const paint=()=>{const s=document.documentElement.style,[,,,a,b]=T[id];if(id=='s
 paint();
 let want='';
 A.town=k=>{if(!T[k])return;if(k==id&&!want){A.view('walk');return}want=k;$$('.town button').forEach(b=>b.classList.toggle('ld',b.dataset.v==k));
-  const im=new Image();im.onload=()=>{if(want!=k)return;want='';id=k;store.set('town',k);paint();Cafe.draw();Core.snd('ok');
+  const im=new Image();im.onload=()=>{if(want!=k)return;want='';id=k;store.set('town',k);paint();Core.hud();Cafe.draw();Core.snd('ok');
     if(Core.open=='town'){A.view('walk');setTimeout(()=>Cafe.say(T[k][2]),500)}};
   im.onerror=()=>{if(want!=k)return;want='';$$('.town .ld').forEach(b=>b.classList.remove('ld'));Core.toast(L('ما قدرنا نوصل لهالبلد. جرّب كمان شوي.','تعذّر تحميل الصورة، حاول بعد قليل.'))};im.src=file(k)};
-return{art,name:()=>L2(T[id][0]),hi:()=>id=='sham'?null:T[id][2],
+return{art,id:()=>id,name:()=>L2(T[id][0]),hi:()=>id=='sham'?null:T[id][2],
  view:()=>Core.show(()=>L('بلد القهوة','مدينة المقهى'),()=>`<p class="townp">${L('نفس القهوة ونفس الألعاب، وين بدك تفتحها اليوم؟','المقهى نفسه والألعاب نفسها، أين تريد أن تفتحه اليوم؟')}</p><div class="town">${Object.entries(T).map(([k,[n,d]])=>`<button data-a="town" data-v="${k}" aria-pressed="${k==id}"><img src="art/t-${k}.png" alt="" width="150" height="112"><b>${L2(n)}</b><span>${L2(d)}</span></button>`).join('')}</div>`)}})();

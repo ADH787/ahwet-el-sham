@@ -12,6 +12,7 @@
 <body>
 <header id="hud">
   <div id="bscore" data-a="go" data-v="score" role="button" tabindex="0"></div>
+  <button data-a="go" data-v="town" id="btown"></button>
   <span class="sp"></span>
   <button data-a="view" id="bview"></button>
   <button data-a="lang" id="blang" class="seg"></button>
@@ -24,6 +25,7 @@
 <script src="js/data.js"></script>
 <script src="js/data-more.js"></script>
 <script src="js/data-quiz.js"></script>
+<script src="js/data-plus.js"></script>
 <script src="js/geo.js"></script>
 <script src="js/districts.js"></script>
 <script src="js/tawla-engine.js"></script>
@@ -49,6 +51,6 @@
 <script src="js/net.js"></script><script src="js/room.js"></script>
 <script src="js/home.js"></script>
 <script src="js/box.js"></script>
-<script>Cafe.draw();Core.route();</script>
+<script>Core.hud();Cafe.draw();Core.route();</script>
 </body>
 </html>

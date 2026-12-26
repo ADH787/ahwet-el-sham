@@ -44,6 +44,7 @@ function hud(){
   b.innerHTML=!on?`<i style="--c:#140c1c">${icon('fez',26)}<b>${L('السهرة','السهرة')}</b></i>`:night.teams.map((t,i)=>`<i style="--c:${tc(i)}" class="${lead>0&&t.s==lead?'top':''} ${i==T()?'now':''}"><span>${esc(t.n.replace(/^فريق /,''))}</span><b>${t.s}</b></i>`).join('');
   const w=$('.now',b);if(w&&b.scrollWidth>b.clientWidth)b.scrollLeft=w.offsetLeft-b.clientWidth/2+w.offsetWidth/2;
   $('#bscore').setAttribute('aria-label',L('لوح النقاط','لوحة النقاط'));
+  const bt=$('#btown');if(typeof Town!='undefined'){bt.innerHTML=`<img src="art/t-${Town.id()}.png" alt=""><b>${L('بلد القهوة','مدينة المقهى')}</b>`;bt.setAttribute('aria-label',L('بلد القهوة','مدينة المقهى')+': '+Town.name())}
   const seg=(on,a)=>a.map((t,i)=>`<span class="${on==i?'on':''}">${t}</span>`).join('');
   $('#blang').innerHTML=seg(lang=='sy'?0:1,['سوري','فصحى']);$('#blang').setAttribute('aria-label',lang=='sy'?'اللهجة: سوري. اكبس للفصحى':'اللغة: فصحى. اضغط للهجة السورية');
   $('#bview').innerHTML=listy()?`${icon('fez',26)}<b><u>${L('امشي ب','تجوّل في ')}</u>${L('القهوة','المقهى')}</b>`:`<i class="grd"></i><b><u>كل </u>الألعاب</b>`;$('#bview').setAttribute('aria-label',listy()?L('امشي بالقهوة','تجوّل في المقهى'):'كل الألعاب');
