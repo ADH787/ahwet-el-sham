@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="ver" content="dev">
 <title>قهوة الشام</title>
 <meta name="claude:search" content="Arabic party game hub in 8-bit pixel art, set in a Syrian café that you walk through. Trivia board, quick quiz, buzzer, true or false, quiz ladder, proverbs, emoji puzzles, riddles, word guess, timeline, memory, imposter, charades, taboo, drawing, who am I, would you rather, tawleh (backgammon), the Royal Game of Ur, arcade mini games, interactive map puzzles of Syria, and card score counters. Like Jeopardy, Jackbox or Seen Jeem for a gathering.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -11,8 +12,9 @@
 </head>
 <body>
 <header id="hud">
-  <div id="bscore" data-a="go" data-v="score" role="button" tabindex="0"></div>
+  <div id="bscore" data-a="sahra" role="button" tabindex="0"></div>
   <button data-a="go" data-v="town" id="btown"></button>
+  <button data-a="go" data-v="box" id="bbox"></button>
   <span class="sp"></span>
   <button data-a="view" id="bview"></button>
   <button data-a="lang" id="blang" class="seg"></button>
@@ -26,13 +28,16 @@
 <script src="js/data-more.js"></script>
 <script src="js/data-quiz.js"></script>
 <script src="js/data-plus.js"></script>
+<script src="js/data-pics.js"></script>
 <script src="js/geo.js"></script>
 <script src="js/districts.js"></script>
 <script src="js/tawla-engine.js"></script>
 <script src="js/sprites.js"></script>
 <script src="js/art.js"></script>
+<script src="js/waiters.js"></script>
 <script src="js/core.js"></script>
 <script src="js/maqam.js"></script>
+<script src="js/ramadan.js"></script>
 <script src="js/town.js"></script>
 <script src="js/cafe.js"></script>
 <script src="js/hub.js"></script>
@@ -48,6 +53,9 @@
 <script src="js/games.js"></script>
 <script src="js/ur.js"></script>
 <script src="js/brain.js"></script>
+<script src="js/more-engines.js"></script>
+<script src="js/more-games.js"></script>
+<script src="js/extra.js"></script>
 <script src="js/net.js"></script><script src="js/room.js"></script>
 <script src="js/home.js"></script>
 <script src="js/box.js"></script>

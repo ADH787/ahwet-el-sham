@@ -1,5 +1,15 @@
 // صفحة كل زاوية: لقطة من القهوة، أبو صطيف عم يحكي، ألعاب بأيقونات، وشغلات تحت
-const ICO=Object.fromEntries(`bset yy.yy.yy/yy.yy.yy/......../rr.yy.yy/rr.yy.yy/......../yy.yy.rr/yy.yy.rr
+const ICO=Object.fromEntries(`day rrrrrrrr/rkrrrrkr/wwwwwwww/wwwrrwww/wwwwrwww/wwwrwwww/wwwwwwww/wwwrwwww
+ear ...nnn../..nccn../..nccn../...nn.../.nccccn./nccNNccn/nccNNccn/.nnnnnn.
+place wwwwwwww/wbbbbbyw/wbbtbbbw/wbtttbbw/wbttttbw/wggggggw/wwwwwwww/wwwwwwww
+war n......./nrrrr.../nrrrrrr./nrrrr.../n....ggg/ngg.gggg/nggggggg/n..ggg..
+bas wwww..../wrww..../wwwwbbbb/wwwwbwwb/ww.rrrrb/...rwwrb/...rwwr./...rrrr.
+bas_ wwww..../wrww..../wwwwbbbb/wwwwbwwb/ww.rrrrb/...rwwrb/...rwwr./...rrrr.
+kon www...../wrwwww../wwwwrwww/wwwwwwwy/wwwwwwyy/.wwwwwwy/....wwww/.......w
+brj ..rwwr../..wrrw../rwwyywwr/wrryyrrw/wrryyrrw/rwwyywwr/..wrrw../..rwwr..
+xp ...yy.../..yyyy../..yyyy../...yy.../..rrrr../.rrrrrr./.rrrrrr./.rrrrrr.
+ram ...yyy../..yy..../.yy...../.yy...w./.yy...../..yy..../...yyy../........
+bset yy.yy.yy/yy.yy.yy/......../rr.yy.yy/rr.yy.yy/......../yy.yy.rr/yy.yy.rr
 trp .wwww.../.wrrw.../.wrwwwww/.wwwkkkw/.wrwkkkw/.wrrwkww/.wwwkkkw/....wwww
 cset wwwww.../wrwww.../rrrwbbbb/wrwwbwwb/wwwwbwwb/wwwwbwwb/....bwwb/....bbbb
 tl nnnnnnnn/nwrwrwkn/nwrwrwkn/nccccccn/nccccccn/nkwrwrwn/nkwrwrwn/nnnnnnnn
@@ -49,7 +59,7 @@ tawla nnnnnnnn/nwrwrwkn/nwrwrwkn/nccccccn/nccccccn/nkwrwrwn/nkwrwrwn/nnnnnnnn
 mnear yyyyyyyy/ykykykyk/ykyyykyy/yyyyyyyy/......../r......b/.wwwwww./........`.split('\n').map(l=>{const[k,v]=l.split(' ');return[k,v.replace(/\//g,'\n')]}));
 const ico8=a=>ICO[a]?`<i class="ic"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${px(up(ICO[a]))}</svg></i>`:'';
 const hero=(id,txt)=>{const w=1900,x=Math.max(0,Math.min(Cafe.W-w,Cafe.at(id)-w/2));
-return `<div class="hero" data-id="${id}"><svg viewBox="${x} 262 ${w} 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><image href="${Town.art()}" width="${Cafe.W}" height="900" preserveAspectRatio="none"/></svg><p><span>${txt}</span></p><svg class="who" viewBox="0 0 28 35" aria-hidden="true"><image href="${IMG.w1}" width="28" height="35"/><image href="${IMG.w0}" width="28" height="35"/></svg></div>`};
+return `<div class="hero" data-id="${id}"><svg viewBox="${x} 262 ${w} 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><image href="${Town.art()}" width="${Cafe.W}" height="900" preserveAspectRatio="none"/></svg><p><span>${txt}</span></p><svg class="who" viewBox="0 0 28 35" aria-hidden="true"><image href="${Town.waiter(1)}" width="28" height="35"/><image href="${Town.waiter(0)}" width="28" height="35"/></svg></div>`};
 const hubFoot=id=>{const i=Cafe.ST.findIndex(s=>s[0]==id),p=pick(PROVERBS),nb=[Cafe.ST[i-1],Cafe.ST[i+1]].filter(Boolean);
 return `<div class="foot"><div class="tip"><small>${L('مثل ع الماشي','مثل شعبي')}</small><b>${p[0]} ${p[1]}</b><span>${p[2]}</span></div><div class="nb"><small>${L('ع جنب','الأركان المجاورة')}</small>${nb.map(s=>`<button data-a="go" data-v="${s[0]}" style="--c:${s[3]}">${L2(s[1])}</button>`).join('')}<button class="pri" data-a="rnd">${L('نقّيلي لعبة','لعبة عشوائية')}</button></div></div>`};
 const ALLG={trivia:['quick','wsaid','ladder'],stage:['taboo','whom','fore','draw'],kitchen:['emoji','prov','mem'],bell:['buzz','tf','five'],map:['mgov','mpin','mname','mnear'],board:['ridd','scr','city','time','word'],bench:['rather','most','story'],arcade:['catch','snake']};

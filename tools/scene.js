@@ -308,6 +308,41 @@ yyyyyyGGGnnn.nn.
   // قزاز دمشقي منفوخ
   o((p,r)=>{[5,4,3,2,2,2,3,2,2,3,5,6,7,7,7,7,6,5,4,5].forEach((w,y)=>{for(let x=-w;x<=w;x++)p(23+x,143+y,y==6||y==19?(x<0?'y':'G'):x<-w+2?'b':x>w-2?'N':'B')});r(18,155,1,4,'i');p(19,154,'i');p(22,145,'i');for(let x=-5;x<=5;x+=2){p(23+x,156+(x+5)/2%2,'y')}for(let x=-4;x<=4;x+=4)p(23+x,159,'w')});
 };
+// خشب مطعّم صدف وموزاييك شامي: t ع طول الشريط، d من برّا لجوّا (0..8)
+const PEARL=['#f4f0e8','#d8dce0','#f4f0e8','#f4b0a0','#b8ecf8','#f4f0e8'],pearl=(x,y)=>PEARL[((x*3+y*5)%6+6)%6];
+const mosaic=(t,d)=>{if(d<=0||d>=8)return'#301408';if(d==1||d==7)return'#c89838';const q=((t%12)+12)%12,u=Math.abs(q-6),v=Math.abs(d-4),m=u+v;
+  return m==0?'#ffcc33':m==1?'#d8283c':m<=2||(u==2&&v==1)?pearl(t,d):m==3?'#301408':u>=5&&v<=0?'#f4f0e8':u>=4&&v>=1?((t+d)%2?'#0c5c68':'#18a0a0'):u==5?'#301408':'#a05840'};
+// نجمة تمانية صدف
+const sstar=(p,cx,cy,n)=>{for(let y=-n;y<=n;y++)for(let x=-n;x<=n;x++){const u=Math.abs(x),v=Math.abs(y),k=q=>Math.max(u,v)<q||u+v<q*1.42;if(k(n*.86))p(cx+x,cy+y,k(n*.2)?'#ffcc33':k(n*.4)?'#d8283c':k(n*.66)?pearl(x,y):'#0c5c68')}};
+// لوح الحزازير: نفس محلّه وقياسه، إطاره مطعّم ورجليه جوز
+const boardPx=(p,r)=>{
+  for(let y=114;y<=233;y++)for(const f of [-1,1]){const c=f*Math.round(27+(y-114)*.12);for(let i=-3;i<=3;i++)p(c+i,y,Math.abs(i)==3?'#301408':i==-2?'#a05840':i>0?'#502810':'#88481c');if(y>205&&y<229){const k=(y-206)%8-3.5,a=Math.abs(k);for(let i=-2;i<=2;i++)if(Math.abs(i)+a<3)p(c+i,y,a+Math.abs(i)<1?'#d8283c':pearl(i,y))}}
+  for(const f of [-1,1])r(f*41-5,231,11,3,'#301408');r(-37,216,75,3,'#502810');r(-37,216,75,1,'#a05840');for(let x=-34;x<=34;x+=4)p(x,217,'#f4f0e8');
+  for(let y=109;y<=200;y++)for(let x=-54;x<=54;x++){const u=54-Math.abs(x),v=Math.min(y-109,200-y),d=Math.min(u,v);if(u+v<2)continue;if(d>8){const n=Math.sin(x*12.9+y*78.2)*43758.5;p(x,y,d==9?'#140c1c':(n-Math.floor(n))>.985?'#18a0a0':'#0c3844')}else p(x,y,mosaic(u<v?y-154:x,d))}
+  for(const a of [-50,50])for(const b of [113,196]){r(a-4,b-4,9,9,'#301408');sstar(p,a,b,5)}
+  // تاج محفور
+  for(let x=-22;x<=22;x++){const u=Math.abs(x),t=Math.round(u<8?9-u*u*.06:u<17?5-(u-8)*.1:4-(u-17)*.8);for(let y=109-t;y<109;y++)p(x,y,y==109-t?'#c89838':(x*3+y*7+90)%13<2?'#502810':'#88481c')}sstar(p,0,106,5);
+  // طباشير ومسّاحة ورسمة الحزورة
+  r(-24,200,49,4,'#502810');r(-24,200,49,1,'#a05840');for(let x=-22;x<=22;x+=4)p(x,202,'#f4f0e8');r(-14,197,10,3,'#fff6dc');r(-14,199,10,1,'#c0c8d8');r(8,196,11,4,'#88481c');r(8,199,11,1,'#fff6dc');
+  for(const x of [-20,-9,2,13])r(x,178,7,2,'#fff6dc');
+};
+// دولاب الأحكام: ترس موزاييك، وشرائح خشب وصدف، وقاعدة مشربية
+const wheelPx=(p,r)=>{const CY=157,W=['#783c30','#f4f0e8','#0c5c68','#c89838','#502810'];
+  // القاعدة
+  for(let y=205;y<=245;y++){const h=Math.round(9+(y-205)*.16);for(let x=-h;x<=h;x++){const u=h-Math.abs(x);p(x,y,u==0?'#301408':u==1?'#c89838':x<-h*.4?'#a05840':x>h*.45?'#502810':'#88481c')}}
+  for(let y=214;y<=242;y++)for(let x=-6;x<=6;x++){const e=Math.min(6-Math.abs(x),y-214,242-y);p(x,y,e==0?'#301408':e==1?'#c89838':(()=>{const u=Math.abs(x),v=Math.abs((y-228+42)%14-7);return u+v<2?'#d8283c':u+v<4?pearl(x,y):u+v==4?'#301408':(x+y)%2?'#0c5c68':'#18a0a0'})())}
+  for(let y=244;y<=251;y++){const h=y<246?27:30;for(let x=-h;x<=h;x++){const q=((x%6)+6)%6;p(x,y,y==244||y==246?'#a05840':y==251||Math.abs(x)==h?'#301408':y>247&&y<250?(q<2?pearl(x,y):q<3?'#d8283c':q<5?'#0c5c68':'#301408'):'#88481c')}}
+  for(let y=-53;y<=53;y++)for(let x=-53;x<=53;x++){const R=Math.hypot(x,y);if(R>52.6)continue;const a=(Math.atan2(y,x)/(2*Math.PI)+1)%1;
+    if(R>43.6){p(x,CY+y,mosaic(Math.floor(a*300),Math.floor(52.6-R)));continue}
+    const s=a*10,i=Math.floor(s),f=(s-i-.5)*2*Math.PI/10,al=R*Math.cos(f),ac=Math.abs(R*Math.sin(f)),ed=R*Math.sin(Math.PI/10-Math.abs(f)),c=W[i%5],P=i%5==1;
+    let k=P?pearl(x,y):((x*3+y*11+600)%19<2?({'#783c30':'#5c0c24','#0c5c68':'#083844','#c89838':'#a87c54','#502810':'#301408'})[c]:c);
+    if(ed<.8)k='#ffcc33';else if(R>41.8)k='#301408';
+    else{const m=Math.abs(al-32)+ac*1.15,n=Math.abs(al-18.5)*1.1+ac*1.5;if(m<1.6)k='#ffcc33';else if(m<3.4)k='#d8283c';else if(m<6)k=P?'#0c5c68':pearl(x,y);else if(m<7)k='#301408';else if(n<2.6)k=P?'#d8283c':'#f4f0e8';else if(n<3.6)k='#301408'}
+    p(x,CY+y,k)}
+  for(let y=-11;y<=11;y++)for(let x=-11;x<=11;x++){const R=Math.hypot(x,y);if(R<=10.8)p(x,CY+y,R>9.6?'#301408':R>8.4?'#ffcc33':'#502810')}sstar(p,0,CY,8);
+  // المؤشّر
+  for(let y=0;y<11;y++){const h=Math.round((10-y)*.55);for(let x=-h;x<=h;x++)p(x,101+y,Math.abs(x)==h||y==0?'#301408':x<0?'#ffcc33':'#c89838')}p(0,104,'#d8283c');p(0,105,'#d8283c');
+};
 const ART={
 trivia:`<path d="M42 392 4 304M42 392l52-88" stroke="#7884a0" stroke-width="5"/><path d="M-2 298h10v10H-2zM90 298h10v10H90z" fill="#c0c8d8"/><path d="M22 392q0-16 20-16t20 16z" fill="#3c3038"/>
 <path d="M-104 612h16l-8 124h-14zM88 612h16l6 124H96z" fill="#502810"/><path d="M-100 676H100v9H-100z" fill="#502810"/><path d="M-134 392q0-6 6-6h256q6 0 6 6v216q0 8-8 8h-252q-8 0-8-8z" fill="#88481c"/><path d="M-134 392q0-6 6-6h256q6 0 6 6v4h-268z" fill="#c89838"/><path d="M-134 600h268v8q0 8-8 8h-252q-8 0-8-8z" fill="#502810"/>
@@ -321,7 +356,7 @@ kitchen:`<path d="M-190 560h380v170h-380z" fill="#d8283c"/><path d="${[...Array(
 tawla:tawlaArt(),
 cards:`${chair(-150,650,1,'#0c6b70')}${chair(150,650,-1,'#0c6b70')}<g transform="translate(-1 0)">${cardTablePx()}${sheetPx()}${[0,1,2,3].map(i=>cardPx(-35+i*17,[180,177,177,180][i],i)).join('')}${teaPx()}</g>`,
 map:`<rect x="-184" y="316" width="368" height="336" rx="6" fill="#5b2f1a"/><rect x="-170" y="330" width="340" height="308" fill="#bfe6e4"/><g transform="translate(-160 345) scale(.32)">${GEO.g.map((g,i)=>`<path d="${g.d}" fill="${['#e8a93a','#d95d39','#f0cf7a','#7fb069'][i%4]}" stroke="#fff" stroke-width="5"/>`).join('')}</g><g transform="translate(110 610)"><path d="M0 0q-22-30-22-48a22 22 0 0 1 44 0Q22-30 0 0z" fill="#c22a35"/><circle cy="-48" r="8" fill="#fff"/></g>`,
-board:`<path d="M-120 700l40-360M120 700 80 340" stroke="#7a4122" stroke-width="14"/><rect x="-160" y="330" width="320" height="270" rx="8" fill="#7a4122"/><rect x="-144" y="346" width="288" height="238" fill="#20403a"/><path d="M-60 530h120" stroke="#fff" stroke-width="5" stroke-dasharray="22 12"/><path d="M80 500q40-6 34 34" stroke="#ff9b9b" stroke-width="5" fill="none"/><rect x="-60" y="598" width="120" height="12" fill="#5b2f1a"/><rect x="-40" y="590" width="30" height="8" rx="3" fill="#fff"/>`,
+board:`<g transform="translate(-1 0)">${all(boardPx)}</g>`,
 salfe:`<path d="M-186 660V356Q-186 262 0 226 186 262 186 356V660z" fill="#fff6dc"/><clipPath id="ab"><path d="M-186 660V356Q-186 262 0 226 186 262 186 356V660z"/></clipPath><g clip-path="url(#ab)">${[...Array(11)].map((_,i)=>{const a=(184+i*16.5)*Math.PI/180,b=a+.14;return i%2?'':`<path d="M${(120*Math.cos(a)).toFixed(0)} ${(362+90*Math.sin(a)).toFixed(0)}L${(240*Math.cos(a)).toFixed(0)} ${(362+120*Math.sin(a)).toFixed(0)}L${(240*Math.cos(b)).toFixed(0)} ${(362+120*Math.sin(b)).toFixed(0)}L${(120*Math.cos(b)).toFixed(0)} ${(362+90*Math.sin(b)).toFixed(0)}z" fill="#3c3038"/>`}).join('')}</g>${[0,1,2,3,4].map(i=>`<path d="M-186 ${390+i*54}h36v27h-36zM150 ${390+i*54}h36v27h-36z" fill="#3c3038"/>`).join('')}
 <path d="M-150 660V360Q-150 288 0 256 150 288 150 360V660z" fill="#102450"/>${[[-96,342],[-38,300],[24,322],[-66,386],[104,384],[2,372]].map(([x,y])=>`<path d="M${x} ${y}h4v4h-4z" fill="#fff6dc"/>`).join('')}<circle cx="66" cy="336" r="20" fill="#f0d890"/><circle cx="75" cy="329" r="17" fill="#102450"/>
 <path d="M-150 430H150V660H-150z" fill="#e0c08c"/>${[0,1,2,3].map(i=>`<path d="M-150 ${448+i*36}H150v18H-150z" fill="${i%2?'#a05840':'#3c3038'}"/>`).join('')}<path d="M-150 422H150v10H-150z" fill="#fff6dc"/>${[-100,0,100].map(x=>`<path d="M${x-36} 660V528q0-26 36-44 36 18 36 44V660z" fill="#fff6dc"/><path d="M${x-27} 660V532q0-20 27-34 27 14 27 34V660z" fill="${x?'#083844':'#f07818'}"/>${x?'':'<path d="M-18 660V540q0-14 18-24 18 10 18 24V660z" fill="#ffcc33"/>'}`).join('')}
@@ -329,7 +364,7 @@ salfe:`<path d="M-186 660V356Q-186 262 0 226 186 262 186 356V660z" fill="#fff6dc
 <path d="M-166 692-98 664H98L166 692 98 722H-98z" fill="#fff6dc"/><path d="M-142 692-88 672H88L142 692 88 712H-88z" fill="#58b8f8"/><path d="M-142 692-88 672H88L142 692 124 698 84 682H-84L-124 698z" fill="#2858a8"/><path d="M-60 700h34v4h-34zM30 696h40v4H30z" fill="#b8ecf8"/>
 <path d="M-166 692l68 30v62l-58-30z" fill="#e8d8a8"/><path d="M166 692l-68 30v62l58-30z" fill="#c8a070"/><path d="M-98 722H98v62H-98z" fill="#fff6dc"/><path d="M-98 722H98v7H-98zM-98 776H98v8H-98z" fill="#d08c78"/>${[-64,0,64].map((x,i)=>`<path d="M${x-28} 734h56v38h-56z" fill="#3c3038"/><path d="M${x-24} 738h48v30h-48z" fill="${i%2?'#d08c78':'#e8d8a8'}"/><path d="M${x} 739l18 14-18 14-18-14z" fill="${i%2?'#fff6dc':'#d08c78'}"/><path d="M${x} 746l9 7-9 7-9-7z" fill="#3c3038"/>`).join('')}<path d="M-152 712l40 18v36l-40-20zM152 712l-40 18v36l40-20z" fill="#3c3038"/><path d="M-147 720l30 13v25l-30-15zM147 720l-30 13v25l30-15z" fill="#d08c78"/>
 <path d="M-8 694h16l-4-92h-8z" fill="#e8d8a8"/><path d="M-14 690h28v8h-28z" fill="#fff6dc"/><path d="M-9 640H9v8H-9z" fill="#d08c78"/><path d="M-44 586h88q-6 20-34 22h-20q-28-2-34-22z" fill="#fff6dc"/><path d="M-38 586h76v6h-76z" fill="#58b8f8"/><g class="w" fill="none" stroke="#c9f3ff" stroke-width="5" stroke-linecap="round"><path d="M0 580q-10-60-60-10v90"/><path d="M0 580q10-60 60-10v90"/><path d="M0 580v-60"/></g>`,
-wheel:`<path d="M-20 480h40l40 260H-60z" fill="#5b2f1a"/><path d="M-90 730h180v24H-90z" fill="#4c2614"/><circle cy="470" r="150" fill="#5b2f1a"/>${[...Array(10)].map((_,i)=>{const a=i*36*Math.PI/180,b=(i+1)*36*Math.PI/180,r=136;return `<path d="M0 470L${r*Math.cos(a)} ${470+r*Math.sin(a)}A${r} ${r} 0 0 1 ${r*Math.cos(b)} ${470+r*Math.sin(b)}z" fill="${['#c22a35','#ffd23f','#0c8a90','#f4f0e2','#ff9b42'][i%5]}"/>`}).join('')}<circle cy="470" r="26" fill="#1c1c22"/><circle cy="470" r="12" fill="#caa04a"/><path d="M0 342l-18-40h36z" fill="#1c1c22"/>`,
+wheel:`<g transform="translate(-1 0)">${all(wheelPx)}</g>`,
 bell:`<path d="M-170 560h340v24h-340z" fill="#fff6dc"/><path d="M-160 584h320v150h-320z" fill="#0c5c68"/><path d="M-160 584h320v14h-320z" fill="#083844"/>${[-120,-40,40,120].map((x,i)=>`<path d="M${x} 612l26 34-26 34-26-34z" fill="${i%2?'#ffcc33':'#d8283c'}"/><path d="M${x} 630l12 16-12 16-12-16z" fill="#fff6dc"/>`).join('')}<path d="M-150 540h70v20h-70z" fill="#502810"/><path d="M-140 516h50v24h-50z" fill="#d8283c"/><path d="M-140 516h50v8h-50z" fill="#ff8868"/><path d="M80 540h70v20H80z" fill="#502810"/><path d="M90 516h50v24H90z" fill="#58b8f8"/><path d="M90 516h50v8H90z" fill="#b8ecf8"/><path d="M-10 330h20v30h-20z" fill="#88481c"/><path d="M-66 500q10-20 10-70 0-66 56-72 56 6 56 72 0 50 10 70z" fill="#ffcc33"/><path d="M20 362q36 14 36 68 0 50 10 70H30q6-60-10-138z" fill="#c89838"/><path d="M-36 390q-8 30-8 70h12q0-40 8-70z" fill="#fff6dc"/><path d="M-76 498H76v18H-76z" fill="#c89838"/><circle cy="526" r="13" fill="#88481c"/><path d="M-80 330h160v14H-80z" fill="#502810"/><path d="M-80 330h14v230h-14zM66 330h14v230H66z" fill="#88481c"/>`,
 bench:`<path d="M-180 340h130v12h-130z" fill="#502810"/><g transform="translate(-115 340)"><path d="M-46-56h92V0h-92z" fill="#88481c"/><path d="M-38-48h44v40h-44z" fill="#f0d890"/><path d="M-30-40h28v5h-28zM-30-30h28v5h-28zM-30-20h28v5h-28z" fill="#502810"/><circle cx="26" cy="-36" r="9" fill="#ffcc33"/><circle cx="26" cy="-14" r="7" fill="#fff6dc"/><path d="M30-56 60-100" stroke="#c0c8d8" stroke-width="6"/></g><g transform="translate(-1 0)">${all(sofaPx,oldPx(-29,0),oldPx(29,1),teaCup(0,199))}</g>`,
 arcade:`<path d="M-124 740V572l10-34V292q0-18 18-18H96q18 0 18 18v246l10 34v168z" fill="#ffcc33"/><path d="M-116 734V574l10-34V294q0-12 12-12H94q12 0 12 12v246l10 34v160z" fill="#0c5c68"/>

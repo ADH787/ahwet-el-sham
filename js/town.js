@@ -12,7 +12,7 @@ horan:[['حوران وجبل العرب','حوران وجبل العرب'],['م�
 qalamoun:[['معلولا','معلولا'],['بيوت زرقا فوق بعضها','بيوت زرقاء متراكبة على الصخر'],'أهلا وسهلا! اطلعوا شوي شوي، الدرج طويل.','#285878','#1c4058'],
 furat:[['الفرات والجزيرة','الفرات والجزيرة'],['الجسر المعلّق وبيوت طين','الجسر المعلّق وبيوت الطين'],'هلا بيكم عيوني! الشاي تقيل والفرات قدّامكم.','#5c3424','#40241a']};
 let id=store.get('town','sham');if(!T[id])id='sham';
-const file=k=>k=='sham'?'art/cafe.png':`art/cafe-${k}.png`,art=()=>file(id);
+const file=k=>(k=='sham'?'art/cafe.png':`art/cafe-${k}.png`)+VER,art=()=>file(id);
 const paint=()=>{const s=document.documentElement.style,[,,,a,b]=T[id];if(id=='sham'){for(const v of ['--art','--pa','--pb','--pc','--pd'])s.removeProperty(v);return}
   s.setProperty('--art',`url(${new URL(art(),location.href.split('#')[0])})`);s.setProperty('--pa',a+'f2');s.setProperty('--pb',a+'d9');s.setProperty('--pc',b+'b8');s.setProperty('--pd',a)};
 paint();
@@ -21,5 +21,5 @@ A.town=k=>{if(!T[k])return;if(k==id&&!want){A.view('walk');return}want=k;$$('.to
   const im=new Image();im.onload=()=>{if(want!=k)return;want='';id=k;store.set('town',k);paint();Core.hud();Cafe.draw();Core.snd('ok');
     if(Core.open=='town'){A.view('walk');setTimeout(()=>Cafe.say(T[k][2]),500)}};
   im.onerror=()=>{if(want!=k)return;want='';$$('.town .ld').forEach(b=>b.classList.remove('ld'));Core.toast(L('ما قدرنا نوصل لهالبلد. جرّب كمان شوي.','تعذّر تحميل الصورة، حاول بعد قليل.'))};im.src=file(k)};
-return{art,id:()=>id,name:()=>L2(T[id][0]),hi:()=>id=='sham'?null:T[id][2],
- view:()=>Core.show(()=>L('بلد القهوة','مدينة المقهى'),()=>`<p class="townp">${L('نفس القهوة ونفس الألعاب، وين بدك تفتحها اليوم؟','المقهى نفسه والألعاب نفسها، أين تريد أن تفتحه اليوم؟')}</p><div class="town">${Object.entries(T).map(([k,[n,d]])=>`<button data-a="town" data-v="${k}" aria-pressed="${k==id}"><img src="art/t-${k}.png" alt="" width="150" height="112"><b>${L2(n)}</b><span>${L2(d)}</span></button>`).join('')}</div>`)}})();
+return{art,waiter:i=>WAITER[id][i],id:()=>id,name:()=>L2(T[id][0]),hi:()=>id=='sham'?null:T[id][2],
+ view:()=>Core.show(()=>L('بلد القهوة','مدينة المقهى'),()=>`<p class="townp">${L('نفس القهوة ونفس الألعاب، وين بدك تفتحها اليوم؟','المقهى نفسه والألعاب نفسها، أين تريد أن تفتحه اليوم؟')}</p><div class="town">${Object.entries(T).map(([k,[n,d]])=>`<button data-a="town" data-v="${k}" aria-pressed="${k==id}"><img src="art/t-${k}.png${VER}" alt="" width="150" height="112"><b>${L2(n)}</b><span>${L2(d)}</span></button>`).join('')}</div>${Ram.toggle()}${langBar()}`)}})();

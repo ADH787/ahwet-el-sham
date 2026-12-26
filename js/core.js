@@ -9,6 +9,8 @@ const L=(sy,ms)=>lang=='sy'||ms===undefined?sy:ms;   // النكات والمر�
 const L2=a=>L(a[0],a[1]);
 const COLORS=['#c81e34','#2858c8','#1c7c3c','#8038a8','#b84c08','#88481c'];
 const tc=i=>COLORS[Core.night.teams[i]?.c??i%6];       // لون الفريق بيضل معه ولو انحذف غيره
+// رقم النسخة: بيتغيّر مع كل رفع، فالمتصفح ما بيضل ع صورة قديمة
+const VER=(v=>v&&v!='dev'?'?v='+v:'')(document.querySelector('meta[name=ver]')?.content);
 const A={};                                          // أفعال الأزرار: data-a / data-v
 const Views={};                                      // الشاشات
 const Core=(()=>{
@@ -41,10 +43,10 @@ function stop(){clearInterval(tick);tick=null}
 function timer(sec,done){stop();let end=Date.now()+sec*1000,last=sec;const show=()=>{const l=Math.max(0,Math.ceil((end-Date.now())/1000));$$('.tm').forEach(e=>{e.textContent=l;e.classList.toggle('low',l<=5)});if(l!=last&&l<=5&&l)snd('tick');last=l;if(l<=0){stop();snd('no');done&&done()}};tick=setInterval(show,200);show();return{add(s){end+=s*1000},left:()=>Math.max(0,(end-Date.now())/1000)}}
 function hud(){
   const lead=Math.max(...night.teams.map(t=>t.s)),b=$('#bscore');b.classList.toggle('many',on&&night.teams.length>2);b.classList.toggle('off',!on);
-  b.innerHTML=!on?`<i style="--c:#140c1c">${icon('fez',26)}<b>${L('السهرة','السهرة')}</b></i>`:night.teams.map((t,i)=>`<i style="--c:${tc(i)}" class="${lead>0&&t.s==lead?'top':''} ${i==T()?'now':''}"><span>${esc(t.n.replace(/^فريق /,''))}</span><b>${t.s}</b></i>`).join('');
+  const rm=document.body.classList.contains('inroom');b.classList.toggle('onl',rm);b.innerHTML=!on||rm?`<i style="--c:${rm?'#d8283c':'#140c1c'}">${icon('fez',26)}<b>${L('السهرة','السهرة')}${rm?'<i class="liv"></i>':''}</b></i>`:night.teams.map((t,i)=>`<i style="--c:${tc(i)}" class="${lead>0&&t.s==lead?'top':''} ${i==T()?'now':''}"><span>${esc(t.n.replace(/^فريق /,''))}</span><b>${t.s}</b></i>`).join('');
   const w=$('.now',b);if(w&&b.scrollWidth>b.clientWidth)b.scrollLeft=w.offsetLeft-b.clientWidth/2+w.offsetWidth/2;
-  $('#bscore').setAttribute('aria-label',L('لوح النقاط','لوحة النقاط'));
-  const bt=$('#btown');if(typeof Town!='undefined'){bt.innerHTML=`<img src="art/t-${Town.id()}.png" alt=""><b>${L('بلد القهوة','مدينة المقهى')}</b>`;bt.setAttribute('aria-label',L('بلد القهوة','مدينة المقهى')+': '+Town.name())}
+  $('#bscore').setAttribute('aria-label',L('السهرة','السهرة'));$('#bbox').innerHTML=`${icon('box',26)}<b>${L('اقترح لعبة','اقترح لعبة')}</b>`;$('#bbox').setAttribute('aria-label',L('اقترح لعبة','اقترح لعبة'));
+  const bt=$('#btown');if(typeof Town!='undefined'){bt.innerHTML=`<img src="art/t-${Town.id()}.png${VER}" alt=""><b>${L('بلد القهوة','مدينة المقهى')}</b>`;bt.setAttribute('aria-label',L('بلد القهوة','مدينة المقهى')+': '+Town.name())}
   const seg=(on,a)=>a.map((t,i)=>`<span class="${on==i?'on':''}">${t}</span>`).join('');
   $('#blang').innerHTML=seg(lang=='sy'?0:1,['سوري','فصحى']);$('#blang').setAttribute('aria-label',lang=='sy'?'اللهجة: سوري. اكبس للفصحى':'اللغة: فصحى. اضغط للهجة السورية');
   $('#bview').innerHTML=listy()?`${icon('fez',26)}<b><u>${L('امشي ب','تجوّل في ')}</u>${L('القهوة','المقهى')}</b>`:`<i class="grd"></i><b><u>كل </u>الألعاب</b>`;$('#bview').setAttribute('aria-label',listy()?L('امشي بالقهوة','تجوّل في المقهى'):'كل الألعاب');
@@ -99,7 +101,8 @@ return {direct:(v=1)=>direct=!!v,get on(){return on},set on(v){on=!!v;if(on)nigh
 })();
 // قائمة ألعاب بزاوية وحدة
 // الألعاب اللي بتزبط بفرق: منسأل عنها لما تنفتح اللعبة بس
-const GAME=new Set('quick bset wsaid ladder whom char taboo fore draw emoji prov mem ridd scr city time word buzz tf five story mgov mpin mname mnear catch snake tl|local url|local'.split(' '));
+const GAME=new Set('quick bset wsaid ladder whom char taboo fore draw emoji prov mem ridd scr city time word buzz tf five story mgov mpin mname mnear catch snake ear place ram tl|local url|local'.split(' '));
+const langBar=()=>`<div class="chips who rmt lng_" role="group"><b>${L('الحكي','اللغة')}</b>${[['sy','سوري'],['ms','فصحى']].map(([k,n])=>`<button data-a="${lang==k?'':'lang'}" aria-pressed="${lang==k}">${n}</button>`).join('')}</div>`;
 const modeBar=()=>{const n=Core.night;return `<div class="mode">${Core.on?`<b>${L('عم تلعبوا فرق:','اللعب بفرق:')}</b>${n.teams.map((t,i)=>`<i style="--c:${tc(i)}">${esc(t.n)} <strong>${t.s}</strong></i>`).join('')}<button data-a="tnew">${L('فرق جديدة','فرق جديدة')}</button><button data-a="tmode" data-v="0">${L('بلا فرق','بدون فرق')}</button>`:`<b>${L('عم تلعبوا بلا فرق','اللعب بدون فرق')}</b>${n.used?`<button data-a="tmode" data-v="1">${L('رجّعوا الفرق','استعادة الفرق')}</button>`:''}<button data-a="tnew">${n.used?L('فرق جديدة','فرق جديدة'):L('بدنا نلعب فرق','نريد اللعب بفرق')}</button>`}</div>`};
 const menu=(items)=>{if(menu.grab){menu.grab.push(...items);return''}return `${items.some(([a,v])=>GAME.has(a)||GAME.has(a+'|'+v))?modeBar():''}<div class="menu">${items.map(([a,v,t,d])=>`<button ${GAME.has(a)||GAME.has(a+'|'+v)?`data-a="start" data-v="${a}|${v}"`:`data-a="${a}" data-v="${v}"`}>${ico8(a)}<b>${t}</b><span>${d}</span></button>`).join('')}</div>`};
 A.start=v=>{const [a,p]=v.split('|');if(a=='buzz'&&!Core.on)return teamsPage(()=>A[a](p),true);A[a](p)};
@@ -110,10 +113,15 @@ A.stgo=()=>{document.dispatchEvent(new Event('newnight'));Core.on=1;done()};
 Core.show(()=>L('الفرق','الفرق'),()=>`<div class="play"><div class="card"><div class="big">${must?L('مين ضد مين؟','من ضد من؟'):L('مين الفرق؟','ما هي الفرق؟')}</div><p>${must?L('الجرس بدّه فريقين ع القليلة، أو حط أساميكن.','يحتاج الجرس فريقين على الأقل، أو اكتبوا أسماءكم.'):L('غيّروا الأسامي متل ما بدكن.','غيّروا الأسماء كما تشاؤون.')}</p></div>
 <ul class="tset">${Core.night.teams.map((t,i)=>`<li style="--c:${tc(i)}"><input id="tn${i}" value="${esc(t.n)}" maxlength="18" aria-label="${L('اسم الفريق','اسم الفريق')}">${Core.night.teams.length>2?`<button data-a="tdel" data-v="${i}" aria-label="${L('شيل','حذف')}">×</button>`:''}</li>`).join('')}</ul><div class="row">${Core.night.teams.length<6?`<button data-a="tadd">${L('زيد فريق','إضافة فريق')}</button>`:''}</div><button class="pri xl" data-a="stgo">${L('يلا نلعب','ابدأ اللعب')}</button></div>`,()=>{Core.night=prev;Core.save();home()})};
 A.tmode=v=>{Core.on=+v;Core.again()};
+// ---------- السهرة: أول سؤال، أونلاين ولا كلنا ع نفس الجهاز؟ ----------
+Views.sahra=()=>Core.show(()=>L('السهرة','السهرة'),()=>`<div class="ask2"><p class="lead">${L('وين الشلّة؟','أين المجموعة؟')}</p><div class="duo"><button data-a="go" data-v="room">${icon('phone',84)}<b>${L('كل واحد ع تلفونه','كل واحد على هاتفه')}</b><span>${L('أونلاين بكود، من البيت أو من نفس القعدة','عبر الإنترنت برمز، من أي مكان')}</span></button><button data-a="shere">${icon('sofa',84)}<b>${L('كلنا ع نفس الجهاز','كلنا على جهاز واحد')}</b><span>${L('شاشة وحدة، بفرق أو بلا فرق','شاشة واحدة، بفرق أو بدونها')}</span></button></div></div>`);
+A.sahra=()=>Core.go(document.body.classList.contains('inroom')?'room':Core.on?'score':'sahra');
+A.shere=()=>Core.show(()=>L('ع نفس الجهاز','على جهاز واحد'),()=>`<div class="ask2"><p class="lead">${L('بدكن تحسبوا نقاط؟','هل تريدون حساب النقاط؟')}</p><div class="duo"><button data-a="view" data-v="list"><b>${L('لا، بس لعب','لا، نلعب فقط')}</b><span>${L('دغري ع الألعاب','مباشرة إلى الألعاب')}</span></button><button data-a="steam"><b>${L('إي، فرق ونقاط','نعم، فرق ونقاط')}</b><span>${L('سمّوا فرقكن، وآخر السهرة في زعيم','سمّوا فرقكم، وفي النهاية بطل')}</span></button></div><button class="ghost" data-a="go" data-v="score">${L('مخبّيات القهوة','مخبّآت المقهى')}</button></div>`,()=>Views.sahra());
+A.steam=()=>teamsPage(()=>A.view('list'));
 // ---------- لوح النقاط ----------
 Views.score=()=>Core.show(()=>L('لوح السهرة','لوحة السهرة'),()=>{const n=Core.night;const eggs=(()=>{const g=store.get('eggs',[]),E=Core.EGGS;return `<h2>مخبّيات القهوة ${g.length}/${Object.keys(E).length}</h2><ul class="eggs">${Object.keys(E).map(k=>`<li class="${g.includes(k)?'y':''}"><b>${g.includes(k)?E[k][0]:'؟؟؟'}</b><span>${E[k][1]}</span></li>`).join('')}</ul>`})();
 if(!Core.on)return `<div class="card"><div class="big">${L('هلق عم تلعبوا بلا فرق','أنتم تلعبون بدون فرق')}</div><p>${L('فيكن تشغّلوا الفرق من فوق الألعاب بكل زاوية، أو من هون.','يمكنكم تشغيل الفرق من أعلى الألعاب في كل زاوية أو من هنا.')}</p><button class="pri" data-a="tmode" data-v="1">${L('شغّل الفرق والنقاط','تشغيل الفرق والنقاط')}</button></div>${eggs}`;
-return `<p class="lead">${L('كل الألعاب بتصبّ هون. آخر السهرة منتوّج زعيم القهوة.','نقاط كل الألعاب تُجمع هنا، وفي نهاية السهرة نتوّج الفائز.')}</p>
+return `<button class="ghost" data-a="go" data-v="room">${L('العبوا أونلاين','العبوا عبر الإنترنت')}</button><p class="lead">${L('كل الألعاب بتصبّ هون. آخر السهرة منتوّج زعيم القهوة.','نقاط كل الألعاب تُجمع هنا، وفي نهاية السهرة نتوّج الفائز.')}</p>
 <ul class="teams">${n.teams.map((t,i)=>`<li style="--c:${tc(i)}"><div class="tn"><input id="tn${i}" value="${esc(t.n)}" maxlength="18" aria-label="${L('اسم الفريق','اسم الفريق')}">${t.p?.length?`<small>${t.p.map(esc).join('، ')}</small>`:''}</div><strong>${t.s}</strong><div class="tb"><button data-a="adj" data-v="${i},-50" aria-label="ناقص 50" dir="ltr">−50</button><button data-a="adj" data-v="${i},50" aria-label="زائد 50" dir="ltr">+50</button><button data-a="sturn" data-v="${i}" aria-pressed="${i==Core.T()}">${i==Core.T()?L('دورهن','دورهم'):L('عطيهن الدور','أعطهم الدور')}</button>${n.teams.length>2?`<button data-a="tdel" data-v="${i}">${L('شيل','حذف')}</button>`:''}</div></li>`).join('')}</ul>
 <div class="row">${n.teams.length<6?`<button data-a="tadd">${L('زيد فريق','إضافة فريق')}</button>`:''}<button data-a="undo" ${n.log.length?'':'disabled'}>${L('تراجع عن آخر نقطة','تراجع')}</button><button data-a="tmode" data-v="0">${L('بلا فرق','بدون فرق')}</button><button data-a="reset">${L('سهرة جديدة','سهرة جديدة')}</button><button class="pri" data-a="crown">${L('توّج زعيم القهوة','تتويج الفائز')}</button></div>
 <h2>${L('مين مع مين؟','توزيع اللاعبين')}</h2><form id="pf" class="row"><input id="pn" placeholder="${L('سامر، ليلى، أبو أحمد، رنا','سامر، ليلى، أحمد، رنا')}" aria-label="${L('أسامي اللاعبين وبيناتهن فاصلة','أسماء اللاعبين مفصولة بفواصل')}"><button>${L('اخلطهن ع الفرق','وزّع عشوائياً')}</button>${n.teams.some(t=>t.p?.length)?`<button type="button" data-a="pclr">${L('شيل الأسامي','حذف الأسماء')}</button>`:''}</form>
@@ -133,3 +141,8 @@ Core.show(()=>L('زعيم القهوة','بطل السهرة'),()=>`<div class="
 ${icon('fez',168,'#140c1c')}
 <h2>${w.map(t=>esc(t.n)).join(' و')}</h2><p>${w.length>1?'تعادل! يا بتلعبوا دور زيادة يا بتتقاسموا الشاي.':'زعيم القهوة الليلة! القعدة ع راس الطاولة إلك.'}</p><strong>${m}</strong>
 ${lo?`<p>${esc(lo.n)}: ${L('عليكن حكم','عليكم حكم')}</p><button class="pri" data-a="go" data-v="wheel">${L('ع دولاب الأحكام','إلى عجلة الأحكام')}</button>`:''}</div>`,()=>Views.score())};
+
+// نسخة جديدة؟ منعمل تحديث لحالنا، بس لما يكون بالقهوة مو بنص لعبة
+(()=>{if(!VER)return;let nw=false,last=Date.now();const idle=()=>!location.hash||/^#(home|town|score)$/.test(location.hash),re=()=>{if(nw&&idle()&&!sessionStorage.getItem('sham.room')){try{if(sessionStorage.getItem('sham.upd')==nw)return;sessionStorage.setItem('sham.upd',nw)}catch{}location.reload()}};
+const chk=async()=>{if(document.hidden||Date.now()-last<6e4)return re();last=Date.now();try{const v=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(/^[0-9a-f]{6,16}$/.test(v)&&'?v='+v!=VER)nw=v}catch{}re()};
+document.addEventListener('visibilitychange',chk);addEventListener('hashchange',()=>setTimeout(re,50));setInterval(chk,3e5)})();
