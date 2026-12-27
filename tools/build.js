@@ -50,7 +50,7 @@ const out=mk(w,h),put=out.put;
 const star=(u,v,k)=>Math.max(u,v)<k||(u+v)<k*1.42;
 const lampX=ORDER.map((_,i)=>(X(i)+S/2)/Q);lampX.push((MX+262)/Q);lampX.push((X(ORDER.length-1)-S/2)/Q);
 // نفس نقوش النسخة القديمة (وحدتها 5)، بس ببكسل أصغر: .6 = 3/5
-for(let y=0;y<h;y++)for(let x=0;x<w;x++){let c;const b=B[y%4][x%4];
+const base=(x,y)=>{let c;const b=B[y%4][x%4];
   if(y<5)c=14;else if(y<7)c=19;
   else if(y<23){const XX=(x%27-13)*.6,Y=(y-14)*.6,d=Math.abs(XX)+Math.abs(Y);c=y==22?0:y==7||y==21?19:d<1.5?5:d<3.4?7:d<4.9?1:Math.abs(XX)>5.6&&Math.abs(Y)<1.6?5:3}
   else if(y<175){const row=Math.floor((y-23)/15),t=(y-23)%15,kind=[0,1,0,2][row%4],bw=kind==1?43:33,off=(row%2)*(bw>>1)+Math.floor(rnd(row)*10),bx=Math.floor((x+off)/bw),jx=(x+off)%bw;
@@ -67,7 +67,8 @@ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let c;const b=B[y%4][x%4];
     else if(k%2)c=star(u,v,.14)?37:star(u,v,.3)?1:star(u,v,.42)?25:38;
     else c=u+v<.16?25:u+v<.6?37:u+v<.7?25:38;
     if(c==38&&n>.93)c=39;if(y<221&&(x+y)%2)c=c==25?0:c==37?28:39}
-  put(x,y,c)}
+  return c};
+{const q=calmer(COL)({top:base,wall:base,dado:base,floor:base});for(let y=0;y<h;y++)for(let x=0;x<w;x++)put(x,y,(y<5?base:y<23?q.top:y<175?q.wall:y<213?q.dado:q.floor)(x,y))}
 // ياسمين مدلّى من السقف
 for(let x=6;x<w-6;x+=5){const n=rnd(x*3.7),len=n>.45?Math.floor((n-.4)*57*(.5+.5*Math.sin(x/28)))+5:0;for(let y=0;y<len;y++){const xx=x+Math.round(Math.sin(y/4+x)*1.5);put(xx,23+y,11);if(y%4==1){put(xx,23+y,10);put(xx+1,23+y,10);put(xx-1,22+y,11)}if(y%4==3)put(xx-1,23+y,11);if(y%3==0&&rnd(x*13+y)>.66)for(const [i,j] of [[1,0],[2,-1],[3,0],[2,1],[2,0]])put(xx+i,23+y+j,1)}}
 async function rast(svg,vx,vy,vw,vh,w,h){const K=5,im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w*K}" height="${h*K}" viewBox="${vx} ${vy} ${vw} ${vh}">${svg.includes('A8')?`<style>@font-face{font-family:A8;src:url(${FONT})}</style>`:''}${svg}</svg>`);await im.decode();
@@ -108,7 +109,7 @@ const TW={},OPEN=(()=>{const X0=Math.round(X(ORDER.indexOf('salfe'))/Q)-50,o=[];
 const thumb=c=>{const t=document.createElement('canvas');t.width=150;t.height=112;t.getContext('2d').drawImage(c,sx-75,84,150,112,0,0,150,112);return t.toDataURL('image/png')};
 TW.sham={th:thumb(out.c)};
 const px_=Math.round((X(GAP.indexOf('plates'))-S/2)/Q);
-for(const [id,t] of Object.entries(TOWNS)){const G=lay(),v=t.view(),pn=t.pane();
+const quiet=calmer(COL);for(const [id,t0] of Object.entries(TOWNS)){const t=quiet(t0),G=lay(),v=t.view(),pn=t.pane();
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){let L=0;if(y>22&&y<175)for(const l of lampX){const d=1-Math.hypot((x-l)/103,(y-57)/87);if(d>L)L=d}
     G.g[y*w+x]=y<23?t.top(x,y):y<175?t.wall(x,y,L*17-((33-y)/23+(y>153?(y-153)/33:0))*8):y<213?t.dado(x,y):t.floor(x,y)}
   t.hang(G.put,w);await lamps(G,id);

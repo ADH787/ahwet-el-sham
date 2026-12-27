@@ -1,5 +1,5 @@
 // ---------- القعدة: الكل قاعدين سوا، كل واحد بشكله، والمكان حسب البلد ----------
-// الصور من tools/majlis.js (400×225)، والكراسي 12: تمانية بالصدر واتنين ع كل جنب
+// الصور من tools/majlis.js (640×325، والقعدة 400×225 بنصها من فوق)، والكراسي 12: تمانية بالصدر واتنين ع كل جنب
 const Maj=(()=>{
 const BK=[60,100,140,180,220,260,300,340],SEAT=[...BK.map(x=>[x,158]),[22,182],[378,182],[62,218],[338,218]],ORD=[3,4,2,5,1,6,0,7,8,9,10,11];
 const FLOOR=new Set(['idlib','tadmor','qalamoun','furat']);           // هون بيتربّعوا ع الأرض
@@ -31,7 +31,7 @@ const Card=(()=>{
 const load=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
 // ps: [{n,s,lk,st}] مرتّبين. fun: سطر أو تنين
 const make=async({ps,town,fun,sub})=>{const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=false;try{await document.fonts.load('800 60px AhwaPixel');await document.fonts.load('600 40px AhwaPixel')}catch{}
-  const bg=await load(Maj.img(town));x.fillStyle='#083844';x.fillRect(0,0,W,H);const k=2.7,y0=120;x.fillStyle='#8c4818';x.fillRect(0,0,W,120);x.fillStyle='#502810';x.fillRect(0,112,W,8);if(bg)x.drawImage(bg,0,y0,400*k,225*k);
+  const bg=await load(Maj.img(town));x.fillStyle='#083844';x.fillRect(0,0,W,H);const k=2.7,y0=120;x.fillStyle='#8c4818';x.fillRect(0,0,W,120);x.fillStyle='#502810';x.fillRect(0,112,W,8);if(bg)x.drawImage(bg,120,0,400,225,0,y0,400*k,225*k);
   const sit=ps.filter(p=>p.lk).slice().sort((a,b)=>Maj.SEAT[a.st][1]-Maj.SEAT[b.st][1]),im=await Promise.all(sit.map(p=>load(Maj.src(p,town))));sit.forEach((p,i)=>{const[a,b]=Maj.SEAT[p.st];if(im[i])x.drawImage(im[i],(a-20)*k,y0+(b-75)*k,40*k,75*k)});
   x.direction='rtl';x.textBaseline='middle';const t=(s,X,Y,z,col,al='center',w=800,mx=1000)=>{let q=z;do x.font=`${w} ${q}px AhwaPixel, sans-serif`;while(x.measureText(s).width>mx&&(q-=2)>16);x.textAlign=al;x.fillStyle='#140c1c';x.fillText(s,X,Y+4);x.fillStyle=col;x.fillText(s,X,Y)};
   t('سهرة بقهوة الشام',W/2,58,66,'#ffcc33');const y1=y0+225*k;x.fillStyle='#140c1c';x.fillRect(0,y1,W,8);

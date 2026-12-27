@@ -1,6 +1,13 @@
 // حلّة كل بلد: الحيط والسقف والبلاط والأرض، والمنظر ورا البحرة والشبابيك. الأغراض ذاتها بكل البلاد.
 // tools/build.js بيرسمها لـ art/cafe-<id>.png. الشام هي الأصل وما إلها شي هون.
 const XCOL=['#ff00ff','#f0b878','#d89858','#b87840','#d8d0b8','#b8ac90','#988c74','#5a5260','#706878','#f4b0a0','#7c5c98','#3c3068','#3898c0','#1c6890','#a0b070','#6c8048','#f4f0e8','#d8dce0','#88c0d8','#5898b8','#c89468','#a87048','#e0b088','#a8b0b8'];
+// هدوء الحيطان والأرض: 0 متل زمان، و1 لون سادة. لترجّعها حطّها 0 وشغّل build.js وmajlis.js من جديد
+const CALM=0;
+// بيقرّب ألوان النقشة من بعضها ومن لون كلسي فاتح، والأغراض ما بتنلمس. COL مصفوفة [r,g,b] وبتكبر
+const calmer=COL=>{if(!CALM)return t=>t;const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k)),seen=new Map();
+  const one=(f,k,y0,y1)=>{const m=[0,0,0];let n=0;for(let y=y0;y<y1;y++)for(let x=0;x<264;x+=3){const c=COL[f(x,y,4)];if(c){n++;c.forEach((v,i)=>m[i]+=v)}}const av=m.map(v=>v/n),base=mix(av,[250,236,206],av[0]+av[1]+av[2]<330?.16:.42),own=new Map();
+    return(x,y,l)=>{const i=f(x,y,l);if(i==null||i<0||!COL[i])return i;let q=own.get(i);if(q==null){const c=mix(COL[i],base,k),h=c.join();q=seen.get(h);if(q==null){q=COL.length;COL.push(c);seen.set(h,q)}own.set(i,q)}return q}};
+  return t=>({...t,top:one((x,y)=>t.top(x,y),CALM*.55,6,22),wall:one((x,y,l)=>t.wall(x,y,l),CALM,23,120),dado:one((x,y)=>t.dado(x,y),CALM*.9,180,210),floor:one((x,y)=>t.floor(x,y),CALM,213,290)})};
 const TOWNS=(()=>{
 const rnd=n=>{const v=Math.sin(n*127.1)*43758.5;return v-Math.floor(v)},rn=(x,y)=>rnd(x*12.9+y*78.2),abs=Math.abs,fl=Math.floor,B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]],dz=(x,y)=>B[y&3][x&3]/16;
 // مداميك حجر: كل صف [عرض، غامق، وسط، فاتح، كحلة]
