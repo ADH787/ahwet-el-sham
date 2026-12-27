@@ -258,7 +258,7 @@ const viewFor=p=>{const R=H.R,ph=H.ph,g=H.g,ix=id=>H.ps.find(q=>q.id==id)?.i,A_=
     if(show){d.w=R.w;d.right=R.right}else if(p.id==R.out){d.imp=1;if(ph=='guess')d.six=R.six}else if(d.in)d.w=R.w}
   return v};
 const tell=(p,m)=>{if(p.id==H.me)return hear(m);const c=p.c;if(!c)return;try{c.open?c.send(m):c.once('open',()=>c.send(m))}catch{}};
-const sync=()=>{Talk.sweep();for(const p of live())if(p.on||p.id==H.me)tell(p,viewFor(p))};
+const sync=()=>{for(const p of live())if(p.on||p.id==H.me)tell(p,viewFor(p))};
 
 // ===== الاتصال =====
 let peer=null,conn=null,role='',V=null,ui={},err='',end=0,tk=0,beat=0,tries=0,rt=0,seen=0,myId='',code='',want='',name_=store.get('tname',''),lock=null,busy=false,topic='food',cfg=false,menu=false,gone=false,iv=false;
