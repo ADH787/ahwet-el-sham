@@ -278,13 +278,13 @@ function host(old){busy=true;err='';again();cut();
   me.on('connection',c=>{let p=null;c.on('data',d=>{if(!H||!d||typeof d!='object')return;
       if(d.t=='hi'){const id=str(d.id,60);if(id.length<8||id==H.me)return;p=H.ps.find(q=>q.id==id);if(p?.ban)return c.send({t:'kick'}),setTimeout(()=>c.close(),400);
         if(!p||p.gone){if(live().length>=MAX){c.send({t:'full'});return setTimeout(()=>c.close(),400)}if(!p)H.ps.push(p={id,i:H.ps.length,s:0,r:0});p.gone=false}
-        const o=p.c;p.c=c;p.on=true;p.seen=now();p.n=uniq(d.n,id);if(Look.ok(d.lk))p.lk=d.lk;if(!Look.ok(p.lk))p.lk=Look.from(Look.hash(id));if(!Number.isInteger(p.st)||live().some(q=>q!=p&&q.st==p.st))p.st=Maj.free(live().filter(q=>q!=p));if(o&&o!=c)try{o.close()}catch{}
+        const o=p.c;p.c=c;p.on=true;p.seen=now();p.n=uniq(d.n,id);if(Look.ok(d.lk))p.lk=d.lk;if(!Look.ok(p.lk))p.lk=Look.from(Look.hash(id));if(!Number.isInteger(p.st)||live().some(q=>q!=p&&q.st==p.st))p.st=Maj.free(live().filter(q=>q!=p));if(o&&o!=c)try{o.send({t:'moved'});setTimeout(()=>o.close(),400)}catch{}
         keep();sync();Talk.hi(p);if(H.ph=='draw'||H.g=='draw'&&H.ph=='show')tell(p,{t:'dh',k:H.k,s:H.R.st});return}
       if(!p||p.c!=c)return;p.seen=now();if(!p.on){p.on=true;sync()}
       if(d.t=='bye'){p.gone=true;p.on=false;p.c=null;keep();return settle()||sync()}
       if(d.t!='hb')got(p,d)});
     c.on('close',()=>{if(H&&p&&p.c==c&&!p.gone){p.on=false;settle()||sync()}})})}
-function join(c,back){if(!back){busy=true;err='';tries=0;again()}cut();code=c;const s=ses.get();myId=s?.r=='join'&&s.code==c?s.id:uid();ses.set({r:'join',code:c,id:myId});
+function join(c,back){if(!back){busy=true;err='';tries=0;again()}cut();code=c;const s=ses.get();const m=store.get('meid',null);myId=s?.r=='join'&&s.code==c?s.id:m?.c==c&&typeof m.id=='string'?m.id:uid();store.set('meid',{c,id:myId});ses.set({r:'join',code:c,id:myId});
   const me=peer=conn=Net.join(PRE+c),lost=type=>{if(peer!=me)return;cut();
     if(type=='away'&&tries++<200){err=L('المضيف طالع من الصفحة، عم نستناه يرجع…','المضيف خارج الصفحة، بانتظار عودته…');busy=!V;again();rt=setTimeout(()=>join(c,true),3000);return}
     if((V||back)&&type!='peer-unavailable'&&type!='full'&&tries++<25){role='join';err=L('انقطع الخط، عم نرجّعه…','انقطع الاتصال، جارٍ إعادته…');again();rt=setTimeout(()=>join(c,true),tries<3?800:3000);return}
