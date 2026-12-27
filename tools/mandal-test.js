@@ -2,7 +2,7 @@
 // human (خامس كلمة): لاعب واقعي، بيقول «ما بعرف» كتير عن السنين والأماكن، وبيغلط 5%
 // none: حدا مو موجود بالقائمة. المفروض يعترف إنه ما عرفه، مو يحزر بثقة
 const fs=require('fs'),D=__dirname+'/../js/',R=f=>fs.readFileSync(D+f,'utf8');
-const {Mandal:M,MANDAL}=new Function(R('data-mandal.js')+R('mandal-wiki.js')+R('mandal.js')+';return{Mandal,MANDAL}')();M.setup([]);const {post,next,ready,lost,val,TQ,C}=M,NH=MANDAL.P.trim().split('\n').length;
+const {Mandal:M,MANDAL}=new Function(R('data-mandal.js')+R('mandal-wiki.js')+R('mandal-sm.js')+R('mandal.js')+';return{Mandal,MANDAL}')();M.setup([]);const {post,next,ready,lost,val,TQ,C}=M,NH=MANDAL.P.trim().split('\n').length;
 const [,,WR='0',N=300,WHO='all']=process.argv,HUM=process.argv[5],bad=[];MANDAL.P.trim().split('\n').forEach(l=>{const f=l.split('|');if(f.length!=4)bad.push('أعمدة: '+l);(f[2]||'').split(' ').forEach(t=>{if(!TQ.includes(t.replace('?','')))bad.push(f[0]+': '+t)})});MANDAL.K.split(' ').forEach(t=>{if(!TQ.includes(t))bad.push('بلا سؤال: '+t)});if(bad.length)console.log(bad);
 const pickW=l=>{let t=l.reduce((a,c)=>a+c.f,0)*Math.random();for(const c of l)if((t-=c.f)<=0)return c;return l[0]};
 const mix=()=>{const a=C[NH+Math.random()*(C.length-NH)|0],b=C[NH+Math.random()*(C.length-NH)|0];return{ghost:1,v:a.v.map((x,i)=>Math.random()<.5?x:b.v[i]),x:a.x.filter(()=>Math.random()<.5),ty:a.ty}};

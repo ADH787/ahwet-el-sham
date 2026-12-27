@@ -14,7 +14,7 @@
 - `tools/scene.js` أصل رسمة القهوة، و`tools/build.js` بيحوّلها لـ`art/cafe.png` (300 بكسل ارتفاع)، وبيرسم لوح الطاولة ولوح أور، وبيبني `js/art.js` و`js/geo.js`.
 - `tools/waiter.py` بيرسم أبو صطيف بلبس كل بلد لـ`js/waiters.js`، و`tools/ramadan.py` زينة رمضان والمسحّراتي.
 - `js/fun.js` لعب القهوة: الراديو، الأركيلة، فنجان أم زكي، طقس الشبابيك، البحرة، وتلفون الحيط. رسماتها من `tools/props.py`.
-- `js/mandal.js` المندل: بتفكّر بشخصية وهو بيعرفها. الشخصيات والأسئلة بـ`js/data-mandal.js` (`MANDAL.T` مين مثّل بشو ومين من أي عيلة، `MANDAL.G` مين الأشهر، و`node tools/mandal-truth.js` بيجرّبه بأجوبة مستقلة)، وباقي الناس (حوالي 3700) بـ`js/mandal-wiki.js` اللي بيطلع من `tools/mandal-wiki.py` (بيانات ويكي بيانات وQRank للشهرة، رخصة CC0)، والفحص `node tools/mandal-test.js 0 90 all human`.
+- `js/mandal.js` المندل: بتفكّر بشخصية وهو بيعرفها. الشخصيات والأسئلة بـ`js/data-mandal.js` (`MANDAL.T` مين مثّل بشو ومين من أي عيلة، `MANDAL.G` مين الأشهر، و`node tools/mandal-truth.js` بيجرّبه بأجوبة مستقلة). `js/mandal-sm.js` شخصيات من [الذاكرة السورية](https://syrianmemory.org) بإذن منهم، كل وحدة بكودها (`tools/mandal-sm.py`)، وباقي الناس (حوالي 9000) بـ`js/mandal-wiki.js` اللي بيطلع من `tools/mandal-wiki.py` (بيانات ويكي بيانات وQRank للشهرة، رخصة CC0)، والفحص `node tools/mandal-test.js 0 90 all human`.
 - أيقونة التطبيق: `tools/icons.py` بيرسم `art/icon-*.png`، و`manifest.webmanifest` بيخلّي الموقع ينزل ع التلفون متل تطبيق.
 - `js/ur.js` لعبة أور الملكية.
 - `GAME` بـ `js/core.js`: الألعاب اللي بيمشي فيها نظام الفرق (المفتاح بيطلع فوق القائمة، والفرق ما بتنحفظ).

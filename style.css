@@ -377,6 +377,7 @@ textarea{width:100%;font:inherit;font-size:24px;padding:12px;border:0;background
 .cl4{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}.cl4 button{padding:4px 10px;font-size:.85em;min-height:36px}
 @media(max-height:680px){#mdf p{display:none}#mdf.card{padding:8px 12px}#mdf .cl4{margin:2px 0}}
 /* خيمة المندل */
+.mdl .card .smi{font-size:16px;opacity:.75;margin-top:4px}.smi a{color:inherit}
 .ans4 .d_{grid-column:1/-1}
 @media(max-width:899px){.ans4 .d_{min-height:46px;font-size:22px}.mdl:has(.d_){gap:8px}.mdl:has(.d_) .ans4{gap:8px}.mdl:has(.d_) .mnd{width:min(100%,430px,calc((100dvh - 596px)*1.24));min-width:76px}}
 .mdt{display:flex;justify-content:center;gap:10px;margin-top:12px}.mdt span{background:#e8d8a8;padding:4px 14px;font-size:20px;font-weight:700}.mdt b{display:block;font-size:32px;line-height:1.1;color:var(--red)}
