@@ -2,7 +2,7 @@
 // tools/build.js بيرسمها لـ art/cafe-<id>.png. الشام هي الأصل وما إلها شي هون.
 const XCOL=['#ff00ff','#f0b878','#d89858','#b87840','#d8d0b8','#b8ac90','#988c74','#5a5260','#706878','#f4b0a0','#7c5c98','#3c3068','#3898c0','#1c6890','#a0b070','#6c8048','#f4f0e8','#d8dce0','#88c0d8','#5898b8','#c89468','#a87048','#e0b088','#a8b0b8'];
 // هدوء الحيطان والأرض: 0 متل زمان، و1 لون سادة. لترجّعها حطّها 0 وشغّل build.js وmajlis.js من جديد
-const CALM=0;
+const CALM=.62;
 // بيقرّب ألوان النقشة من بعضها ومن لون كلسي فاتح، والأغراض ما بتنلمس. COL مصفوفة [r,g,b] وبتكبر
 const calmer=COL=>{if(!CALM)return t=>t;const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k)),seen=new Map();
   const one=(f,k,y0,y1)=>{const m=[0,0,0];let n=0;for(let y=y0;y<y1;y++)for(let x=0;x<264;x+=3){const c=COL[f(x,y,4)];if(c){n++;c.forEach((v,i)=>m[i]+=v)}}const av=m.map(v=>v/n),base=mix(av,[250,236,206],av[0]+av[1]+av[2]<330?.16:.42),own=new Map();
