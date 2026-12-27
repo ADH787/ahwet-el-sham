@@ -48,7 +48,7 @@ const B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]],rnd=n=>{const v=Math.sin
 const out=mk(w,h),put=out.put;
 // نجمة تمانية: مربع + معيّن
 const star=(u,v,k)=>Math.max(u,v)<k||(u+v)<k*1.42;
-const lampX=ORDER.map((_,i)=>(X(i)+S/2)/Q);lampX.push((X(ORDER.length-1)-S/2)/Q);
+const lampX=ORDER.map((_,i)=>(X(i)+S/2)/Q);lampX.push((MX-420)/Q,(MX+420)/Q);lampX.push((X(ORDER.length-1)-S/2)/Q);
 // نفس نقوش النسخة القديمة (وحدتها 5)، بس ببكسل أصغر: .6 = 3/5
 for(let y=0;y<h;y++)for(let x=0;x<w;x++){let c;const b=B[y%4][x%4];
   if(y<5)c=14;else if(y<7)c=19;
@@ -88,10 +88,12 @@ ${[442,628].map(y=>`<path d="M-97 ${y}H97v10H-97z" fill="#3c3038"/>${[...Array(1
 // الأغراض بطبقة لحالها: مرة للشام، ومرة مكان المنظر فيها زهري (رقم 40) لباقي البلاد
 const objs=async(T,win,arch)=>{const ob=async(svg,cx)=>{const x0=Math.floor((cx-330)/Q),n=220,K=x0+svg;if(!RC.has(K))RC.set(K,await rast(svg,x0*Q,0,n*Q,H,n,h));blit(T,RC.get(K),n,h,x0,0)},obj=ob;
 await obj(door,W-170);
+for(const [k,l] of [[0,[-540,-240,60,360,560]],[-1,[-620]],[1,[620]]])for(const d of l)await obj(`<g transform="translate(${MX-MX%3} 0)">${all(majPx(k))}</g>`,MX+d);
 for(let i=0;i<GAP.length-1;i++)await obj(`<g transform="translate(${X(i)-S/2} 0)">${GAP[i]=='win'?win:PROP[GAP[i]]}</g>`,X(i)-S/2);
 for(let i=0;i<ORDER.length;i++)await obj(`<g transform="translate(${X(i)} 0)">${(ORDER[i]=='salfe'?arch:ART[ORDER[i]]).replace(/<ellipse[^>]*fill="#0003"\/>/g,'').replace(/<g class="w"[\s\S]*?<\/g>/,'')}</g>`,X(i));
 // الآرمات فوق كل زاوية، والاسم بينكتب بـjs/cafe.js
 for(let i=0;i<ORDER.length;i++)await obj(`<g transform="translate(${X(i)-X(i)%3} 0)">${all(signPx(67,33,82,1))}</g>`,X(i));
+await obj(`<g transform="translate(${MX-MX%3} 0)">${all(signPx(67,33,82,1))}</g>`,MX);
 await obj(`<g transform="translate(${W-171} 0)">${all(signPx(53,20,59,0))}</g>`,W-170);
 };
 const RC=new Map();

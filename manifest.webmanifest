@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "قهوة الشام",
+  "short_name": "قهوة الشام",
+  "description": "ألعاب سهرات سورية بستايل 8-bit، لحالك أو مع الشلّة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#083844",
+  "theme_color": "#083844",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {"src": "art/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "art/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "art/icon-mask-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "art/icon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
