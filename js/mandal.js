@@ -16,7 +16,7 @@ const setup=mine=>{XS=(MANDAL.X||'').split('|');const UQ={};for(const l of MANDA
   const M=new Map(),AKA={'عمر خريبين':'عمر خربين','إيلاغابال':'إيل جبل','أبولودور الدمشقي':'أبولودوروس الدمشقي'},dec=s=>{const T=new Set(['R']);for(let i=0;i<s.length;i++)s[i]=='?'?T.add('?'+K[MANDAL.AL.indexOf(s[++i])]):T.add(K[MANDAL.AL.indexOf(s[i])]);return T},K=(MANDAL.K||'').split(' '),W=[];
   for(const l of (MANDAL.W||'').split('\n')){if(!l)continue;const[n,d,t,f,x]=l.split('|');const o={n,d,T:dec(t),f:+f,x};W.push(o);const k=clean(n);if(!M.has(k))M.set(k,o)}
   C=MANDAL.P.trim().split('\n').map(l=>{const[n,d,t,u]=l.split('|'),T=new Set(t.split(' ').filter(Boolean)),o=T.has('R')&&M.get(clean(AKA[n]||n));if(o){o.dup=1;for(const x of o.T){const b=x.replace('?','');if(b=='sy'||b=='liv'||PLACE.has(b)&&x[0]=='?'||T.has(b))continue;T.delete('?'+b);T.add(x)}}else if(T.has('R')){for(const x of ['uni','his','jrn','b50','b69','b70','b85','c19','d10','law','eng','min','mp','dip','mil','nov'])if(!(T.has('anc')||T.has('med'))||!TIME.has(x))T.add('?'+x)}
-    return build(n,d,T,u,Math.max(HF,Math.min(HF*4,o?o.f:0)),o?o.x:'')});
+    return build(n,d,T,u,Math.max(HF,Math.min(HF*4,o?o.f:0)),o?o.x:'')});C.forEach(c=>c.h=1);
   for(const o of W)if(!o.dup)C.push(build(o.n,o.d,o.T,UQ[clean(o.n)]||'',Math.min(HF,Math.max(1,o.f)),o.x));
   for(const c of mine){const k=clean(c.n);C.push({n:c.n,d:'',v:Float32Array.from(TQ,q=>c.a[q]??.35),u:'',f:HF,k,own:1,x:[],ty:new Set})}
   const w=c=>c.f**.8,t=C.reduce((s,c)=>s+w(c),0);PRI=C.map(c=>w(c)/t*.97);
@@ -84,7 +84,7 @@ const tally=i=>{const t=store.get('mds',[0,0]);t[i]++;store.set('mds',t)};
 const step=()=>{const P=post(s);if(lost(s)){close=P.slice(0,4);tally(1);return ph='lose'}
   if(ready(s)||!(q=next(s))){ph='guess';g=P[0];gp=g.p}else{ph='ask';const p=P[0].p,n=s.a.length;say=p>.6?pick(HOT):n>10&&p<.15?pick(COLD):n%2?pick(SAY):say}};
 const btn=(a,v,t,c='')=>`<button data-a="${a}" data-v="${v}" class="${c}">${t}</button>`;
-const view=()=>{if(ph=='intro')return `<div class="play mdl">${scene('ask',.2)}<div class="card"><div class="q_">${L('فكّر بشخصية إلها علاقة بسوريا، ولا تقول مين','فكّر بشخصية لها علاقة بسوريا ولا تخبر أحداً')}</div><p>${L('ممثلين، مطربين، ملوك، ثوار، رياضيين، ناس من المسلسلات، ومن حكايات زمان','ممثلون ومطربون وملوك وثوار ورياضيون وشخصيات من المسلسلات والحكايات')}</p><div class="mdt">${[[L('عرف','عرف'),0],[L('غلبتوه','غلبتموه'),1]].map(([t,i])=>`<span>${t}<b>${store.get('mds',[0,0])[i]}</b></span>`).join('')}<span>${L('تعلّم منكن','تعلّم منكم')}<b>${store.get('mnd',[]).length}</b></span></div></div><div class="row"><button class="pri xl" data-a="mdgo">${L('فكّرت، افتح المندل','فكّرت، ابدأ')}</button></div></div>`;
+const view=()=>{if(ph=='intro')return `<div class="play mdl">${scene('ask',.2)}<div class="card"><div class="q_">${L('فكّر بشخصية إلها علاقة بسوريا، ولا تقول مين','فكّر بشخصية لها علاقة بسوريا ولا تخبر أحداً')}</div><p>${L('ممثلين، مطربين، ملوك، ثوار، رياضيين، ناس من المسلسلات، ومن حكايات زمان','ممثلون ومطربون وملوك وثوار ورياضيون وشخصيات من المسلسلات والحكايات')}</p><div class="mdt">${[[L('عرف','عرف'),0],[L('غلبتوه','غلبتموه'),1]].map(([t,i])=>`<span>${t}<b>${store.get('mds',[0,0])[i]}</b></span>`).join('')}<span>${L('تعلّم منكن','تعلّم منكم')}<b>${store.get('mnd',[]).length}</b></span></div></div><div class="row"><button class="pri xl" data-a="mdgo">${L('فكّرت، افتح المندل','فكّرت، ابدأ')}</button><button class="xl" data-a="mdrv">${L('اعكسها: هو بيفكّر','اعكسها: هو يفكّر')}</button></div></div>`;
   const p=post(s)[0]?.p||0;
   if(ph=='ask')return `<div class="play mdl">${scene(s.a.length%3==2?'think':'ask',p)}<p class="sy_">«${say}»</p><div class="card"><small>${L('سؤال','سؤال')} ${s.a.length+1}</small><div class="q_" role="status">${text(q)}</div></div><div class="ans4">${btn('mda','y',L('إي','نعم'),'y_')}${btn('mda','n',L('لأ','لا'),'n_')}${btn('mda','m',L('يعني، شوي','إلى حد ما'))}${btn('mda','d',L('ما بعرف','لا أعرف'))}</div><div class="row">${s.a.length?btn('mdb','',L('رجّعني سؤال','السؤال السابق')):''}</div></div>`;
   if(ph=='guess')return `<div class="play mdl">${scene(gp>.7?'sure':'think',gp)}<p class="sy_">«${gp>.9?(s.no.length?'طيب، هالمرة شايفه أوضح. هو…':'وضحت الصورة. بظن إنه…'):gp>.7?'مو متأكد مية بالمية، بس حاسس إنه…':'رح إحزر حزر، لا تضحك عليّ…'}»</p><div class="card"><div class="big">${esc(g.c.n)}</div>${g.c.d?`<p>${esc(g.c.d)}</p>`:''}</div><div class="ans4 two_">${btn('mdr','1',L('إي، هو!','نعم، هو!'),'y_')}${btn('mdr','0',L('لأ، مو هو','لا، ليس هو'),'n_')}</div></div>`;
@@ -100,6 +100,37 @@ A.mdb=()=>{if(ph!='ask'||!s.a.length)return;q=s.a.pop()[0];s.at=Math.min(s.at,s.
 A.mdr=v=>{if(ph!='guess')return;if(+v){ph='win';say=pick(WIN);tally(0);Core.snd('win')}else{Core.snd('no');s.no.push(g.k);s.at=s.a.length;step()}draw()};
 document.addEventListener('submit',e=>{if(e.target.id!='mdf')return;e.preventDefault();const n=$('#mdn').value.trim().slice(0,30);if(!n)return;const k=C.find(c=>c.k==clean(n));
   if(k&&!k.own)say=`${esc(n)}؟! كان ع راس لساني! أكيد في جواب مو مزبوط بالنص.`;else{const o=store.get('mnd',[]).filter(c=>clean(c.n)!=clean(n)),a={};for(const [q,v] of s.a)if(!/[#@]/.test(q[0])&&v!='d')a[q]={y:.92,n:.06,m:.5}[v];o.push({n,a});store.set('mnd',o.slice(-60));say=`${esc(n)}… حفظته. جرّبني كمان مرة وشوف.`}ph='done';Core.snd('ok');draw()});
+// ===== إنت المندل: هو بيفكّر، وإنت بتسأل =====
+const TAB=[[['مين هو','من هو'],'R w liv sy old yng kil wrl abr dsc n lead bad mous trb'],[['شو بيعمل','عمله'],'act com sing tarab mus wr poet dir tvh art pol pres roy emp war sci rel spt ball shop cop'],[['من وين','من أين'],'sham hal sahel hom ham taf jaz idl tad'],[['إيمت','متى'],'anc med fr b50 b69 b70 b85 c19 d10'],[['من شو','من أي عمل'],'bab day khr ghw tale']].map(([t,l])=>[t,l.split(' ').filter(q=>TQ.includes(q))]),RQ=20;
+let r=null;const hand=()=>C.map((c,k)=>k).filter(k=>C[k].f>=HF&&!C[k].own&&C[k].h),yn=p=>p>=.7?'y':p<=.1?'n':p<.36?'p':'d';
+const AN={y:['إي','نعم'],n:['لأ','لا'],p:['ما بظن','لا أظن'],d:['والله ما بعرف','لا أعرف']};
+// ما منعرض سؤال صار ما إله معنى
+const fitq=q=>{const a=r.a;for(const[k,v]of a)if(k==q||(NOT[k+':'+v]||[]).includes(q))return false;const u=UP[q];if(!u)return true;const w=a.find(x=>x[0]==u);return u=='R'?w?.[1]=='y':w?.[1]=='y'};
+const left=()=>r.pool.filter(k=>!r.no.includes(k)&&r.a.every(([q,v])=>{const z=yn(C[k].v[TQ.indexOf(q)]);return z==v||z=='d'||v=='d'||z=='p'&&v=='n'||z=='n'&&v=='p'})).length;
+const rpts=()=>Math.max(50,1000-r.a.length*35-r.no.length*100);
+const rend=ok=>{r.ph=ok?'win':'lose';if(ok){const p=rpts(),b=store.get('best',{});if(p>(b.mdrv||0)){b.mdrv=p;store.set('best',b)}Core.award(Core.T(),p,L('إنت المندل','أنت المندل'));Core.nextTurn()}Core.snd(ok?'win':'no')};
+const RS=['شطّور. وغيره؟','إي، قرّبت. يمكن.','اسأل اسأل، ما رح تعرفه.','هاد سؤال ذكي، ما بحبّه.','المي حكتلي قول الصراحة.','لا تتطلّع بعيوني، بنفضح.','امممم. طيب جاوبتك.'];
+const rview=()=>{const c=C[r.k],n=RQ-r.a.length,end=r.ph!='ask';
+  if(end)return `<div class="play mdl">${scene(r.ph=='win'?'sad':'sure',1)}<p class="sy_">«${r.ph=='win'?'هيك؟! صرت إنت المندل وأنا الزبون!':'هاهاها! ولا قريب. اقعد جنبي وتعلّم.'}»</p><div class="card"><small>${L('كان ببالي','كنت أفكّر في')}</small><div class="big">${esc(c.n)}</div><p>${esc(c.d)}</p>${r.ph=='win'?`<b class="rg_" dir="ltr">+${rpts()}</b>`:''}</div><div class="row"><button class="xl" data-a="mandal">${L('رجوع','رجوع')}</button><button class="pri xl" data-a="mdrv">${L('كمان واحد','مرة أخرى')}</button></div></div>`;
+  const last=r.a.at(-1),l=TAB[r.tab][1].filter(fitq);
+  return `<div class="play mdl mdv">${scene('ask',1-n/RQ)}<p class="sy_" role="status">${last?`${text(last[0])} <b>${L(...AN[last[1]])}!</b> `:''}«${r.say}»</p><div class="card"><div class="mvh"><span>${L('ضلّ معك','بقي لك')} <b>${n}</b> ${L('سؤال','سؤالاً')}</span><span>${L('بينطبق ع','ينطبق على')} <b>${left()}</b></span></div><div class="chips">${TAB.map(([t],i)=>`<button data-a="mvt" data-v="${i}" aria-pressed="${i==r.tab}">${L2(t)}</button>`).join('')}</div><div class="mvq">${n?l.map(q=>`<button data-a="mvq" data-v="${q}">${text(q)}</button>`).join('')||`<p>${L('ما ضل شي ينسأل هون','لا أسئلة متبقية هنا')}</p>`:`<p>${L('خلصت أسئلتك. لازم تحزر!','انتهت أسئلتك، عليك التخمين!')}</p>`}</div></div>
+<form class="row mvf" id="mvf"><div><input id="mvi" maxlength="30" autocomplete="off" placeholder="${L('عرفته؟ اكتب اسمه','عرفته؟ اكتب اسمه')}" aria-label="${L('اسم الشخصية','اسم الشخصية')}"><div class="mvs" id="mvs"></div></div><button class="pri">${L('احزر','خمّن')}</button><button type="button" data-a="mvx">${L('استسلمت','استسلام')}</button></form></div>`};
+const rdraw=()=>Core.show(()=>L('إنت المندل','أنت المندل'),rview,()=>A.mandal());
+A.mdrv=()=>{if(Core.open!='mandal'){Core.go('mandal')}Core.stop();if(!C||ver<0)start();ph='rv';const pool=hand(),sn=store.get('mdv',[]),fr=pool.filter(k=>!sn.includes(C[k].k)),k=pick(fr.length?fr:pool);store.set('mdv',[...sn,C[k].k].slice(-90));r={k,a:[],no:[],pool,tab:0,ph:'ask',say:'فكّرت بواحد. يلا، اسأل!'};rdraw()};
+A.mvt=v=>{r.tab=+v;rdraw()};A.mvq=q=>{if(!r||r.ph!='ask'||r.a.length>=RQ||!fitq(q))return;r.a.push([q,yn(C[r.k].v[TQ.indexOf(q)])]);r.say=pick(RS);Core.snd('tap');rdraw()};
+A.mvx=()=>{if(r?.ph=='ask'){rend(false);rdraw()}};
+const guess=n=>{const g_=clean(n);if(!g_)return;const c=C[r.k],al=(MANDAL.AK||{})[c.n],hit=c.k==g_||clean(c.n.replace(/\(.*\)/,''))==g_||g_.length>3&&Room.near(g_,c.k);if(hit){rend(true);return rdraw()}const k=C.findIndex(x=>x.k==g_);if(k>=0){if(r.no.includes(k))return Core.toast(L('هاد حزرته قبل!','سبق أن خمّنته!'));r.no.push(k)}else return Core.toast(L('ما بعرف حدا بهالاسم. اكتبه كامل.','لا أعرف هذا الاسم. اكتبه كاملاً.'));Core.snd('no');r.say=`${esc(C[k].n)}؟ لأ! وراح عليك مية نقطة.`;if(r.no.length>4)rend(false);rdraw()};
+document.addEventListener('submit',e=>{if(e.target.id=='mvf'){e.preventDefault();guess($('#mvi').value)}});
+document.addEventListener('input',e=>{if(e.target.id!='mvi')return;const v=clean(e.target.value),o=v.length<2?[]:r.pool.filter(k=>C[k].k.split(' ').some(w=>w.startsWith(v))||C[k].k.startsWith(v)).slice(0,5);$('#mvs').innerHTML=o.map(k=>`<button type="button" data-a="mvg" data-v="${k}">${esc(C[k].n)}</button>`).join('')});
+A.mvg=k=>{if(r?.ph=='ask')guess(C[+k].n)};
+ICO.mdrv=`..kkkk..
+.k....k.
+.....yk.
+....yy..
+...yy...
+cccccccc
+.cccccc.
+..cccc..`;
 ICO.mandal=`....y...
 ...yyy..
 .bbwbbb.

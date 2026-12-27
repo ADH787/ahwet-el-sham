@@ -1,15 +1,15 @@
 // الواجهة العادية: كل الألعاب بصفحة وحدة، بلا مشي. ماكينة حظ، وفلتر حسب العدد، وبسينات نايمة ع العناوين
 Views.home=(()=>{
 let who='all',sl=null,spin=0,top=0;
-const SOLO=new Set('quick ladder tf emoji prov mem ridd scr city time word mgov mpin mname mnear catch snake tawla ur trp simon cats lights slide schulte color sudo hanoi flags day ear place war bas kon brj ram mandal'.split(' ').concat(Brain.NAMES)),
-  DUO=new Set([...SOLO,...'rather draw bset cset buzz whom wsaid char taboo fore five story wheel'.split(' ')]),NOCROWD=new Set('day bas brj mem tawla ur trp snake catch word simon cats lights slide schulte color sudo hanoi flags'.split(' ').concat(Brain.NAMES));
+const SOLO=new Set('quick ladder tf emoji prov mem ridd scr city time word mgov mpin mname mnear catch snake tawla ur trp simon cats lights slide schulte color sudo hanoi flags day ear place war bas kon brj dama souq mandal mdrv ram'.split(' ').concat(Brain.NAMES)),
+  DUO=new Set([...SOLO,...'rather draw bset cset buzz whom wsaid char taboo fore five story wheel'.split(' ')]),NOCROWD=new Set('day bas brj dama souq mdrv mem tawla ur trp snake catch word simon cats lights slide schulte color sudo hanoi flags'.split(' ').concat(Brain.NAMES));
 const fits=a=>who=='all'||(who=='solo'?SOLO.has(a):who=='duo'?DUO.has(a):!NOCROWD.has(a));
 // منسأل كل زاوية عن ألعابها بدل ما نكتبها مرتين
 const list=id=>{
-  if(id=='tawla')return [['tawla','',L('طاولة الزهر','طاولة الزهر'),L('محبوسة، فرنجية… مع رفيقك أو ضد أبو صطيف','مع صديق أو ضد الجهاز')],['ur','',L('لعبة أور الملكية','لعبة أور الملكية'),L('أقدم من جدّ جدّي','من أقدم ألعاب العالم')],['brj','',L('برجيس','برجيس'),L('لعبة ستّي ع القماش، بالودع','لعبة شامية قديمة بالودع')]];
+  if(id=='tawla')return [['tawla','',L('طاولة الزهر','طاولة الزهر'),L('محبوسة، فرنجية… مع رفيقك أو ضد أبو صطيف','مع صديق أو ضد الجهاز')],['ur','',L('لعبة أور الملكية','لعبة أور الملكية'),L('أقدم من جدّ جدّي','من أقدم ألعاب العالم')],['dama','',L('ضامة','ضامة'),L('حجر بياكل حجر، والأكل إجباري','لعبة ذكاء بأحجار، والأكل إلزامي')],['brj','',L('برجيس','برجيس'),L('لعبة ستّي ع القماش، بالودع','لعبة شامية قديمة بالودع')]];
   if(id=='salfe')return [['salfe','',L('برّا السالفة','خارج الموضوع'),L('الكل بيعرف الكلمة إلا واحد','الجميع يعرف الكلمة إلا واحداً')]];
   if(id=='wheel')return [['wheel','',L('دولاب الأحكام','عجلة الأحكام'),L('مين الخسران؟ يلفّ!','على الخاسر أن يدير العجلة')]];
-  if(id=='mandal')return [['mandal','',L('المندل','المندل'),L('فكّر بشخصية سورية، وأبو المندل بيعرفها من جواباتك','فكّر بشخصية سورية وسيعرفها من إجاباتك')]];
+  if(id=='mandal')return [['mandal','',L('المندل','المندل'),L('فكّر بشخصية سورية، وأبو المندل بيعرفها من جواباتك','فكّر بشخصية سورية وسيعرفها من إجاباتك')],['mdrv','',L('إنت المندل','أنت المندل'),L('هو بيفكّر بحدا، وإنت بتسأل وبتحزر','يفكّر هو بشخصية وأنت تسأل وتخمّن')]];
   const out=[],show=Core.show;Core.show=(t,d)=>d();menu.grab=out;try{Views[id]()}finally{Core.show=show;menu.grab=null}
   return out.filter(x=>x[0]!='cres')};
 const all=()=>Cafe.ST.map(s=>[s,list(s[0]).filter(x=>fits(x[0]))]).filter(x=>x[1].length);

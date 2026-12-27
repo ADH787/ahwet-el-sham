@@ -140,7 +140,7 @@ A.crown=()=>{const T=Core.night.teams,m=Math.max(...T.map(t=>t.s)),w=T.filter(t=
 Core.show(()=>L('زعيم القهوة','بطل السهرة'),()=>`<div class="crown">${[...Array(24)].map((_,i)=>`<i style="left:${(i*37)%100}%;background:${COLORS[i%6]};animation-delay:${(i%8)*.25}s"></i>`).join('')}
 ${icon('fez',168,'#140c1c')}
 <h2>${w.map(t=>esc(t.n)).join(' و')}</h2><p>${w.length>1?'تعادل! يا بتلعبوا دور زيادة يا بتتقاسموا الشاي.':'زعيم القهوة الليلة! القعدة ع راس الطاولة إلك.'}</p><strong>${m}</strong>
-${lo?`<p>${esc(lo.n)}: ${L('عليكن حكم','عليكم حكم')}</p><button class="pri" data-a="go" data-v="wheel">${L('ع دولاب الأحكام','إلى عجلة الأحكام')}</button>`:''}</div>`,()=>Views.score())};
+${lo?`<p>${esc(lo.n)}: ${L('عليكن حكم','عليكم حكم')}</p><button class="pri" data-a="go" data-v="wheel">${L('ع دولاب الأحكام','إلى عجلة الأحكام')}</button>`:''}<button data-a="tcard">${L('بطاقة السهرة','بطاقة السهرة')}</button></div>`,()=>Views.score())};
 
 // نسخة جديدة؟ منعمل تحديث لحالنا، بس لما يكون بالقهوة مو بنص لعبة
 (()=>{if(!VER)return;let nw=false,last=Date.now();const idle=()=>!location.hash||/^#(home|town|score)$/.test(location.hash),re=()=>{if(nw&&idle()&&!sessionStorage.getItem('sham.room')){try{if(sessionStorage.getItem('sham.upd')==nw)return;sessionStorage.setItem('sham.upd',nw)}catch{}location.reload()}};

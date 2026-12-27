@@ -90,14 +90,14 @@ const DEF={bas:{E:Bas,html:bas,rules:basR,room:'cards',t:['باصرة','باصر
 let G=null,tm=0;const save_={};
 const live=()=>G&&Core.open==G.d.room&&$('.xg_'),human=()=>G.hum.includes(G.s.turn);
 const draw=()=>{const p=$('#panel'),y=G.on?p.scrollTop:0,s=G.s,me=G.hum.length>1?(G.id=='brj'?0:s.turn):0,E=G.d.E;G.on=1;
-  const v=E.view(s,me);if(G.hum.length>1){v.turn=s.turn}const more=s.ph=='hand'?`<button class="pri xl" data-a="xnx">${L('الدور الجاي','الجولة التالية')}</button>`:s.ph=='over'?`<button class="pri xl" data-a="xre">${L('كمان مرة','مرة أخرى')}</button>`:'';
+  const v=E.view(s,me);if(G.hum.length>1){v.turn=s.turn;v.loc=1}const more=s.ph=='hand'?`<button class="pri xl" data-a="xnx">${L('الدور الجاي','الجولة التالية')}</button>`:s.ph=='over'?`<button class="pri xl" data-a="xre">${L('كمان مرة','مرة أخرى')}</button>`:'';
   Core.show(()=>L(...G.d.t),()=>`<div class="play xg_ x${G.id}">${G.d.html(G.id=='brj'&&G.hum.length>1?{...v,me0:G.hum.includes(v.turn)}:v,G.id=='brj'&&G.hum.length>1?0:me,G.nm,'xg',more)}${G.d.rules()}</div>`,()=>{clearTimeout(tm);G=null;Views[Core.open]()});p.scrollTop=y};
 const later=(ms,f)=>{clearTimeout(tm);const g=G;tm=setTimeout(()=>{if(G==g&&live())f()},ms)};
 const snd=(b)=>{const s=G.s,l=s.last;if(s.ph=='over')Core.snd(G.d.E.wins(s).some(p=>G.hum.includes(p))?'win':'no');else if(G.id=='bas'&&l?.b)Core.snd('ok');else if(G.id=='brj'&&l?.a=='t')Core.snd('dice');else if(l?.hit)Core.snd('no');else if(G.id=='war'&&s.ph=='show')Core.snd(s.ok?'ok':'no');else Core.snd('tap')};
 const go=()=>{const s=G.s,E=G.d.E,w=E.wait(s);if(s.ph=='over'||s.ph=='hand')return clearTimeout(tm);
   if(human()){if(w!=null)later(w,()=>{E.adv(s);snd();draw();go()});return}
   if(w!=null&&s.ph!='ask')return later(w,()=>{E.adv(s);draw();go()});
-  const sp={bas:1150,kon:s.ph=='draw'?700:650,brj:s.ph=='throw'?750:850,war:s.ph=='ask'?1900:900}[G.id];later(sp,()=>{E.act(s,s.turn,E.ai(s,s.turn));snd();draw();go()})};
+  const sp={bas:1150,kon:s.ph=='draw'?700:650,brj:s.ph=='throw'?750:850,war:s.ph=='ask'?1900:900,dama:s.at!=null?450:750}[G.id];later(sp,()=>{E.act(s,s.turn,E.ai(s,s.turn));snd();draw();go()})};
 A.xg=v=>{if(!live()||!human())return;if(G.d.E.act(G.s,G.s.turn,v)){snd();draw();go()}};
 A.xnx=()=>{if(live()&&G.s.ph=='hand'){G.d.E.adv(G.s);draw();go()}};A.xre=()=>play(G.id,G.cfg);
 // cfg: كم واحد:كم بشري:خيار
@@ -112,4 +112,4 @@ A.bas=()=>intro('bas',['باصرة؟ هات لشوف. بس الشب ما بيب�
 A.kon=()=>intro('kon',['واحد وخمسين لتنزل. وأم زكي ما بترمي الجوكر، لا تستنّى.','تحتاج 51 لأول نزول.'],[['4:1:5',['مع الشلّة','أربعة لاعبين'],['إنت وتلاتة من القهوة، خمس أدوار','أنت وثلاثة لاعبين آليين، خمس جولات']],['2:1:3',['راس براس','واحد ضد واحد'],['إنت وأبو صطيف، تلات أدوار','ضد لاعب آلي، ثلاث جولات']]]);
 A.brj=()=>intro('brj',['ستّي كانت تلعبها ع الأرض، وما حدا غلبها من الـ68.','لعبة شامية قديمة على قماش مطرّز، بالودع بدل النرد.'],[['2:1:4',['ضد أبو صطيف','ضد أبو صطيف'],['أربع حجار لكل واحد','أربعة أحجار لكل لاعب']],['2:1:2',['ع السريع','مختصرة'],['حجرين بس، وأبو صطيف مستعجل','حجران فقط ضد لاعب آلي']],['4:1:2',['مع الشلّة','أربعة لاعبين'],['إنت وتلاتة، حجرين لكل واحد','أنت وثلاثة لاعبين آليين، حجران لكل لاعب']],['2:2:4',['تنين ع نفس الجهاز','لاعبان على جهاز واحد'],['كل واحد بدوره','بالتناوب']],['4:4:2',['أربعة ع نفس الجهاز','أربعة على جهاز واحد'],['حجرين لكل واحد','حجران لكل لاعب']]]);
 A.war=()=>intro('war',['مين فيكن محافظ؟ جاوبوا، وكل جواب صح بمحافظة.','أجب صحيحاً لتربح المحافظة.'],[['2:1',['ضد أبو صطيف','ضد أبو صطيف'],['إنت وياه، عشر أدوار لكل واحد','عشرة أدوار لكل لاعب']],['3:1',['ضد أبو صطيف وأبو عبدو','ضد لاعبين آليين'],['تلاتة ع الخريطة','ثلاثة على الخريطة']],['2:2',['فريقين','فريقان'],['ع نفس الشاشة','على الشاشة نفسها']],['3:3',['تلات فرق','ثلاثة فرق'],['ع نفس الشاشة','على الشاشة نفسها']],['4:4',['أربع فرق','أربعة فرق'],['ع نفس الشاشة','على الشاشة نفسها']]]);
-return{DEF,play,ask,get G(){return G},BOTS}})();
+return{DEF,play,intro,ask,get G(){return G},BOTS}})();
