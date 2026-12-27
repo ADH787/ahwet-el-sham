@@ -19,7 +19,7 @@ const SV='sham.vx',secret=()=>{const c=Room.H.code;let o=null;try{o=JSON.parse(s
 const grant=async p=>{if(p.id==Room.H?.me)return;const c=Room.H.code;try{await load();if(Room.H?.code!=c)return;const s=secret(),[room,k]=await Promise.all([Voxa.roomFor(s),Voxa.ticket(s,p.i)]);if(Room.H?.code==c&&p.on&&!p.gone)Room.tell(p,{t:'vx',room,k})}catch{}};
 
 // ---------- عند كل واحد ----------
-let msgs=[],last=0,unread=0,open=false,room='',list=[],v=null,st=null,cred=null,busy=false,tok=0,tried=-1e9,pref=new Map,sel=null,spk=new Set;
+let msgs=[],last=0,unread=0,open=false,room='',list=[],v=null,st=null,cred=null,busy=false,tok=0,tried=-1e9,shut=false,pref=new Map,sel=null,spk=new Set;
 const post=m=>Room.post(m),P=i=>Room.V?.ps.find(p=>p.i==i),pf=i=>pref.get(i)||{v:1,m:false};
 const hear=d=>{
   if(d.t=='chh'){if(Array.isArray(d.l)&&d.l.length){const old=last;msgs=d.l.filter(x=>x&&typeof x=='object').map(fix);last=msgs.at(-1)?.k||0;if(old&&last>old&&!open)unread+=msgs.filter(x=>x.k>old&&x.i!=Room.V?.me).length;log();hud()}return true}
@@ -35,19 +35,19 @@ const inV=()=>!!st?.inVoice,micOn=()=>inV()&&st.mic=='live'&&!st.muted&&!st.mute
 // وصلة ساكتة: ما بتطلب مايك وما بتطلّع صوت، بس منعرف مين عم يحكي
 const open_=()=>{if(v||!window.Voxa||!Room.V)return v;const V=Room.V,o=Room.H?{secret:secret()}:cred;if(!o)return null;
   let x;try{x=Voxa.connect({...o,user:V.me,name:P(V.me)?.n||'؟',title:'قهوة الشام'})}catch{return null}
-  v=x;for(const[i,o]of pref)x.setVolume(i,o.m?0:o.v);x.on('change',s=>v==x&&got(s));x.on('problem',p=>{if(v==x)Core.toast(WHY(typeof p=='string'?p:p?.code||p?.type))});got(x.state);return v};
+  v=x;for(const[i,o]of pref)x.setVolume(i,o.m?0:o.v);x.on('change',s=>v==x&&got(s));x.on('problem',p=>{if(v!=x)return;if(p=='voice_full'){busy=false;voice()}if(p!='host_only')Core.toast(WHY(p))});got(x.state);return v};
 const got=s=>{if(!s)return;const was=st;st=s;list=(s.people||[]).filter(p=>p.inVoice).map(p=>({i:+p.user,m:!!p.muted,h:!!p.mutedByHost,w:!!p.away,k:!!p.speaking}));spk=new Set(list.filter(x=>x.k&&!x.m&&!x.h).map(x=>x.i));
   if(s.inVoice&&s.mutedByHost&&!was?.mutedByHost)Core.toast(L('المضيف كتم صوتك','كتم المضيف صوتك'));
   if(s.inVoice&&s.mic!=was?.mic){if(['denied','missing','failed'].includes(s.mic))Core.toast(L('ما في إذن للمايك، فرح تسمع بس','لا يتوفر ميكروفون، ستسمع فقط'));else if(s.mic=='lost')Core.toast(L('المايك انقطع','انقطع الميكروفون'))}
-  if(s.status=='closed'){const say=was?.inVoice||busy||s.error=='removed';drop();if(say&&s.error)Core.toast(WHY(s.error))}else if(s.inVoice)busy=false;
+  if(s.status=='closed'){const say=was?.inVoice||busy||s.error=='removed',e=s.error;shut=e=='replaced'||e=='removed';drop();if(say&&e)Core.toast(WHY(e))}else if(s.inVoice)busy=false;
   voice();hud()};
 const drop=()=>{const x=v;v=st=null;list=[];spk.clear();busy=false;try{x?.leave()}catch{}};
-const link=async f=>{if(v||!live()||!f&&now()-tried<60000)return;tried=now();const k=tok;try{await load();if(k==tok&&live())open_()}catch{}};
+const link=async f=>{if(v||shut||!live()||!f&&now()-tried<60000)return;tried=now();const k=tok;try{await load();if(k==tok&&live())open_()}catch{}};
 // لازم يبلّش دغري مع الكبسة، الآيفون ما بيقبل غير هيك
-const enter=()=>{if(!Room.V||inV())return;if(open_()){busy=true;v.startVoice();got(v&&v.state);return}
+const enter=()=>{if(!Room.V||inV())return;shut=false;if(open_()){busy=true;v.startVoice();return voice()}
   if(busy&&window.Voxa&&!cred&&!Room.H)return;busy=true;const k=tok;voice();setTimeout(()=>{if(k==tok&&busy&&!v){busy=false;voice();Core.toast(WHY())}},13000);
-  load().then(()=>{if(k!=tok||!busy)return;if(Room.H)for(const p of Room.live())grant(p);if(open_()){v.startVoice();got(v&&v.state)}else post({t:'vxr'})},()=>{if(k!=tok)return;busy=false;voice();Core.toast(WHY())})};
-const leave=()=>{busy=false;try{v?.stopVoice()}catch{}if(v)got(v.state);else voice()},reset=()=>{tok++;drop();cred=null;tried=-1e9;pref.clear();sel=null;msgs=[];last=unread=0};
+  load().then(()=>{if(k!=tok||!busy)return;if(Room.H)for(const p of Room.live())grant(p);if(open_())v.startVoice();else post({t:'vxr'})},()=>{if(k!=tok)return;busy=false;voice();Core.toast(WHY())})};
+const leave=()=>{busy=false;try{v?.stopVoice()}catch{}voice()},reset=()=>{tok++;drop();cred=null;shut=false;tried=-1e9;pref.clear();sel=null;msgs=[];last=unread=0};
 // مين عم يحكي هلق: حلقة صفرا حوالين شخصيته
 const glow=()=>{$$('[data-p]').forEach(e=>e.classList.toggle('spk',spk.has(+e.dataset.p)));$('#bvoc')?.classList.toggle('spk',spk.has(Room.V?.me))};
 const put=(e,h)=>{if(e.h_!==h){e.h_=h;e.innerHTML=h}};
@@ -64,7 +64,7 @@ const voice=()=>{const e=$('#tkp .tkv');if(!e||!Room.V)return;const V=Room.V,A_=
   const lg=$('#tkp .tkl'),low=lg&&lg.scrollHeight-lg.scrollTop-lg.clientHeight<70;
   const who=list.map(x=>{const p=P(x.i);if(!p)return'';const o=pf(x.i),mu=x.m||x.h||o.m;return `<button data-a="tks" data-v="${x.i}" data-p="${x.i}" class="${sel==x.i?'sel':''} ${mu?'mu':''}" ${x.i==V.me?'disabled':''} aria-label="${esc(p.n)}">${pic(p)}<span>${esc(p.n)}</span>${mu?IC.off:x.w?'<i>…</i>':''}</button>`}).join('');
   const me=inV(),s=me&&sel!=null&&sel!=V.me&&list.find(x=>x.i==sel),o=s&&pf(sel),ear=me&&!['live','starting'].includes(st.mic),deaf=!!st?.deafened;
-  put(e,`${me?`<div class="tkc"><button data-a="tkm" class="${micOn()?'on':'no'}" ${st.mic=='live'&&!st.mutedByHost?'':'disabled'}>${micOn()?IC.mic:IC.off}<span>${st.mic=='starting'?L('لحظة…','لحظة…'):ear?L('عم تسمع بس','تسمع فقط'):st.mutedByHost?L('المضيف كاتمك','كتمك المضيف'):st.muted?L('المايك مسكّر','الميكروفون مغلق'):L('المايك شغّال','الميكروفون يعمل')}</span></button><button data-a="tkd" class="${deaf?'no':''}" aria-pressed="${deaf}">${deaf?IC.nsnd:IC.snd}<span>${deaf?L('ما عم تسمع','الصوت مغلق'):L('عم تسمع','الصوت يعمل')}</span></button><button data-a="tkl" aria-label="${L('طلاع من الصوت','مغادرة الصوت')}">${IC.bye}</button></div>`:`<button class="pri tkj" data-a="tkj" ${busy?'disabled':''}>${IC.mic} ${busy?L('لحظة، عم نوصل الصوت…','جارٍ وصل الصوت…'):list.length?`${L('فوت احكي معهن','انضم إلى الصوت')} (${list.length})`:L('افتحوا الصوت','ابدأ المحادثة الصوتية')}</button><p>${L('الصوت بيمرق من سيرفر Voxa وما بيتسجّل. إذا قاعدين جنب بعض حطّوا سمّاعات.','يمر الصوت عبر خادم Voxa ولا يُسجَّل. استخدموا سماعات إن كنتم متجاورين.')}</p>`}${me&&st.status=='reconnecting'?`<p class="bad" role="status">${L('انقطع الصوت، عم نرجّعه…','انقطع الصوت، جارٍ إعادته…')}</p>`:''}${me&&st.soundBlocked?`<p class="bad" role="status">${L('اكبس وين ما كان لتسمع','اضغط في أي مكان لتسمع')}</p>`:''}
+  put(e,`${me?`<div class="tkc"><button data-a="tkm" class="${micOn()?'on':'no'}" ${st.mutedByHost||['starting','held'].includes(st.mic)?'disabled':''}>${micOn()?IC.mic:IC.off}<span>${st.mic=='starting'?L('لحظة…','لحظة…'):st.mic=='held'?L('المايك مشغول','الميكروفون مشغول'):st.mutedByHost?L('المضيف كاتمك','كتمك المضيف'):ear?L('عم تسمع بس','تسمع فقط'):st.muted?L('المايك مسكّر','الميكروفون مغلق'):L('المايك شغّال','الميكروفون يعمل')}</span></button><button data-a="tkd" class="${deaf?'no':''}" aria-pressed="${deaf}">${deaf?IC.nsnd:IC.snd}<span>${deaf?L('ما عم تسمع','الصوت مغلق'):L('عم تسمع','الصوت يعمل')}</span></button><button data-a="tkl" aria-label="${L('طلاع من الصوت','مغادرة الصوت')}">${IC.bye}</button></div>`:`<button class="pri tkj" data-a="tkj" ${busy?'disabled':''}>${IC.mic} ${busy?L('لحظة، عم نوصل الصوت…','جارٍ وصل الصوت…'):list.length?`${L('فوت احكي معهن','انضم إلى الصوت')} (${list.length})`:L('افتحوا الصوت','ابدأ المحادثة الصوتية')}</button><p>${L('الصوت بيمرق من سيرفر Voxa وما بيتسجّل. إذا قاعدين جنب بعض حطّوا سمّاعات.','يمر الصوت عبر خادم Voxa ولا يُسجَّل. استخدموا سماعات إن كنتم متجاورين.')}</p>`}${me&&st.status=='reconnecting'?`<p class="bad" role="status">${L('انقطع الصوت، عم نرجّعه…','انقطع الصوت، جارٍ إعادته…')}</p>`:''}${me&&st.soundBlocked?`<p class="bad" role="status">${L('اكبس وين ما كان لتسمع','اضغط في أي مكان لتسمع')}</p>`:''}
 ${who?`<div class="tkw">${who}</div>`:''}${s?`<div class="tko"><label>${L('صوته عندي','مستوى صوته')}<input type="range" min="0" max="100" value="${Math.round(o.v*100)}" data-vol="${sel}"></label><button data-a="tkx" data-v="${sel}" aria-pressed="${o.m}">${o.m?L('رجّع صوته عندي','إلغاء الكتم'):L('اكتمه عندي','كتم عندي')}</button>${V.host?`<button data-a="tkh" data-v="${sel}" aria-pressed="${s.h}">${s.h?L('رجّع صوته للكل','إلغاء الكتم للجميع'):L('اكتمه للكل','كتم للجميع')}</button>`:''}</div>`:''}<voxa-badge></voxa-badge>`);if(low)lg.scrollTop=1e6;glow()};
 const log=()=>{const e=$('#tkp .tkl');if(!e)return;const V=Room.V,end=e.scrollHeight-e.scrollTop-e.clientHeight<70||!e.dataset.o;e.dataset.o=1;
   e.innerHTML=msgs.length?msgs.map((x,k)=>{const p=P(x.i),same=msgs[k-1]?.i==x.i;return `<div class="tkb ${x.i==V?.me?'me':''} ${same?'sm':''}">${same?'<i></i>':`<i>${pic(p)}</i>`}<p>${same?'':`<b style="--c:${Room.COL[x.i%Room.COL.length]}">${esc(x.n)}</b>`}<span dir="auto">${esc(x.m)}</span></p></div>`}).join(''):`<p class="tke">${L('لسا ما حدا حكى. قول شي!','لا رسائل بعد.')}</p>`;if(end)e.scrollTop=1e6};
@@ -80,7 +80,7 @@ const hide=()=>{open=false;sel=null;$('#tkp')?.remove();document.body.classList.
 const tick=()=>{const V=Room.V;if(!V){if(room||v){room='';reset()}if(open)hide();hud();return document.body.classList.remove('talk')}if(room&&room!=V.code)reset();room=V.code;link();if(open&&!live())hide();hud();if(open)voice()};
 const vol=i=>{const o=pf(i);try{v?.setVolume(i,o.m?0:o.v)}catch{}};
 A.tkc=()=>open?hide():show();A.tkv=()=>inV()?A.tkm():open?enter():show();A.tkj=enter;A.tkl=leave;
-A.tkm=()=>{if(!inV())return;if(st.mic!='live'||st.mutedByHost)return open?0:show();v.setMuted(!st.muted);if(v)got(v.state)};A.tkd=()=>{if(!inV())return;v.setDeafened(!st.deafened);if(v)got(v.state)};
+A.tkm=()=>{if(!inV())return;if(st.mutedByHost||['starting','held'].includes(st.mic))return open?0:show();v.setMuted(st.mic=='live'&&!st.muted)};A.tkd=()=>{if(!inV())return;v.setDeafened(!st.deafened)};
 A.tks=v=>{sel=sel==+v?null:+v;voice()};A.tkx=i=>{const o=pf(+i);pref.set(+i,{...o,m:!o.m});vol(+i);voice()};A.tkh=i=>{const x=list.find(x=>x.i==+i);if(x&&Room.H)v?.muteFor(+i,!x.h)};A.tkq=v=>post({t:'chat',m:QK[+v]});
 // كيبورد التلفون: اللوحة بتطلع فوقه
 const vv=window.visualViewport;vv?.addEventListener('resize',()=>document.documentElement.style.setProperty('--kb',Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px'));
