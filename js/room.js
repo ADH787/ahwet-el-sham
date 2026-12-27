@@ -207,7 +207,7 @@ const must=()=>{const R=H.R,P=here();if(DR(H.g))return P.filter(p=>p.id!=R.by);i
 const OPEN=['ask','clue','vote','guess','draw','role','night','talk'];
 const settle=()=>{if(H.R&&H.ph=='board')return quitB();if(H.R&&H.g=='har'&&HR.left())return true;if(!H.R||!OPEN.includes(H.ph))return false;const m=must();if(H.ph=='draw'&&!here().some(p=>p.id==H.R.by)&&!H.ps.some(p=>p.id==H.R.by&&!p.gone)){clearTimeout(ht);H.done();return true}if(!m.length||!m.every(p=>H.R.a[p.id]?.f))return false;clearTimeout(ht);H.done();return true};
 // كل شي بيبعته لاعب بيمرق من هون، وما منصدّق شي بلا فحص
-const got=(p,d)=>{if(!H||p.gone)return;const R=H.R;
+const got=(p,d)=>{if(!H||p.gone)return;if(Talk.on(p,d))return;const R=H.R;
   if(d.t=='go'&&p.id==H.me)return H.ph=='lobby'||H.ph=='end'?begin(d.g,d.o):0;
   if(d.t=='nx'&&p.id==H.me){if(d.k!=H.k)return;if(H.ph=='show')return turn();if(H.done&&H.ph!='end'&&H.ph!='lobby'){clearTimeout(ht);return H.done()}return}
   if(d.t=='lob'&&p.id==H.me)return lobby();
@@ -258,7 +258,7 @@ const viewFor=p=>{const R=H.R,ph=H.ph,g=H.g,ix=id=>H.ps.find(q=>q.id==id)?.i,A_=
     if(show){d.w=R.w;d.right=R.right}else if(p.id==R.out){d.imp=1;if(ph=='guess')d.six=R.six}else if(d.in)d.w=R.w}
   return v};
 const tell=(p,m)=>{if(p.id==H.me)return hear(m);const c=p.c;if(!c)return;try{c.open?c.send(m):c.once('open',()=>c.send(m))}catch{}};
-const sync=()=>{for(const p of live())if(p.on||p.id==H.me)tell(p,viewFor(p))};
+const sync=()=>{Talk.sweep();for(const p of live())if(p.on||p.id==H.me)tell(p,viewFor(p))};
 
 // ===== الاتصال =====
 let peer=null,conn=null,role='',V=null,ui={},err='',end=0,tk=0,beat=0,tries=0,rt=0,seen=0,myId='',code='',want='',name_=store.get('tname',''),lock=null,busy=false,topic='food',cfg=false,menu=false,gone=false,iv=false;
@@ -279,7 +279,7 @@ function host(old){busy=true;err='';again();cut();
       if(d.t=='hi'){const id=str(d.id,60);if(id.length<8||id==H.me)return;p=H.ps.find(q=>q.id==id);if(p?.ban)return c.send({t:'kick'}),setTimeout(()=>c.close(),400);
         if(!p||p.gone){if(live().length>=MAX){c.send({t:'full'});return setTimeout(()=>c.close(),400)}if(!p)H.ps.push(p={id,i:H.ps.length,s:0,r:0});p.gone=false}
         const o=p.c;p.c=c;p.on=true;p.seen=now();p.n=uniq(d.n,id);if(Look.ok(d.lk))p.lk=d.lk;if(!Look.ok(p.lk))p.lk=Look.from(Look.hash(id));if(!Number.isInteger(p.st)||live().some(q=>q!=p&&q.st==p.st))p.st=Maj.free(live().filter(q=>q!=p));if(o&&o!=c)try{o.close()}catch{}
-        keep();sync();if(H.ph=='draw'||H.g=='draw'&&H.ph=='show')tell(p,{t:'dh',k:H.k,s:H.R.st});return}
+        keep();sync();Talk.hi(p);if(H.ph=='draw'||H.g=='draw'&&H.ph=='show')tell(p,{t:'dh',k:H.k,s:H.R.st});return}
       if(!p||p.c!=c)return;p.seen=now();if(!p.on){p.on=true;sync()}
       if(d.t=='bye'){p.gone=true;p.on=false;p.c=null;keep();return settle()||sync()}
       if(d.t!='hb')got(p,d)});
@@ -300,6 +300,7 @@ const send=d=>{if(!V)return;const m={...d,k:V.k};if(H)got(H.ps[0],m);else if(con
 // كلام جاي من تلفون تاني: منشيل منه كل شي ممكن يصير HTML
 const clean=x=>typeof x=='string'?x.replace(/[<>"&`]/g,'').slice(0,400):Array.isArray(x)?x.slice(0,60).map(clean):x&&typeof x=='object'?Object.fromEntries(Object.entries(x).slice(0,80).map(([k,v])=>[k.replace(/\W/g,''),clean(v)])):x;
 function hear(d){
+  if(Talk.hear(d))return;
   if(d.t=='no'){Core.snd('no');return Core.toast(pick(BOOS))}if(d.t=='ban'){Core.snd('no');return Core.toast(L('هي ممنوعة! اشرح بلاها.','هذه كلمة ممنوعة! اشرح دونها.'))}
   if(d.t=='warm')return Core.toast(L('قرّبت! كمّل عليها.','اقتربت! تابع.'));
   if(d.t=='near')return Core.toast(L('قرّبت كتير! حرف واحد بس','اقتربت جداً! حرف واحد فقط'));
@@ -325,7 +326,7 @@ const topicV=()=>`<div class="card"><h2>${L('عن شو السالفة؟','اخت
 const moved=()=>{if(V?.host)send({t:'plc',v:Town.id()})};
 const roomPs=()=>V.ps.map(p=>({...p,me:p.i==V.me,c:COL[p.i%COL.length],st:Number.isInteger(p.st)&&Maj.SEAT[p.st]?p.st:0}));
 const boardSnd=(w,d)=>{if(d.ph!='board'||w?.ph!='board'||Core.open!='room')return;const a=w.d.G,b=d.d.G;if(b.trick){if(b.cnt.join()!=a.cnt?.join()||b.ph!=a.ph||JSON.stringify(b.bids)!=JSON.stringify(a.bids))Core.snd(b.ph=='play'&&a.ph=='trump'?'ok':'tap');return}if((b.rolled||b.roll)&&!(a.rolled||a.roll))return Core.snd('dice');if(d.g=='mem'?b.up.length||Object.keys(b.ok).length!=Object.keys(a.ok).length:JSON.stringify(b.s||b.p)!=JSON.stringify(a.s||a.p))Core.snd(b.mv?.hit&&b.n!=a.n?'no':'tap')};
-const badge=()=>{setTimeout(()=>{Cafe.maj();strip()});document.body.classList.toggle('inroom',!!V);document.body.classList.toggle('guest',!!V&&!V.host);$$('[data-a=go][data-v=room]').forEach(b=>{if(!b.closest('.ask2'))($('.rl',b)||b).textContent=label()});Core.hud()};
+const badge=()=>{setTimeout(()=>{Cafe.maj();strip();Talk.tick()});document.body.classList.toggle('inroom',!!V);document.body.classList.toggle('guest',!!V&&!V.host);$$('[data-a=go][data-v=room]').forEach(b=>{if(!b.closest('.ask2'))($('.rl',b)||b).textContent=label()});Core.hud()};
 const label=()=>V?L('ارجع ع السهرة','العودة إلى السهرة'):L('سهرة أونلاين','سهرة عبر الإنترنت');
 
 // ===== الشاشات =====
@@ -507,5 +508,5 @@ const link=()=>{const m=/^#room-(\d{5})$/.exec(location.hash);if(!m)return;if(V&
 addEventListener('hashchange',()=>{if(/^#room-\d{5}$/.test(location.hash)){link()}},true);
 addEventListener('pagehide',()=>{if(!H&&conn?.open)try{conn.close()}catch{}});
 if(location.hash!='#room')setTimeout(resume);   // تحديث الصفحة بالقهوة بيرجّعك ع قعدتك
-return{gate,corner,moved,full,enter,state,party:()=>V&&{ps:roomPs(),town:Maj.ok(V.pc)?V.pc:'sham',code:V.code,host:V.host,ph:V.ph},label,again,get V(){return V},get H(){return H},wire(){peer?.w?.end(1006)},drop(){conn?.w?.end(1006)},norm,near};
+return{gate,corner,moved,full,enter,state,party:()=>V&&{ps:roomPs(),town:Maj.ok(V.pc)?V.pc:'sham',code:V.code,host:V.host,ph:V.ph},label,again,get V(){return V},get H(){return H},COL,live:()=>H?live():[],tell,post:m=>{if(H)got(H.ps[0],m);else if(conn?.open)conn.send(m)},wire(){peer?.w?.end(1006)},drop(){conn?.w?.end(1006)},norm,near};
 })();
