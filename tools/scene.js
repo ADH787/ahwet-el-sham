@@ -1,5 +1,5 @@
 // رسم القهوة المتجهي الأصلي. tools/build.js بيحوّله لبكسل آرت (art/cafe.png)
-const W=9033,H=900,S=560,ORDER=['trivia','stage','kitchen','bell','tawla','cards','map','board','bench','salfe','arcade','wheel','mandal'],X=i=>W-1650-S*i-S/2;
+const W=8373,H=900,S=560,ORDER=['trivia','stage','kitchen','bell','tawla','cards','map','board','bench','salfe','arcade','wheel','mandal'],X=i=>W-990-S*i-S/2;
 // بين كل زاويتين: شبّاك أو طاقة أو شجرة نارنج، بالترتيب
 const GAP=['win','oud','tree','win','clock','plates','win','niche','tree','win','qanun','win','oud'];
 const glass=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="3" rx="19" ry="5" fill="#f4f0e2"/><path d="M-11-34H11Q5-20 9-4Q0 2-9-4Q-5-20-11-34z" fill="#b3261e"/><path d="M3-34h8Q5-20 9-4L3-1Q2-20 3-34z" fill="#7e1712"/><path d="M-11-34H11L10-27H-10z" fill="#fff8" /><path d="M-7-28Q-3-18-6-7" stroke="#fff9" stroke-width="2" fill="none"/></g>`;
@@ -538,12 +538,17 @@ plates:`${platePx(-10,107,0)}${platePx(12,120,1)}${platePx(-9,137,2)}${basketPx(
 niche:`${all(rugPx)}${tin(-38,'#ffcc33')}${stool(40)}`};
 
 
-// قعدة السهرة: قاعة مفتوحة بالحيط بين الباب والتلفزيون. الصورة نفسها (art/m-*.png) بيحطّها js/cafe.js، وهون بس إطارها
-const MAJ=1320,MX=W-330-MAJ/2;
-const majPx=side=>(p,r,a,o)=>{const dia=(x,y,R)=>{for(let v=-R;v<=R;v++)for(let u=-R;u<=R;u++){const q=Math.abs(u)+Math.abs(v);if(q<=R)p(x+u,y+v,q==R?'D':q>R-2?'G':q>1?'t':'y')}};
-  if(side){const x=side<0?-211:200;o((p,r)=>{r(x,84,12,216,'n');r(x,84,1,216,'L');r(x+11,84,1,216,'D');r(x+2,94,8,196,'D')});for(let y=100;y<288;y+=12){dia(x+5+(side<0?0:1),y,3);p(x+5,y+6,'w');p(x+6,y+6,'w')}
-    for(const y of[84,288])o((p,r)=>{r(x-2,y,16,8,'G');r(x-2,y,16,1,'y');r(x-2,y+7,16,1,'n');r(x,y+3,12,2,'D')})}
-  else{o((p,r)=>{r(-212,80,425,11,'n');r(-212,80,425,1,'L');r(-212,90,425,1,'D');r(-210,82,421,7,'D')});for(let x=-204;x<=204;x+=12){dia(x,85,3);p(x+6,85,'w');p(x+6,84,'w')}}};
+// قعدة السهرة: باب بقوس أبلق ودرفتين مفتوحين، وبيبيّن منه نص القاعة. اللي جوّا (الصورة والناس) بيرسمه js/cafe.js
+const MX=W-660,majTop=x=>Math.round(134-34*Math.sqrt(Math.max(0,1-(x/66.5)**2)));
+const majPx=(p,r,a,o)=>{const star=(x,y,R,f)=>{for(let v=-R*2;v<=R*2;v++)for(let u=-R;u<=R;u++){const A=Math.abs(u),B=Math.abs(v)*.8;if(Math.max(A,B)<R*.72||A+B<R)p(x+u,y+v,f(A+B))}};
+  // الدرفتين: من المفصّلة لبرّا، والطرف البعيد عن الحيط أكبر لأنه أقرب إلك
+  for(const s of[-1,1])o(p=>{for(let i=0;i<27;i++){const t=i/26,top=Math.round(133-37*Math.sqrt(1-(1-t)**2)),bot=Math.round(213+8*t);for(let y=top;y<=bot;y++){const v=(y-133)/(bot-133),e=Math.min(i,26-i),V=v<0?-1:v*2%1,k=(i-13)/13;
+      p(s*(77+i),y,e<1||y==top||y>bot-1?'#502810':e<3||y==top+1||y==top+2?(s<0?'#88481c':'#783c30'):v<0?(Math.abs(i-15)+Math.abs(y-120)<4?'#c89838':'#783c30'):v<.05||v>.95||Math.abs(v-.5)<.045?((i+y)%5==0?'#ffcc33':'#3c3038'):V<.16||V>.84||e<5?'#502810':(q=>q<.18?'#ffcc33':q<.42?'#c89838':q<.6?'#502810':'#88481c')(Math.abs(k)+Math.abs(V-.5)*2))}}});
+  // القوس الأبلق
+  o(p=>{for(let x=-76;x<=76;x++)for(let y=90;y<=213;y++){const A=Math.abs(x),out=y<134&&(x/76.5)**2+((134-y)/45)**2>1;if(out||(A<=66&&y>=majTop(x)))continue;
+      const n=y>=134?Math.floor((y-134)/10):Math.floor((Math.atan2(134-y,x)*(1/Math.PI))*13),key=y<134&&n==6;p(x,y,A<=67&&y>=134||y<134&&(x/67.6)**2+((134-y)/35.4)**2<1?'#c89838':key?'#c89838':(y<134?n%2:(n+1)%2)?'#3c3038':'#fff6dc')}});
+  // العتبة
+  o(p=>{for(let y=214;y<=218;y++)for(let x=-82;x<=82;x++)p(x,y,y<215?'#fff6dc':y>217?'#a87c54':Math.abs(x)%28==14?'#c8a070':'#e8d8a8')});};
 // بسينات الحارة: قاعدة ونايمة، بألوان مختلفة. m لون، d غامق، b بطن، e عيون
 const sitCat=(m,d,b,e,k)=>`<path d="M52 78q24 2 20-22-2-10-10-8" fill="none" stroke="${m}" stroke-width="9"/><path d="M66 46h-7v7h7z" fill="${d}"/><path d="M14 84Q8 50 26 42h16q20 10 16 42z" fill="${m}"/><path d="M46 52l12 6v5l-14-5zM48 66l11 3v5l-13-3z" fill="${d}"/><path d="M26 44h16l2 26q-9 8-18 0z" fill="${b}"/><path d="M18 76h14v9H18zM36 76h14v9H36z" fill="${b}"/><path d="M8 6l16 9h18L58 6l2 26q-2 17-26 17T8 32z" fill="${m}"/><path d="M12 12l8 6-7 6zM54 12l-8 6 7 6z" fill="#ff8868"/><path d="M28 14h4v9h-4zM36 14h4v9h-4z" fill="${d}"/><path d="M${k?13.5:15} 24H27V36H${k?13.5:15}zM${k?40.5:42} 24H54V36H${k?40.5:42}z" fill="${e}"/><path d="${k?'M18 24h4.5v12H18zM45 24h4.5v12H45z':'M18 24h6v12h-6zM45 24h6v12h-6z'}" fill="#140c1c"/><path d="M25 36h18v9q-9 5-18 0z" fill="${b}"/><path d="M31 35h6v5h-6z" fill="#d8283c"/><path d="M33 41h3v4h-3z" fill="#140c1c"/>`;
 const napCat=(m,d,b)=>`<path d="M14 50Q6 14 50 10q44 2 42 28 0 12-10 14z" fill="${m}"/><path d="M52 11h7l3 17h-7zM68 14h7l2 16h-7zM82 21h6l1 14h-6z" fill="${d}"/><path d="M92 38q2 18-22 17H38" fill="none" stroke="${m}" stroke-width="9"/><path d="M36 51h10v9H36z" fill="${d}"/><path d="M6 18l12 8h12l12-8 1 20q-3 16-19 16T5 38z" fill="${m}"/><path d="M10 24l6 5-6 4zM38 24l-6 5 6 4z" fill="#ff8868"/><path d="M11 37h9v3h-9zM28 37h9v3h-9z" fill="#140c1c"/><path d="M17 42h14v8q-7 4-14 0z" fill="${b}"/><path d="M21 41h6v4h-6z" fill="#d8283c"/>`;

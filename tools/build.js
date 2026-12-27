@@ -48,7 +48,7 @@ const B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]],rnd=n=>{const v=Math.sin
 const out=mk(w,h),put=out.put;
 // نجمة تمانية: مربع + معيّن
 const star=(u,v,k)=>Math.max(u,v)<k||(u+v)<k*1.42;
-const lampX=ORDER.map((_,i)=>(X(i)+S/2)/Q);lampX.push((MX-420)/Q,(MX+420)/Q);lampX.push((X(ORDER.length-1)-S/2)/Q);
+const lampX=ORDER.map((_,i)=>(X(i)+S/2)/Q);lampX.push((MX+262)/Q);lampX.push((X(ORDER.length-1)-S/2)/Q);
 // نفس نقوش النسخة القديمة (وحدتها 5)، بس ببكسل أصغر: .6 = 3/5
 for(let y=0;y<h;y++)for(let x=0;x<w;x++){let c;const b=B[y%4][x%4];
   if(y<5)c=14;else if(y<7)c=19;
@@ -88,7 +88,7 @@ ${[442,628].map(y=>`<path d="M-97 ${y}H97v10H-97z" fill="#3c3038"/>${[...Array(1
 // الأغراض بطبقة لحالها: مرة للشام، ومرة مكان المنظر فيها زهري (رقم 40) لباقي البلاد
 const objs=async(T,win,arch)=>{const ob=async(svg,cx)=>{const x0=Math.floor((cx-330)/Q),n=220,K=x0+svg;if(!RC.has(K))RC.set(K,await rast(svg,x0*Q,0,n*Q,H,n,h));blit(T,RC.get(K),n,h,x0,0)},obj=ob;
 await obj(door,W-170);
-for(const [k,l] of [[0,[-540,-240,60,360,560]],[-1,[-620]],[1,[620]]])for(const d of l)await obj(`<g transform="translate(${MX-MX%3} 0)">${all(majPx(k))}</g>`,MX+d);
+await obj(`<g transform="translate(${MX} 0)">${all(majPx)}</g>`,MX);
 for(let i=0;i<GAP.length-1;i++)await obj(`<g transform="translate(${X(i)-S/2} 0)">${GAP[i]=='win'?win:PROP[GAP[i]]}</g>`,X(i)-S/2);
 for(let i=0;i<ORDER.length;i++)await obj(`<g transform="translate(${X(i)} 0)">${(ORDER[i]=='salfe'?arch:ART[ORDER[i]]).replace(/<ellipse[^>]*fill="#0003"\/>/g,'').replace(/<g class="w"[\s\S]*?<\/g>/,'')}</g>`,X(i));
 // الآرمات فوق كل زاوية، والاسم بينكتب بـjs/cafe.js
@@ -98,13 +98,13 @@ await obj(`<g transform="translate(${W-171} 0)">${all(signPx(53,20,59,0))}</g>`,
 };
 const RC=new Map();
 // الفوانيس: قبل الأغراض. اللي جنب الباب مزاح شوي ليبيّن كله بين الآرمتين
-const lamps=async(T,id)=>{const g=await rast(all(FANUS[id]),-60,0,120,240,40,80);lampX.forEach((l,i)=>blit(T,g,40,80,Math.round(l)-20-(i==0?12:0),0))};
+const lamps=async(T,id)=>{const g=await rast(all(FANUS[id]),-60,0,120,240,40,80);lampX.forEach((l,i)=>blit(T,g,40,80,Math.round(l)-20,0))};
 await lamps(out,'sham');
 await objs(out,PROP.win,ART.salfe);
 const lay=()=>{const g=new Int16Array(w*h).fill(-1);return{g,w,h,put(x,y,k){x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<w&&y<h&&k>=0)g[y*w+x]=k}}};
 const a0=ART.salfe.indexOf('<path d="M-150 660V360'),a1=ART.salfe.indexOf('<path d="M-166 692-98 664'),OB=lay(),pane=pxl(p=>{for(let y=85;y<=126;y++)for(let x=-12;x<=12;x++)if(y>=97||Math.hypot(x,y-97)<=12.4)p(x,y,'#ff00ff')});
 await objs(OB,PROP.win+`<g transform="translate(-1 0)">${pane}</g>`,ART.salfe.slice(0,a0)+'<path d="M-150 660V360Q-150 288 0 256 150 288 150 360V660z" fill="#ff00ff"/>'+ART.salfe.slice(a1));
-const TW={},OPEN=(()=>{const X0=Math.round(X(ORDER.indexOf('salfe'))/Q)-50,o=[];for(let y=0;y<134;y++){let r='';for(let x=0;x<100;x++)r+=OB.g[(y+85)*w+x+X0]==40?'1':'0';o.push(BigInt('0b'+r).toString(36))}return o})(),sx=Math.round(X(ORDER.indexOf('salfe'))/Q),dx=Math.round((W-170)/Q),wins=GAP.map((k,i)=>k=='win'?Math.round((X(i)-S/2)/Q):-1e4);
+const TW={},OPEN=(()=>{const X0=Math.round(X(ORDER.indexOf('salfe'))/Q)-50,o=[];for(let y=0;y<134;y++){let r='';for(let x=0;x<100;x++)r+=OB.g[(y+85)*w+x+X0]==40?'1':'0';o.push(BigInt('0b'+r).toString(36))}return o})(),sx=Math.round(X(ORDER.indexOf('salfe'))/Q),dx=Math.round((W-170)/Q),jx=MX/Q,wins=GAP.map((k,i)=>k=='win'?Math.round((X(i)-S/2)/Q):-1e4);
 const thumb=c=>{const t=document.createElement('canvas');t.width=150;t.height=112;t.getContext('2d').drawImage(c,sx-75,84,150,112,0,0,150,112);return t.toDataURL('image/png')};
 TW.sham={th:thumb(out.c)};
 for(const [id,t] of Object.entries(TOWNS)){const G=lay(),v=t.view(),pn=t.pane();
@@ -113,8 +113,8 @@ for(const [id,t] of Object.entries(TOWNS)){const G=lay(),v=t.view(),pn=t.pane();
   t.hang(G.put,w);await lamps(G,id);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){let k=OB.g[y*w+x];if(k<0)continue;
     if(k==40){const wi=wins.find(q=>Math.abs(q-x)<16);k=wi!=null&&Math.abs(x-sx)>60?pn.at(x-wi+12,y-84):v.at(x-sx+50,y-85)}
-    else if(t.arch&&(k==1||k==25)&&y>(Math.abs(x-sx)<70?87:70)&&y<220&&(Math.abs(x-sx)<64&&(Math.abs(x-sx)>=50||y<122)||Math.abs(x-dx)<47&&(Math.abs(x-dx)>35||y<108)||y<148&&wins.some(q=>Math.abs(q-x)<25)))k=t.arch[k];
-    else if(t.door&&Math.abs(x-dx)<34&&y>70&&y<214&&t.door[k]!=null)k=t.door[k];
+    else if(t.arch&&(k==1||k==25)&&y>(Math.abs(x-sx)<70?87:70)&&y<220&&(Math.abs(x-sx)<64&&(Math.abs(x-sx)>=50||y<122)||Math.abs(x-dx)<47&&(Math.abs(x-dx)>35||y<108)||Math.abs(x-jx)<77&&y<214||y<148&&wins.some(q=>Math.abs(q-x)<25)))k=t.arch[k];
+    else if(t.door&&(Math.abs(x-dx)<34&&y>70&&y<214||Math.abs(x-jx)>76&&Math.abs(x-jx)<105&&y>90&&y<224)&&t.door[k]!=null)k=t.door[k];
     G.g[y*w+x]=k}
   const c=document.createElement('canvas');c.width=w;c.height=h;const o=c.getContext('2d'),I=o.createImageData(w,h);for(let i=0;i<w*h;i++){const q=COL[G.g[i]]||[255,0,255];I.data.set([q[0],q[1],q[2],255],i*4)}o.putImageData(I,0,0);TW[id]={art:c.toDataURL('image/png'),th:thumb(c)}}
 const IMG={};IMG.open=OPEN.join(' ');
