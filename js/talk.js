@@ -23,7 +23,7 @@ let msgs=[],last=0,unread=0,open=false,bar=false,qk=false,room='',list=[],v=null
 const post=m=>Room.post(m),P=i=>Room.V?.ps.find(p=>p.i==i),pf=i=>pref.get(i)||{v:1,m:false};
 const hear=d=>{
   if(d.t=='chh'){if(Array.isArray(d.l)&&d.l.length){const old=last;msgs=d.l.filter(x=>x&&typeof x=='object').map(fix);last=msgs.at(-1)?.k||0;if(old&&last>old&&!seen())unread+=msgs.filter(x=>x.k>old&&x.i!=Room.V?.me).length;log();hud()}return true}
-  if(d.t=='chat'){if(!d.x||typeof d.x!='object')return true;const x=fix(d.x);if(x.k<last)msgs=[];last=x.k;msgs.push(x);msgs=msgs.slice(-60);if(!open)bubble(x);if(x.i!=Room.V?.me){if(!seen())unread++;Core.snd('tap')}log();hud();return true}
+  if(d.t=='chat'){if(!d.x||typeof d.x!='object')return true;const x=fix(d.x);if(x.k<last)msgs=[];last=x.k;msgs.push(x);msgs=msgs.slice(-60);if(!open)bubble(x);if(x.i!=Room.V?.me){if(!seen())unread++;Core.snd('pop')}log();hud();return true}
   if(d.t=='chx'){Core.toast({slow:L('ع مهلك! خلّي غيرك يحكي.','تمهّل قليلاً.'),spoil:L('لا تحرق الجواب!','لا تكشف الإجابة!')}[d.w]||'');return true}
   if(d.t=='vx'){if(Room.H||typeof d.room!='string'||typeof d.k!='string'||d.room.length>300||d.k.length>600)return true;cred={room:d.room,ticket:d.k};if(v)return true;if(busy)enter();else link(true);return true}
   return false};
@@ -55,7 +55,7 @@ const who_=i=>{for(const e of $$(document.body.classList.contains('in')?`#mjv [d
 const place=()=>{if(!bb.size){clearInterval(bT);bT=0;return}const T=now(),top=($('#hud').getBoundingClientRect().bottom||64)+6,put_=[];let y0=top+(bar&&!inR()?($('#tkb')?.offsetHeight||0)+8:0);
   for(const[i,b]of bb){if(T>b.t||!Room.V){b.e.remove();bb.delete(i);continue}const r=who_(i),w=b.e.offsetWidth,h=b.e.offsetHeight;b.e.classList.toggle('fr',!r);let x,y;
     if(r){const c=r.left+r.width/2;x=Math.max(6,Math.min(innerWidth-w-6,c-w/2));y=r.top+r.height*.07-h-12;for(const q of put_)if(x<q.x+q.w+4&&x+w+4>q.x&&y<q.y+q.h+4&&y+h+4>q.y)y=q.y-h-6;y=Math.max(top,y);b.e.style.setProperty('--tx',Math.max(14,Math.min(w-14,c-x))+'px')}
-    else{x=innerWidth-w-10;y=y0;y0+=h+8}
+    else{x=10;y=y0;y0+=h+8}
     put_.push({x,y,w,h});b.e.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`}};
 const bubble=x=>{bb.get(x.i)?.e.remove();bb.delete(x.i);const e=document.createElement('div');e.className='bbu';e.style.setProperty('--c',Room.COL[x.i%Room.COL.length]);e.innerHTML=`<b>${pic(P(x.i))}${esc(x.n)}</b><span dir="auto">${esc(x.m)}</span>`;document.body.append(e);bb.set(x.i,{e,t:now()+4500+x.m.length*60});if(!bT)bT=setInterval(place,120);place()};
 // مين عم يحكي هلق: حلقة صفرا حوالين شخصيته
@@ -93,7 +93,7 @@ const show=()=>{if(!live())return;open=true;unread=0;let e=$('#tkp');if(!e){e=do
     keys(e);
     e.addEventListener('input',x=>{const i=x.target.dataset.vol;if(i==null)return;x.stopPropagation();pref.set(+i,{...pf(+i),v:x.target.value/100});vol(+i)});e.addEventListener('change',x=>{if(x.target.dataset.vol!=null)x.target.blur()})}
   e.setAttribute('aria-label',L('حكي السهرة','محادثة السهرة'));e.innerHTML=`<div class="tkh"><b>${L('حكي السهرة','محادثة السهرة')}</b><button data-a="tkp" aria-label="${L('سكّر','إغلاق')}">×</button></div><div class="tkv"></div><div class="tkl" role="log"></div><div class="tkq">${QK.map((q,i)=>`<button data-a="tkq" data-v="${i}">${q}</button>`).join('')}</div><form autocomplete="off"><input id="tkx" maxlength="200" enterkeyhint="send" placeholder="${L('اكتب شي…','اكتب رسالة…')}" aria-label="${L('رسالتك','رسالتك')}"><button class="pri">${L('ابعت','إرسال')}</button></form>`;
-  document.body.classList.add('tkon');voice();log();hud();if(matchMedia('(hover:hover) and (pointer:fine)').matches)$('#tkx').focus({preventScroll:true})};
+  document.body.classList.add('tkon');voice();log();hud();if(matchMedia('(hover:hover) and (pointer:fine)').matches)$(inR()?'#tki':'#tkx')?.focus({preventScroll:true})};
 const hide=()=>{open=false;sel=null;$('#tkp')?.remove();document.body.classList.remove('tkon');hud()};
 // بتناديها السهرة كل ما تغيّر شي
 const tick=()=>{const V=Room.V;if(!V){if(room||v){room='';reset()}if(open)hide();bar=qk=false;hud();place();return document.body.classList.remove('talk')}if(room&&room!=V.code)reset();room=V.code;link();if(open&&!live())hide();hud();if(open)voice()};

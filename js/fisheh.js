@@ -96,7 +96,7 @@ const intro=()=>{id++;over=false;Core.show(()=>L('الفيشة','كرة قدم �
 <div class="chips"><b>${L('لكم غول؟','عدد الأهداف')}</b>${chip('to',5,'5')}${chip('to',10,'10')}</div><div class="chips"><b>${L('الشوط','التسديد')}</b>${chip('au',1,L('لحاله','تلقائي'))}${chip('au',0,L('بإيدي','يدوي'))}</div><div class="chips"><b>${L('التدوير','التدوير')}</b>${chip('spin',0,L('ممنوع','ممنوع'))}${chip('spin',1,L('مسموح (ضلّك كابس)','مسموح (اضغط مطولاً)'))}</div>
 <button class="pri xl" data-a="fsg">${L('يلا، ارمي الكرة!','ابدأ!')}</button></div>`,()=>{id++;Views.arcade()})};
 A.fsh=intro;A.fso=v=>{const[k,x]=v.split('|');store.set('fsh',{...cf(),[k]:k=='m'?x:+x});intro()};
-const bar=()=>{const n=NM();return `<div class="fsb"><b style="--c:${TC[0][0]}">${n[0]} <i>${s.sc[0]}</i></b><span role="status">${say}</span><b style="--c:${TC[1][1]}"><i>${s.sc[1]}</i> ${n[1]}</b></div>`};
+const bar=()=>{const n=NM().map(x=>Look.av(x,'sm')+x);return `<div class="fsb"><b style="--c:${TC[0][0]}">${n[0]} <i>${s.sc[0]}</i></b><span role="status">${say}</span><b style="--c:${TC[1][1]}"><i>${s.sc[1]}</i> ${n[1]}</b></div>`};
 const hud=()=>{const e=$('.fsb');if(e)e.outerHTML=bar()};
 const two=()=>cf().m=='2';
 const view=()=>{const n=NM(),w=s.w;if(over)return `<div class="play"><div class="card"><small>${s.sc[0]} - ${s.sc[1]}</small><div class="big">${two()?`${L('ربح','فاز')} ${n[w]}!`:w?L('ربح أبو صطيف','فاز أبو صطيف'):L('ربحت!','فزت!')}</div><p>${say}</p></div>${two()&&Core.on?Core.awardBtns(200,L('الفيشة','كرة قدم الطاولة'),()=>intro()):''}<div class="row two"><button class="xl" data-a="fsh">${L('غيّر اللعبة','تغيير الإعدادات')}</button><button class="pri xl" data-a="fsg">${L('كمان مرة','مرة أخرى')}</button></div></div>`;

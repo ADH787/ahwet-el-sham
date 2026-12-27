@@ -9,7 +9,6 @@ trio:[90,['تلاتات','ثلاثيات'],['تلات كروت بيركبوا م
 bulls:[180,['الرقم السري','الرقم السري'],['خمّن رقم القفل، وكل مرة منعطيك خبر','خمّن الرقم من التلميحات'],['أخضر: رقم صح وبمحلّه. أصفر: موجود بس بغير محل','أخضر: صحيح في مكانه. أصفر: موجود في مكان آخر']],
 knot:[120,['شبك الخيطان','وصل الخيوط'],['وصّل كل لونين، بلا ما يتشربكوا','صل كل لونين دون تقاطع'],['اسحب من لون لأخوه. لا تقاطع، وعبّي كل الخانات','اسحب بين اللونين المتطابقين دون تقاطع واملأ كل الخانات']],
 shik:[120,['قسمة الأرض','تقسيم الأرض'],['كل أخ بدّه حصته بالمتر، بلا مشاكل','قسّم الأرض إلى مستطيلات'],['اسحب لترسم مستطيل فيه رقم واحد، ومساحته قد الرقم','ارسم مستطيلاً يضم رقماً واحداً يساوي مساحته']],
-schess:[150,['شطرنج لحالك','شطرنج منفرد'],['كل نقلة أكلة، ولازم يضل الملك','كل نقلة أسر حتى يبقى الملك'],['كل نقلة لازم تاكل. كل قطعة بتاكل مرتين بس، والملك بيضل للآخر','كل نقلة أسر، ولكل قطعة أسران فقط، ويبقى الملك أخيراً']],
 rail:[75,['سكة الحجاز','سكة الحجاز'],['حوّل السكة، ووصّل كل قطار ع محطته','حوّل المسار ليصل كل قطار إلى محطته'],['كبّس ع التحويلة. كل قطار ع محطة لونه','اضغط التحويلة. كل قطار إلى محطة لونه']],
 flock:[45,['كشّاش الحمام','سرب الحمام'],['لوين طايرة اللي بالنص؟ لا تطلّع بالباقي','إلى أين تتجه الحمامة الوسطى؟'],['كبّس جهة الحمامة اللي بالنص بس','اضغط اتجاه الحمامة الوسطى فقط']],
 ops:[60,['شو الإشارة؟','ما العملية؟'],['زائد ولا ناقص؟ رجّع الإشارة الضايعة','أعد إشارة الحساب المفقودة'],['حطّ الإشارة اللي بتزبّط الحساب','ضع الإشارة التي تصحح المعادلة']],
@@ -101,15 +100,6 @@ shik(r){let n,S,cl,R,pd,won,lv_;const mk=()=>{n=[4,5,5,6,6,7][Math.min(5,r.lv)];
   on(v){v=+v;if(won||!(v>=0&&v<n*n))return;if(pd!=null){const q=box(pd,v);pd=null;put(q);return}const o=R.findIndex(q=>has(q,v));if(o>=0&&!(R.length&&S.some(q=>q[1]*n+q[0]==v)&&!good(R[o]))){R.splice(o,1);Core.snd('tap');return}if(o>=0)R.splice(o,1);pd=v;Core.snd('tap')},
   dn(v){if(won)return;pd=+v;lv_=box(pd,pd);paint()},mv(v){if(won||pd==null)return;lv_=box(pd,+v);paint();const s=$('.br .bsy');if(s)s.innerHTML=`<b>${ar(lv_)}</b> ${L('متر','متر')}`},up(){const q=lv_;pd=lv_=null;if(q&&!won)put(q)}}},
 
-schess(r){let n,I,B,sel,sol,log,won,msg;const D={K:[[0,1],[1,0],[1,1],[1,-1]],R:[[0,1],[1,0]],B:[[1,1],[1,-1]],Q:[[0,1],[1,0],[1,1],[1,-1]],N:[[1,2],[2,1],[1,-2],[2,-1]]};
-  const reach=(t,a,b,occ)=>{const dx=b%n-a%n,dy=(b/n|0)-(a/n|0);for(const [x,y] of D[t])for(const s of [1,-1])for(let k=1;k<(t=='K'||t=='N'?2:n);k++){const X=x*s*k,Y=y*s*k;if(X==dx&&Y==dy)return true;const c=[a%n+X,(a/n|0)+Y];if(c[0]<0||c[1]<0||c[0]>=n||c[1]>=n||occ(c[1]*n+c[0]))break}return false};
-  const reset=()=>{B=I.map(p=>({...p,u:0}));sel=null;log=[]},mk=()=>{n=r.lv<4?4:5;const k=Math.min(3+r.lv,9);won=0;msg='';for(;;){const P=[{t:'K',s:rnd(n*n),u:0}];sol=[];for(let t=0;t<200&&P.length<k;t++){const p=pick(P.filter(x=>x.u<2));if(!p)break;const occ=q=>P.some(x=>x!=p&&x.s==q),c=range(n*n).filter(q=>q!=p.s&&!occ(q)&&reach(p.t,q,p.s,occ));if(!c.length)continue;const to=p.s;p.s=pick(c);p.u++;P.push({t:pick([...'RRBBNNNQ']),s:to,u:0});sol.unshift([p.s,to])}if(P.length==k){I=P.map(({t,s})=>({t,s}));break}}reset()};mk();
-  const can=(p,q)=>p!=q&&p.u<2&&q.t!='K'&&reach(p.t,p.s,q.s,v=>B.some(x=>x.s==v));
-  return{gen:()=>({n,I,sol}),sol:()=>{if(won||msg)return null;if(log.some((m,i)=>m.join()!=sol[i].join()))return'r';const m=sol[log.length];return sel?.s==m[0]?m[1]:m[0]},
-  html:()=>grid(n,range(n*n).map(i=>{const p=B.find(x=>x.s==i);return cell(i,p?`<svg viewBox="-1 -1 12 12" aria-hidden="true">${PIECE[p.t][p.u>1?1:0]}</svg><em>${p.u<2?'<i></i>'.repeat(2-p.u):''}</em>`:'',`${(i%n+(i/n|0))%2?'dk':''} ${sel&&p==sel?'pk':sel&&p&&can(sel,p)?'can':''}`,'',p?L(...PNM[p.t]):L('فاضي','فارغ'))}),'chs')+`<div class="rowc">${say(msg||(won?L('كش ملك ع الوحدة!','أحسنت!'):`${L('ضلّ','بقي')} <b>${B.length}</b> · ${L('النقطة: أكلة باقية','النقطة: أسر متبقٍّ')}`))}${cell('r',L('من الأول','إعادة'))}</div>`,
-  on(v){if(won||msg)return;if(v=='r'){reset();Core.snd('tap');return}const p=B.find(x=>x.s==+v);if(sel&&p&&can(sel,p)){log.push([sel.s,p.s]);B=B.filter(x=>x!=p);sel.s=p.s;sel.u++;Core.snd('tap');if(B.length==1){won=1;sel=null;r.win(I.length*15+r.lv*5,mk);return}if(sel.u>1)sel=null;if(!B.some(a=>B.some(b=>can(a,b)))){msg=L('علقت! ما ضلّ أكلات.','لا توجد نقلات متبقية.');r.bad(5);r.later(()=>{msg='';reset();r.draw()},1300)}return}
-    sel=p&&p!=sel&&p.u<2?p:null;Core.snd('tap')}}},
-
 rail(r){let n,sw,T,ok=0,col,nx,last=null;const W=320,X=i=>W-(i+.62)*W/n,Y0=70,Y1=140,mk=()=>{n=3+Math.min(2,r.lv);sw=Array(n-1).fill(0);T=[];col=shuffle(range(5)).slice(0,n);nx=0};mk();
   const xy=t=>t.k==null?[W+14-t.s,Y0]:[X(t.k),Y0+t.y],tr=()=>T.map(t=>{const [x,y]=xy(t);return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) ${t.k==null?'':'rotate(-90)'} scale(1.900) translate(-8 -9)">${LOCO(COL[t.c])}</g>`}).join('');
   r.frame(t=>{const dt=Math.min(60,t-(last??t));last=t;nx-=dt;if(nx<=0){T.push({c:rnd(n),s:0,i:0});const q=T[T.length-1];q.g=q.c;q.c=col[q.g];nx=Math.max(1250,2900-ok*75)}
@@ -145,7 +135,6 @@ trio ww......./wrw...../www.ww../...wbbw./...wbbw./ww..ww../wyyw..../ww......
 bulls ..yyyy../.yy..yy./.yy..yy./cccccccc/cc.kk.cc/cc.kk.cc/ccckkccc/cccccccc
 knot rr....bb/r......b/r.yyyy.b/r.y..y.b/r.y..y.b/r....y.b/rrrr.y.b/......bb
 shik ggggyyyy/gwggywyy/ggggyyyy/kkkkkkkk/bbbbbbbb/bbwbbbbb/bbbbbbbb/bbbbbbbb
-schess ...yy.../..yyyy../...yy.../r.rrrr.r/rrrrrrrr/.rrrrrr./..rrrr../.rrrrrr.
 rail .kk...../.kk..rrr/.kk..rwr/rrrrrrrr/ryyyyyrr/rrrrrrrr/kwk.kwk./kkk.kkk.
 flock ....oo../...www../w..www../ww.www../wwwwwww./.wwwww../..www.../.ww.....
 ops ..g...../..g...../ggggg.../..g...../..g..rrr/......../.....rrr/........

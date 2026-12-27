@@ -1,15 +1,15 @@
 // ---------- لعبة «كشف البطاقة»: أمثال، إيموجي، حزازير، مدن، مين أنا… ----------
 // card(c) => {top, big, hints[], a, n}
 function reveal({id,title,cards,card,back,base=300,key}){
-  let c,shown,open;const next=()=>{c=card(Core.deal(id,cards(),key));shown=0;open=false;draw()};
+  let c,shown,open;const h=[];const next=()=>{c=card(Core.deal(id,cards(),key));shown=0;open=false;draw()};
   const pts=()=>Math.max(100,base-100*shown);
   A.rhint=()=>{shown++;Core.again()};
   A.ropen=()=>{open=true;Core.again()};
   A.rnext=()=>{Core.nextTurn();next()};
-  const draw=()=>Core.show(title,()=>`<div class="play">${Core.turnChip()}<div class="card"><small>${c.top||''}</small><div class="big ${c.cls||''}">${c.big}</div>
+  const draw=()=>Core.show(title,()=>`<div class="play">${Core.turnChip()}${cntBar(h)}<div class="card"><small>${c.top||''}</small><div class="big ${c.cls||''}">${c.big}</div>
 ${c.hints.slice(0,shown).map(h=>`<p class="hint">${h}</p>`).join('')}
 ${open?`<div class="ans">${c.a}${c.n?`<span>${c.n}</span>`:''}</div>`:''}</div>
-${open?Core.awardBtns(pts(),typeof title=='function'?title():title,()=>A.rnext()):`<div class="row">${shown<c.hints.length?`<button data-a="rhint">${L('تلميح','تلميح')} ${Core.on?'(−100)':''}</button>`:''}<button class="pri" data-a="ropen">${L('ورجينا الجواب','أظهر الإجابة')}</button></div>${Core.on?`<p class="worth">${L('بتسوى','القيمة')} <b>${pts()}</b> ${L('نقطة','نقطة')}</p>`:''}`}</div>`,back);
+${open?Core.awardBtns(pts(),typeof title=='function'?title():title,()=>A.rnext(),null,ok=>h.push(ok)):`<div class="row">${shown<c.hints.length?`<button data-a="rhint">${L('تلميح','تلميح')} ${Core.on?'(−100)':''}</button>`:''}<button class="pri" data-a="ropen">${L('ورجينا الجواب','أظهر الإجابة')}</button></div>${Core.on?`<p class="worth">${L('بتسوى','القيمة')} <b>${pts()}</b> ${L('نقطة','نقطة')}</p>`:''}`}</div>`,back);
   next();
 }
 // إيموجي مبكسل: منرسمه صغير ومنكبّره
@@ -28,22 +28,21 @@ const firstLetters=s=>s.split(' ').map(w=>w[0]+' ـ'.repeat(Math.min(3,Math.max(
 Views.board=()=>Core.show(()=>L('لوح الحزازير','لوح الألغاز'),()=>`${hero('board',L('شغّل مخّك شوي.','تحدَّ عقلك.'))}`+menu([
 ['ridd','',L('حزّر فزّر','ألغاز شعبية'),L('حزازير من أيام ستّي','ألغاز من التراث')],
 ['scr','',L('حروف مخربطة','حروف مبعثرة'),L('رتّب الحروف لتطلع الكلمة','رتّب الحروف لتكوين الكلمة')],
-['city','',L('أي مدينة أنا؟','أي مدينة أنا؟'),L('تلات تلميحات، وكل ما بكّرت ربحت أكتر','ثلاثة تلميحات، والأسرع يربح أكثر')],
-['time','',L('مين قبل مين؟','رتّب الأحداث'),L('خمس أحداث، رتّبهن من الأقدم للأجدد','رتّب خمسة أحداث من الأقدم إلى الأحدث')],
-['word','',L('كلمة السر','كلمة السر'),L('خمس حروف وست محاولات','خمسة أحرف وست محاولات')]]));
+['word','',L('كلمة السر','كلمة السر'),L('خمس حروف وست محاولات','خمسة أحرف وست محاولات')]])+Brain.groupsAt('board'));
 A.ridd=()=>reveal({id:'ridd',title:()=>L('حزّر فزّر','ألغاز شعبية'),cards:()=>RIDDLES,back:Views.board,card:c=>({top:L('شو هو؟','ما هو؟'),big:c[0]+'؟',hints:[firstLetters(c[1])],a:c[1]})});
 A.scr=()=>reveal({id:'scr',title:()=>L('حروف مخربطة','حروف مبعثرة'),cards:()=>SCRAMBLE,back:Views.board,card:c=>{const w=[...c[0].replace(/ /g,'')];let s;do s=shuffle(w);while(s.join('')==w.join(''));return{top:c[0].includes(' ')?L('كلمتين','كلمتان'):L('كلمة وحدة','كلمة واحدة'),big:`<span class="tiles">${s.map(x=>`<i>${x}</i>`).join('')}</span>`,hints:[c[1],L('أول حرف: ','الحرف الأول: ')+c[0][0]],a:c[0]}}});
-A.city=()=>reveal({id:'city',title:()=>L('أي مدينة أنا؟','أي مدينة أنا؟'),cards:()=>CITIES,back:Views.board,card:c=>({top:L('أول تلميح','التلميح الأول'),big:c[1],hints:[c[2],c[3]],a:c[0]})});
+A.city=()=>reveal({id:'city',title:()=>L('أي مدينة أنا؟','أي مدينة أنا؟'),cards:()=>CITIES,back:Views.map,card:c=>({top:L('أول تلميح','التلميح الأول'),big:c[1],hints:[c[2],c[3]],a:c[0]})});
 // ---------- كرسي الحكواتي ----------
 Views.stage=()=>Core.show(()=>L('كرسي الحكواتي','كرسي الحكواتي'),()=>`${hero('stage',L('حدا يطلع ع المسرح ويفرجينا.','ليصعد أحدكم إلى المسرح.'))}`+menu([
 ['char','',L('مثّلها بلا حكي','تمثيل صامت'),L('دقيقة وحدة، وفريقك لازم يحزر','دقيقة واحدة وفريقك يخمّن')],
 ['taboo','',L('ممنوع تقول','كلمات ممنوعة'),L('اشرح الكلمة بلا الكلمات الحمرا','اشرح الكلمة دون الكلمات الحمراء')],
-['whom','',L('مين أنا؟','من أنا؟'),L('شخصيات سورية وعالمية بتلات تلميحات','شخصيات سورية وعالمية بثلاثة تلميحات')],
 ['fore','',L('ع الجبين','على الجبين'),L('التلفون ع جبينك واسأل: أنا سوري؟ أنا عايش؟','الهاتف على جبينك واسأل أسئلة نعم/لا')],
-['draw','',L('ارسمها','ارسمها'),L('إنت ارسم بالبكسل، وهنّي يحزروا','ارسم بالبكسل وفريقك يخمّن')]]));
+['draw','',L('ارسمها','ارسمها'),L('واحد بيرسم هون ع اللوح، والباقي بيحزروا','يرسم أحدكم على اللوح والبقية يخمّنون')],
+['fone','',L('التلفون الخربان','الهاتف المعطّل'),L('جملة، رسمة، حزورة، رسمة… وشوف وين بتوصل','جملة ثم رسمة ثم تخمين، وانظر أين تصل')],
+['story','',L('كان يا ما كان','كان يا ما كان'),L('تلات كلمات ودقيقة، وألّف قصة','ثلاث كلمات ودقيقة لتأليف قصة')]]));
 let who=store.get('who','all');
 A.whom=()=>{const f=[['all',L('خليط','الكل')],['س',L('سوريين','سوريون')],['ع',L('من كل العالم','عالميون')]];
-Core.show(()=>L('مين أنا؟','من أنا؟'),()=>menu(f.map(([v,t])=>['whogo',v,t,(v=='all'?WHOAMI:WHOAMI.filter(w=>w[1]==v)).length+' '+L('شخصية','شخصية')])),Views.stage)};
+Core.show(()=>L('مين أنا؟','من أنا؟'),()=>menu(f.map(([v,t])=>['whogo',v,t,(v=='all'?WHOAMI:WHOAMI.filter(w=>w[1]==v)).length+' '+L('شخصية','شخصية')])),Views.trivia)};
 A.whogo=v=>{who=v;store.set('who',v);reveal({id:'who',title:()=>L('مين أنا؟','من أنا؟'),cards:()=>WHOAMI.filter(w=>v=='all'||w[1]==v),back:A.whom,card:c=>({top:c[1]=='س'?L('شخصية سورية','شخصية سورية'):L('شخصية عالمية','شخصية عالمية'),big:c[2],hints:[c[3],c[4]],a:c[0]})})};
 // جولة بمؤقّت: تمثيل، ممنوعات، جبين
 function rush({id,title,deck,card,back,sec=60}){

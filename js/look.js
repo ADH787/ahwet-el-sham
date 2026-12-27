@@ -144,4 +144,7 @@ const paint=(code,pose)=>{const [sk,hr,hc,bd,hd,cl,co,hn,ex,fs,ey,ec,bw,ns,mo,mk
   if(ex==6)o((p,r)=>{for(let i=0;i<8;i++)p(29+(i>>1)+ (i>3?1:0),hy+11-i,i<2?'#e8a878':i>6?'#d8283c':G)});
   return m};
 const url={};const src=(code,pose=0)=>{if(!ok(code))code=from(hash(code));const k=code+pose;if(url[k])return url[k];const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');for(const[q,h]of paint(code,pose)){const[a,b]=q.split(',');x.fillStyle=h;x.fillRect(+a,+b,1,1)}return url[k]=c.toDataURL()};
-return{F,G,EC,N,ok,rand,from,hash,src,paint,d36,W,H,CC,SK,HC,get me(){return me},set me(v){if(ok(v)){me=v;store.set('look',v)}}}})();
+// وجه اللاعب من اسمه: إنت، أو واحد من السهرة، أو واحد من شلّة القهوة. اسم ما منعرفه (لون، فريق): ولا شي
+const BT=['أبو صطيف','أبو عبدو','أم زكي','أبو مروان'];
+const av=(nm,c='')=>{const p=typeof Room!='undefined'&&Room.V?.ps?.find(p=>p.n==nm),lk=p?p.lk:nm=='إنت'||nm=='أنت'?me:'',b=BT.indexOf(nm);return lk?`<img class="av lkf ${c}" src="${src(lk,0)}" alt="">`:b>=0?`<i class="avb ${c}">${CardArt.av(b)}</i>`:''};
+return{av,F,G,EC,N,ok,rand,from,hash,src,paint,d36,W,H,CC,SK,HC,get me(){return me},set me(v){if(ok(v)){me=v;store.set('look',v)}}}})();

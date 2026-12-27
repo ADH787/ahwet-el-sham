@@ -1,8 +1,7 @@
-// ---------- زينة رمضان: لحالها بشهر رمضان، أو من صفحة «بلد القهوة» ----------
+// ---------- زينة رمضان: لحالها بشهر رمضان، بلا أي خيار ----------
 const Ram=(()=>{
-let md=store.get('ram','auto');
 const now=()=>{try{return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{month:'numeric'}).formatToParts(new Date()).find(p=>p.type=='month')?.value=='9'}catch{return false}};
-const on=()=>md=='on'||md=='auto'&&now();
+const on=now;
 const Q=rows(`
 1|«المسحّراتي» شو شغلته؟|ما عمل المسحّراتي؟|بيفيّق الناس ع السحور|بيوزّع الحلو ع الولاد|بيزيّن الحارة|بيبيع العرقسوس
 1|«يا نايم وحّد…» شو تكملتها؟|«يا نايم وحّد…» ما تكملتها؟|الدايم|القايم|الصايم|العالم
@@ -34,8 +33,6 @@ const layer=(W,at)=>on()?`<rect width="${W}" height="900" fill="#102450" opacity
 const drum=()=>{const t=[[196,1],[0,1],[262,1],[262,1],[196,2],[262,1],[196,2]];Core.tune(t,.13)};
 A.msh=()=>{drum();Core.toast(SAY[nx++%SAY.length]);if(nx==3)Core.egg('msh')};
 Core.EGGS.msh=['مسحّراتي القهوة','بيطلع بس بزينة رمضان، وبيحب تكبس عليه'];
-A.rmd=v=>{md=v;store.set('ram',v);const y=$('#panel').scrollTop;Cafe.draw();Core.again();$('#panel').scrollTop=y;if(v=='on')Core.toast('رمضان كريم! ارجع ع القهوة وشوف الزينة')};
-const toggle=()=>`<div class="chips who rmt" role="group"><b>${L('زينة رمضان','زينة رمضان')}</b>${[['auto',L('لحالها برمضان','تلقائياً في رمضان')],['on',L('شغّالة','مفعّلة')],['off',L('طافية','متوقفة')]].map(([k,n])=>`<button data-a="rmd" data-v="${k}" aria-pressed="${md==k}">${n}</button>`).join('')}</div>`;
 A.ram=()=>optG('ram',10,()=>L('أسئلة رمضان','أسئلة رمضان'),()=>{const c=Core.deal('ram',Q);return{t:['أسئلة رمضان','أسئلة رمضان'],q:c,...mix4(c.o.map(x=>[x,x]))}},q=>`<div class="card"><div class="big q">${L(q.q.s,q.q.f)}</div></div>`,null,20,'trivia');
 const row=()=>['ram','',L('أسئلة رمضان','أسئلة رمضان'),L('مسحّراتي ومعروك وعادات الشام','عادات وأطعمة رمضانية')];
-return{on,layer,toggle,rows:()=>on()?[row()]:[],facts:()=>on()?[...FACTS,...FX,...FX]:FACTS}})();
+return{on,layer,rows:()=>on()?[row()]:[],facts:()=>on()?[...FACTS,...FX,...FX]:FACTS}})();

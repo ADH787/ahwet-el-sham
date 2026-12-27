@@ -48,7 +48,7 @@ simon(r){let seq=[],at=0,lit=-1,show=true,no=0;
   const play=()=>{show=true;at=0;lit=-1;r.draw();const sp=Math.max(230,460-seq.length*22);seq.forEach((c,i)=>{r.later(()=>{lit=c;Core.tune([[TONE[c],1]],sp/1500);r.draw()},500+i*sp);r.later(()=>{lit=-1;r.draw()},500+i*sp+sp*.7)});r.later(()=>{show=false;r.draw()},500+seq.length*sp)};
   const grow=k=>{while(seq.length<k)seq.push(rnd(4));play()};r.later(()=>grow(3),60);
   return{sol:()=>show?null:seq[at],html:()=>grid(2,range(4).map(i=>cell(i,'','pd '+(lit==i?'lit':''),`--c:${PC[i]}`,PN[i])),'sm')+`<p class="worth">${show?L('احضر…','شاهد…'):L('دورك!','دورك!')} <b>${at}/${seq.length}</b></p>`,
-  on(v){if(show)return;lit=+v;const k=++no;r.later(()=>{if(no==k&&!show){lit=-1;r.draw()}},170);if(+v!=seq[at]){r.bad(0);seq=[];return r.later(()=>grow(3),500),show=true}Core.tune([[TONE[v],1]],.15);if(++at==seq.length){r.add(seq.length*15);show=true;r.later(()=>grow(seq.length+1),450)}}}},
+  on(v){if(show)return;lit=+v;const k=++no;r.later(()=>{if(no==k&&!show){lit=-1;r.draw()}},170);if(+v!=seq[at]){r.bad(0);seq=[];return r.later(()=>grow(3),500),show=true}Core.tune([[TONE[v],1]],.15);if(++at==seq.length){r.add(seq.length*15,1);show=true;r.later(()=>grow(seq.length+1),450)}}}},
 cats(r){let n,z,m,won;const mk=()=>{n=r.lv<1?5:6;({z}=catMake(n));m=Array(n*n).fill(0);won=0};mk();
   const bad=()=>{const b=new Set();const c=range(n*n).filter(i=>m[i]==2);for(const i of c)for(const j of c)if(i<j){const a=i/n|0,d=j/n|0,p=i%n,q=j%n;if(a==d||p==q||z[i]==z[j]||Math.abs(a-d)<2&&Math.abs(p-q)<2){b.add(i);b.add(j)}}return b};
   return{sol:()=>{for(let r_=0;r_<n;r_++)for(let c=0;c<n;c++){const i=r_*n+c;if(m[i]==2)continue;const t=z.slice();const S=solveCats(n,z);if(S[r_]==c)return i}return null},
@@ -91,13 +91,15 @@ document.addEventListener('pointermove',e=>{const d=dg;if(!d||e.pointerId!=d.id|
 const drop=e=>{const d=dg;dg=null;if(!d?.on)return;dragT=performance.now();d.g.up();if(live())cur.draw()};document.addEventListener('pointerup',drop);document.addEventListener('pointercancel',drop);
 document.addEventListener('keydown',e=>{if(!cur||cur.off||!$('.br')||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;const v=/^[0-9]$/.test(e.key)?'n'+e.key:e.key=='Backspace'?'x':{ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.key],b=v?$(`.br ${/^Arrow/.test(e.key)?'.pad ':''}[data-v="${v}"]`):null;if(b){e.preventDefault();b.click()}});
 const NAMES=Object.keys(BR);
-const GROUPS=[[['سرعة وتركيز','سرعة وتركيز'],'rail flock cups bdoor color schulte'],[['ذاكرة','ذاكرة'],'simon spot'],[['حزازير ومنطق','ألغاز ومنطق'],'knot shik cats trio schess bulls lights slide sudo hanoi'],[['حساب','حساب'],'bill ops']].map(([t,l])=>[t,l.split(' ')]);
-// علم مين؟ ع حيط الخريطة، والباقي بزاوية الأتاري
-const PL=k=>k=='flags'?'map':'arcade';
+const GROUPS=[[['سرعة وتركيز','سرعة وتركيز'],'rail flock cups bdoor color schulte'],[['ذاكرة','ذاكرة'],'simon spot'],[['حزازير ومنطق','ألغاز ومنطق'],'knot shik cats trio bulls lights slide sudo hanoi'],[['حساب','حساب'],'bill ops']].map(([t,l])=>[t,l.split(' ')]);
+// علم مين؟ ع حيط الخريطة، والحزازير والحساب ع لوح الحزازير، والخفّة والذاكرة بالأتاري
+const BRD=GROUPS.slice(2).flatMap(g=>g[1]);
+const PL=k=>k=='flags'?'map':BRD.includes(k)?'board':'arcade';
+const groupsAt=at=>{const b=store.get('best',{});return GROUPS.filter(([,l])=>PL(l[0])==at).map(([t,l])=>`${menu.grab?'':`<h3 class="mgr">${L2(t)}</h3>`}${menu(menuRows(b,at,l))}`).join('')};
 for(const k of NAMES)A[k]=()=>{Core.stop();let over=null;const ttl=()=>L(...BR[k][1]);
   const draw=()=>Core.show(ttl,()=>over!=null?endCard(L('خلصت الفيشة','انتهت اللعبة'),over,over>=300?'مخّك شغّال ع الديزل، ما بينطفي!':'اشرب كاسة شاي وارجع، المخ بدّه سكر.',k,PL(k)):`<div class="play">${Core.turnChip()}<div class="mh"><span>${L('النقاط','النقاط')} <b class="bs">${r.n}</b></span><b class="tm">${Math.ceil(t?.left()??BR[k][0])}</b></div>${r.html()}</div>`,()=>{r.stop();Core.stop();Views[PL(k)]()});
   let t=null;const r=start(k,PL(k),()=>Core.again());draw();
   t=Core.timer(BR[k][0],()=>{if(r.off)return;r.stop();if(Core.open!=PL(k))return;over=r.n;const b=store.get('best',{});if(over>(b[k]||0)){b[k]=over;store.set('best',b)}if(over)Core.award(T_(),over,ttl());Core.nextTurn();draw()})};
 const menuRows=(b,at='arcade',of=NAMES)=>of.filter(k=>PL(k)==at).map(k=>[k,'',L(...BR[k][1]),L(...BR[k][2])+(b[k]?` · ${L('أعلى نتيجة','الأعلى')} ${b[k]}`:'')]);
-return{BR,NAMES,GROUPS,start,menuRows,has:k=>!!BR[k],get cur(){return cur},T:{catMake,catSolve,sudoMake,sudoCount,FLAGS}}})();
-ALLG.arcade.push(...Brain.NAMES.filter(k=>k!='flags'));ALLG.map.push('flags');
+return{BR,NAMES,GROUPS,groupsAt,PL,start,menuRows,has:k=>!!BR[k],get cur(){return cur},T:{catMake,catSolve,sudoMake,sudoCount,FLAGS}}})();
+for(const k of Brain.NAMES)ALLG[Brain.PL(k)].push(k);

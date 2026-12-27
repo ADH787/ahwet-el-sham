@@ -25,7 +25,7 @@ const table=(v,me,names,act,o)=>{
   fresh(v,act);const ahead=pre(v,me);
   const key=v.n+'|'+v.won.join()+v.ph.replace(/trick|play/,'');if(key!=rk){rk=key;rv=null}
   const pile=(t,w)=>t.map(([p,c])=>card(c,`t${rel(p)} ${p==w?'win':''}`)).join('');
-  const seat=r=>{const p=at(r),b=BOTS.indexOf(names[p]);return `<div class="st_ r${r} ${o.on(p)?'on':''} ${o.us(p)?'us':''}">${CardArt.av(b<0?4:b,b<0?p:0)}<span class="tx"><b>${nm(p)}</b>${o.stat(p)}</span>${r&&v.cnt[p]?`<i class="fan">${TP().repeat(v.cnt[p])}</i>`:''}</div>`};
+  const seat=r=>{const p=at(r),b=BOTS.indexOf(names[p]);return `<div class="st_ r${r} ${o.on(p)?'on':''} ${o.us(p)?'us':''}">${b<0&&Look.av(names[p])||CardArt.av(b<0?4:b,b<0?p:0)}<span class="tx"><b>${nm(p)}</b>${o.stat(p)}</span>${r&&v.cnt[p]?`<i class="fan">${TP().repeat(v.cnt[p])}</i>`:''}</div>`};
   const R=rv!=null&&v.log[rv],n=v.log.length,name=n>1?`${L('اللطش','اللطش')} ${rv+1} ${L('من','من')} ${n}`:L('آخر لطش','آخر لطش');
   const rev=R?`<div class="rev" dir="rtl"><div class="trk" dir="ltr">${pile(R.t,R.w)}</div>${R.t.map(([p])=>`<em class="w${rel(p)} ${p==R.w?'win':''}">${nm(p)}</em>`).join('')}<div class="rvb"><b>${name}</b>${n>1?`<button data-a="lst" data-v="-1" ${rv?'':'disabled'}>${L('قبله','السابق')}</button><button data-a="lst" data-v="1" ${rv<n-1?'':'disabled'}>${L('بعده','التالي')}</button>`:''}<button class="pri" data-a="lst" data-v="x">${L('سكّر','إغلاق')}</button></div></div>`:'';
   return `<div class="ct_ ${v.m} ${o.lay?'lay':''}"><div class="sco">${o.top}</div>
@@ -84,8 +84,8 @@ const go=()=>{clearTimeout(tm);if(rv!=null)return;              // عم يراج
   if(s.ph=='redeal')return wait(1300,()=>{E().next(s);step()});
   if(s.ph=='trick')return wait(650,()=>{E().collect(s);done();step()});
   if(s.ph=='hand'||s.ph=='over')return;
-  if(s.turn)return wait(s.ph=='play'?380:600,()=>{E().act(s,s.turn,E().ai(s,s.turn));Core.snd('tap');done();step()});
-  if(s.ph=='play'&&s.hands[0].length==1)wait(300,()=>{E().act(s,0,{card:s.hands[0][0]});Core.snd('tap');done();step()})};
+  if(s.turn)return wait(s.ph=='play'?380:600,()=>{E().act(s,s.turn,E().ai(s,s.turn));Core.snd('card');done();step()});
+  if(s.ph=='play'&&s.hands[0].length==1)wait(300,()=>{E().act(s,0,{card:s.hands[0][0]});Core.snd('card');done();step()})};
 const done=()=>{if(s.ph=='over')Core.snd(E().wins(s).includes(0)?'win':'no');else if(s.ph=='hand')Core.snd(s.res[0]>0?'ok':'no')};
 const step=()=>{const f=auto(E().view(s,0),0,'trc',c=>A.trc('c:'+c));draw();if(!f)go()};
 A.trp=m=>{Core.stop();if(!NM[m])m='tr';s=keep[m];rv=null;if(!s||s.ph=='over')s=keep[m]=eng(m).start(m,41);step()};

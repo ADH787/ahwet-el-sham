@@ -2,17 +2,17 @@
 const Cafe=(()=>{
 const W=8373,H=900,S=560,MX=W-660; // MX: باب قعدة السهرة، بين باب القهوة والتلفزيون
 const ST=[ // من اليمين لليسار
-['trivia',['زاوية التلفزيون','ركن التلفاز'],['سؤال وجواب','أسئلة وأجوبة'],'#ff4858'],
-['stage',['كرسي الحكواتي','كرسي الحكواتي'],['تمثيل، ممنوعات، مين أنا','تمثيل وكلمات ممنوعة ومن أنا'],'#ffcc33'],
+['trivia',['زاوية التلفزيون','ركن التلفاز'],['سؤال وجواب، ومين أنا','أسئلة وأجوبة ومن أنا'],'#ff4858'],
+['stage',['كرسي الحكواتي','كرسي الحكواتي'],['تمثيل ورسم وحكايات','تمثيل ورسم وحكايات'],'#ffcc33'],
 ['kitchen',['البوفيه','البوفيه'],['إيموجي وكمّل المثل','رموز وأمثال'],'#ff9030'],
 ['bell',['طاولة الجرس','طاولة الجرس'],['جرس، صح وكذب، 5 ثواني','جرس وصح وخطأ'],'#70e050'],
 ['tawla',['طاولة الزهر','طاولة الزهر'],['محبوسة، فرنجية، ولعبة أور','محبوسة وفرنجية ولعبة أور'],'#48e0c8'],
 ['cards',['طاولة الشدّة','طاولة الورق'],['طرنيب وتركس، وحاسبة نقاط','طرنيب وتركس وحاسبة نقاط'],'#ff70b0'],
 ['map',['حيط الخريطة','جدار الخريطة'],['ألغاز جغرافيا','ألغاز جغرافية'],'#70e050'],
-['board',['لوح الحزازير','لوح الألغاز'],['حزازير وكلمات','ألغاز وكلمات'],'#ffcc33'],
-['bench',['مصطبة الختيارية','مصطبة الكبار'],['لو خيّروك وعلاك مصدّي','لو خيّروك وحكايات'],'#ff9030'],
+['board',['لوح الحزازير','لوح الألغاز'],['حزازير وكلمات وألعاب مخ','ألغاز وكلمات وذكاء'],'#ffcc33'],
+['bench',['مصطبة الختيارية','مصطبة الكبار'],['لو خيّروك، والسوق','لو خيّروك والسوق'],'#ff9030'],
 ['salfe',['البحرة','البحرة'],['برّا السالفة','خارج الموضوع'],'#58b8f8'],
-['arcade',['زاوية الأتاري','ركن الأتاري'],['ألعاب خفّة وألعاب مخ','ألعاب أركيد وذكاء'],'#ff70b0'],
+['arcade',['زاوية الأتاري','ركن الأتاري'],['فيشة وخفّة وذاكرة','ألعاب أركيد وسرعة'],'#ff70b0'],
 ['wheel',['دولاب الأحكام','عجلة الأحكام'],['للخسران بس','للخاسرين فقط'],'#ff4858'],
 ['mandal',['خيمة المندل','خيمة المندل'],['فكّر بحدا، وبيعرفه','فكّر بشخص وسيعرفه'],'#48e0c8']];
 const X=i=>W-990-S*i-S/2;
@@ -63,14 +63,15 @@ function maj(){room();const g=el&&$('#maj',el);if(!g)return;const{R,t,ps,run}=mj
 // جوّا القاعة: الصورة مالية الشاشة، والكراسي الفاضية إلها +
 function room(){const g=$('#mjv');if(!g)return;const{R,t,ps,run}=mjD(),XY=k=>Maj.SEAT[k].map(v=>v*3);
   const h=`<image href="${Maj.img(t)}" width="1200" height="675"/>${Maj.ORD.filter(k=>!ps.some(p=>p.st==k)).map(k=>{const[x,y]=XY(k);return `<g class="hot mje" data-a="mjs" data-v="${k}" role="button" aria-label="${L('كرسي فاضي','مقعد فارغ')}" transform="translate(${x} ${y})"><rect x="-58" y="-120" width="116" height="125" fill="transparent"/>${box(-24,-72,48,48,'#fff6dc','#140c1c')}<path d="M-12-51h24v6h-24zM-3-60h6v24h-6z" fill="#d8283c"/></g>`}).join('')}${folk(ps,t,XY,1,633)}`;
-  $('.mjq').hidden=!!R;$('.mjw_').textContent=R?'':Room.state();if(h==rmS&&g.firstChild)return;const first=!g.firstChild;rmS=h;g.innerHTML=h;tag(g);
+  $('.mjq').hidden=!!R;$('.lvb').hidden=!R||R.host&&ps.length<2;$('.mjr').style.setProperty('--art',`url(${Maj.img(t)})`);$('.mjw_').textContent=R?'':Room.state();if(h==rmS&&g.firstChild)return;const first=!g.firstChild;rmS=h;g.innerHTML=h;tag(g);
   if(first){const w=$('.mjr'),me=ps.find(p=>p.me);w.scrollLeft=(w.scrollWidth-w.clientWidth)*Math.max(0,Math.min(1,(Maj.SEAT[me?.st??3][0]*w.scrollWidth/400-w.clientWidth/2)/Math.max(1,w.scrollWidth-w.clientWidth)))}}
 Views.maj=()=>{Room.enter();document.body.classList.add('mjin');Core.onLeave(()=>document.body.classList.remove('mjin'));
-  Core.show(()=>L('قعدة السهرة','جلسة السهرة'),()=>{setTimeout(room);return `<div class="mjr" dir="ltr"><svg id="mjv" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMax slice"></svg></div><div class="mjq"><span class="mjw_" role="status"></span><button class="pri" data-a="inv">${L('اعزم رفقاتك','ادعُ أصدقاءك')}</button><button data-a="rlook">${L('شكلك','شكلك')}</button></div>`})};
+  Core.show(()=>L('قعدة السهرة','جلسة السهرة'),()=>{setTimeout(room);return `<button class="lvb" data-a="rbye" hidden><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h6v2H2v8h4v2H0zM4 5h4V3h1V2h1v2h1v1h1v2h-1v1h-1v2H9V9H8V7H4z"/></svg>${L('اطلع','خروج')}</button><div class="mjr" dir="ltr"><svg id="mjv" viewBox="0 0 1200 675" ></svg></div><div class="mjq"><span class="mjw_" role="status"></span><button class="pri" data-a="inv">${L('اعزم رفقاتك','ادعُ أصدقاءك')}</button><button data-a="rlook">${L('شكلك','شكلك')}</button></div>`})};
 function look(id,smooth=true){if(id=='maj')return el.scrollTo({left:mx(MX)-el.clientWidth/2,behavior:smooth&&!reduce()?'smooth':'auto'});if(!ST.some(s=>s[0]==id))return;el.scrollTo({left:mx(at(id))-el.clientWidth/2,behavior:smooth&&!reduce()?'smooth':'auto'})}
 // وين هو هلق فعلاً، حتى لو بنص الطريق
 const now_=()=>{const m=/matrix\(([^)]+)/.exec(getComputedStyle($('#waiter')).transform);return m?+m[1].split(',')[4]:wx};
 // aim: وين رايحة الكاميرا. إذا أبو صطيف بعيد وما حدا شايفه، بيفوت من طرف الشاشة اللي هو صوبه بدل ما يمشي كل القهوة ع العمى
+setInterval(()=>{if(!Core.open&&!document.hidden&&$('#waiter.go'))Core.snd('step')},310);
 function walk(x,cb,aim){const w=$('#waiter');let from=now_();
   if(aim!=null&&!reduce()){const s=el.firstChild.getBoundingClientRect().width/W,vw=el.clientWidth/s,l=el.scrollLeft/s,t=Math.max(0,Math.min(W-vw,aim-vw/2)),lo=Math.min(l,t)-150,hi_=Math.max(l,t)+vw+90;
     if(from<lo&&x>lo)from=lo;else if(from>hi_&&x<hi_)from=hi_}
@@ -103,7 +104,7 @@ const notes=(k,n,ms)=>{if(reduce())return;const [,x,y,w]=HOT.find(h=>h[0]==k);fo
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('transform',`translate(${Math.round((x+w*(.15+Math.random()*.6))/5)*5} ${y+45})`);g.setAttribute('pointer-events','none');
   g.innerHTML=`<g class="nt" style="--dx:${(Math.random()*110-55)|0}px"><path d="${NOTE[i%2]}" fill="${NCOL[i%5]}" stroke="#140c1c" stroke-width="5" paint-order="stroke"/></g>`;v.append(g);setTimeout(()=>g.remove(),1700)},i*ms)};
 const SEC={lamp(){if(el.classList.contains('dark'))return;el.classList.add('dark');Core.snd('no');say(pick(['انقطعت الكهربا! حدا معه شمعة؟','التقنين وصل ع القهوة!','يا أبو صطيف، المولّدة!']));setTimeout(()=>{el.classList.remove('dark');Core.snd('ok');say('إجت الكهربا! يا سلاااام!')},2600)},
-door(){Core.snd('dice');say(pick(['مين؟ «أنا.» مين أنا؟ «أنا أنا.»','الجار بدّه بصلتين.','بيّاع اليانصيب… قولوله مسافرين.','المختار! خبّوا الدفاتر.','«مرحبا، هون عرس بيت أبو أحمد؟»','ساعي البريد، ومعه رسالة من سنة 1998.']))},
+door(){Core.snd('wood');setTimeout(()=>Core.snd('wood'),170);setTimeout(()=>Core.snd('wood'),340);say(pick(['مين؟ «أنا.» مين أنا؟ «أنا أنا.»','الجار بدّه بصلتين.','بيّاع اليانصيب… قولوله مسافرين.','المختار! خبّوا الدفاتر.','«مرحبا، هون عرس بيت أبو أحمد؟»','ساعي البريد، ومعه رسالة من سنة 1998.']))},
 win(){Fun.sky()},
 clock(){say(pick(['الساعة هلق: بعد شوي.','وقفت من يوم ما وقف الترام.','صار وقت الشاي. دايماً.','خمس دقايق وجايين. من ساعتين.']))},
 oud(){const m=Maqam.play('oud');notes('oud',m.n,m.ms);say(`مقام ${m.name}. ${pick(['إيدك عن العود، هاد لجدّي!','جدّي كان يبكّي فيه الحارة.','آآآه يا ليل!'])}`)},

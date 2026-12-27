@@ -65,11 +65,11 @@ const cred=i=>`${PICS[i][3]}، ${PICS[i][4]}، Wikimedia Commons`;
 return{html,others,load,paint,cred}})();
 
 // لعبة خيارات عامة: make() بترجع {t,o,a,key,...}، وbody بترسم الراس
-const optG=(id,N,title,make,body,after,sec,back)=>{let i=-1,q,a,sc=0,good=0,tm;
+const optG=(id,N,title,make,body,after,sec,back)=>{let i=-1,q,a,sc=0,good=0,tm;const h=[];
   const next=()=>{i++;a=null;if(i>=N){Core.stop();Core.snd('win');A.ogr=()=>A[id]('');return Core.show(title,()=>`<div class="play"><div class="card"><small>${L('خلصت الجولة','انتهت الجولة')}</small><div class="big">${good}/${N}</div><p>${good>N*.7?pick(CHEERS):good>N*.3?L('مو بطّال!','لا بأس!'):pick(BOOS)}</p></div><div class="row two"><button class="xl" data-a="go" data-v="${back}">${L('لعبة تانية','لعبة أخرى')}</button><button class="pri xl" data-a="ogr">${L('كمان مرة','مرة أخرى')}</button></div></div>`,()=>Views[back]())}
     q=make();draw();q.go?.();tm=Core.timer(sec,()=>A.oga(-1))};
-  const draw=()=>Core.show(title,()=>`<div class="play og_"><div class="mh">${Core.turnChip()}<b class="big">${L2(q.t)}</b><span>${i+1}/${N}</span>${a==null?`<b class="tm">${sec}</b>`:''}</div>${body(q,a!=null)}<div class="opts">${q.o.map((o,k)=>`<button data-a="${a==null?'oga':after?'ogp':''}" data-v="${k}" class="${a==null?'':k==q.a?'y':k==a?'n':''}" ${a!=null&&!after?'disabled':''}>${esc(L2(o))}</button>`).join('')}</div>${a!=null?`${q.n?`<p class="worth">${L2(q.n)}</p>`:''}<button class="pri xl" data-a="ogn">${L('اللي بعده','التالي')}</button>`:''}</div>`,()=>{Core.stop();Ear.stop();Views[back]()});
-  A.oga=k=>{if(a!=null)return;const l=tm?Math.ceil(tm.left()):0;Core.stop();Ear.stop();a=+k;if(a==q.a){good++;const p=100+l*10;sc+=p;Core.award(Core.T(),p,title())}else Core.snd('no');draw()};
+  const draw=()=>Core.show(title,()=>`<div class="play og_"><div class="mh">${Core.turnChip()}<b class="big">${L2(q.t)}</b>${a==null?`<b class="tm">${sec}</b>`:''}</div>${cntBar(h,N,a!=null)}${body(q,a!=null)}<div class="opts">${q.o.map((o,k)=>`<button data-a="${a==null?'oga':after?'ogp':''}" data-v="${k}" class="${a==null?'':k==q.a?'y':k==a?'n':''}" ${a!=null&&!after?'disabled':''}>${esc(L2(o))}</button>`).join('')}</div>${a!=null?`${q.n?`<p class="worth">${L2(q.n)}</p>`:''}<button class="pri xl" data-a="ogn">${L('اللي بعده','التالي')}</button>`:''}</div>`,()=>{Core.stop();Ear.stop();Views[back]()});
+  A.oga=k=>{if(a!=null)return;const l=tm?Math.ceil(tm.left()):0;Core.stop();Ear.stop();a=+k;h.push(a==q.a?1:0);if(a==q.a){good++;const p=100+l*10;sc+=p;Core.award(Core.T(),p,title())}else Core.snd('no');draw()};
   A.ogp=k=>after&&after(q,+k);A.ogn=()=>{Ear.stop();Core.nextTurn();next()};next()};
 const mix4=(o,p)=>{const k=shuffle([0,1,2,3]);return{o:k.map(i=>o[i]),p:p&&k.map(i=>p[i]),a:k.indexOf(0)}};
 A.ear=()=>{if(muted){A.mute();Core.toast(L('شغّلنا الصوت لهاللعبة','تم تشغيل الصوت لهذه اللعبة'))}
