@@ -63,10 +63,10 @@ function maj(){room();const g=el&&$('#maj',el);if(!g)return;const{R,t,ps,run}=mj
 // جوّا القاعة: الصورة مالية الشاشة، والكراسي الفاضية إلها +
 function room(){const g=$('#mjv');if(!g)return;const{R,t,ps,run}=mjD(),XY=k=>Maj.SEAT[k].map(v=>v*3);
   const h=`<image href="${Maj.img(t)}" width="1200" height="675"/>${Maj.ORD.filter(k=>!ps.some(p=>p.st==k)).map(k=>{const[x,y]=XY(k);return `<g class="hot mje" data-a="mjs" data-v="${k}" role="button" aria-label="${L('كرسي فاضي','مقعد فارغ')}" transform="translate(${x} ${y})"><rect x="-58" y="-120" width="116" height="125" fill="transparent"/>${box(-24,-72,48,48,'#fff6dc','#140c1c')}<path d="M-12-51h24v6h-24zM-3-60h6v24h-6z" fill="#d8283c"/></g>`}).join('')}${folk(ps,t,XY,1,633)}`;
-  $('.mjq').hidden=!!R;if(h==rmS&&g.firstChild)return;const first=!g.firstChild;rmS=h;g.innerHTML=h;tag(g);
+  $('.mjq').hidden=!!R;$('.mjw_').textContent=R?'':Room.state();if(h==rmS&&g.firstChild)return;const first=!g.firstChild;rmS=h;g.innerHTML=h;tag(g);
   if(first){const w=$('.mjr'),me=ps.find(p=>p.me);w.scrollLeft=(w.scrollWidth-w.clientWidth)*Math.max(0,Math.min(1,(Maj.SEAT[me?.st??3][0]*w.scrollWidth/400-w.clientWidth/2)/Math.max(1,w.scrollWidth-w.clientWidth)))}}
-Views.maj=()=>{if(!Core.walking)return Core.go('room');document.body.classList.add('mjin');Core.onLeave(()=>document.body.classList.remove('mjin'));
-  Core.show(()=>L('قعدة السهرة','جلسة السهرة'),()=>{setTimeout(room);return `<div class="mjr" dir="ltr"><svg id="mjv" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMax slice"></svg></div><div class="mjq"><button class="pri" data-a="inv">${L('اعزم رفقاتك','ادعُ أصدقاءك')}</button><button data-a="rlook">${L('شكلك','شكلك')}</button></div>`})};
+Views.maj=()=>{Room.enter();document.body.classList.add('mjin');Core.onLeave(()=>document.body.classList.remove('mjin'));
+  Core.show(()=>L('قعدة السهرة','جلسة السهرة'),()=>{setTimeout(room);return `<div class="mjr" dir="ltr"><svg id="mjv" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMax slice"></svg></div><div class="mjq"><span class="mjw_" role="status"></span><button class="pri" data-a="inv">${L('اعزم رفقاتك','ادعُ أصدقاءك')}</button><button data-a="rlook">${L('شكلك','شكلك')}</button></div>`})};
 function look(id,smooth=true){if(id=='maj')return el.scrollTo({left:mx(MX)-el.clientWidth/2,behavior:smooth&&!reduce()?'smooth':'auto'});if(!ST.some(s=>s[0]==id))return;el.scrollTo({left:mx(at(id))-el.clientWidth/2,behavior:smooth&&!reduce()?'smooth':'auto'})}
 // وين هو هلق فعلاً، حتى لو بنص الطريق
 const now_=()=>{const m=/matrix\(([^)]+)/.exec(getComputedStyle($('#waiter')).transform);return m?+m[1].split(',')[4]:wx};

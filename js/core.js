@@ -25,7 +25,7 @@ let redraw=null,tick=null,ac=null,cleanup=null,openId='',direct=false,skip=null;
 // walk: القهوة، list: كل الألعاب بصفحة. كل زيارة بتبلّش بالمشي، والاختيار بيضل بس لهالزيارة
 let view_='walk';try{view_=sessionStorage.getItem('sham.view')||'walk'}catch{}
 const RM=()=>typeof Room=='undefined'?null:Room;   // بالسهرة الأونلاين القهوة هي القعدة، مهما كانت الواجهة
-const listy=()=>view_=='list'&&!RM()?.V;
+const listy=()=>view_=='list'&&!RM()?.full();
 const save=()=>hud();
 function snd(k){
   if(muted)return;
