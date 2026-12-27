@@ -16,10 +16,12 @@ const file=k=>(k=='sham'?'art/cafe.png':`art/cafe-${k}.png`)+VER,art=()=>file(id
 const paint=()=>{const s=document.documentElement.style,[,,,a,b]=T[id];if(id=='sham'){for(const v of ['--art','--pa','--pb','--pc','--pd'])s.removeProperty(v);return}
   s.setProperty('--art',`url(${new URL(art(),location.href.split('#')[0])})`);s.setProperty('--pa',a+'f2');s.setProperty('--pb',a+'d9');s.setProperty('--pc',b+'b8');s.setProperty('--pd',a)};
 paint();
+// ضيف بسهرة: بيشوف بلد صاحب السهرة، وبلده المحفوظ ما بيتغيّر
+const as=k=>{const n=k&&T[k]?k:store.get('town','sham'),m=T[n]?n:'sham';want='';if(m==id)return;id=m;paint();Core.hud();Cafe.draw()};
 let want='';
 A.town=k=>{if(!T[k])return;if(k==id&&!want){A.view('walk');return}want=k;$$('.town button').forEach(b=>b.classList.toggle('ld',b.dataset.v==k));
-  const im=new Image();im.onload=()=>{if(want!=k)return;want='';id=k;store.set('town',k);paint();Core.hud();Cafe.draw();Core.snd('ok');
+  const im=new Image();im.onload=()=>{if(want!=k)return;want='';id=k;store.set('town',k);paint();Core.hud();Cafe.draw();Core.snd('ok');Room.moved();
     if(Core.open=='town'){A.view('walk');setTimeout(()=>Cafe.say(T[k][2]),500)}};
   im.onerror=()=>{if(want!=k)return;want='';$$('.town .ld').forEach(b=>b.classList.remove('ld'));Core.toast(L('ما قدرنا نوصل لهالبلد. جرّب كمان شوي.','تعذّر تحميل الصورة، حاول بعد قليل.'))};im.src=file(k)};
-return{art,waiter:i=>WAITER[id][i],id:()=>id,name:()=>L2(T[id][0]),hi:()=>id=='sham'?null:T[id][2],
+return{as,art,waiter:i=>WAITER[id][i],id:()=>id,name:()=>L2(T[id][0]),hi:()=>id=='sham'?null:T[id][2],
  view:()=>Core.show(()=>L('بلد القهوة','مدينة المقهى'),()=>`<p class="townp">${L('نفس القهوة ونفس الألعاب، وين بدك تفتحها اليوم؟','المقهى نفسه والألعاب نفسها، أين تريد أن تفتحه اليوم؟')}</p><div class="town">${Object.entries(T).map(([k,[n,d]])=>`<button data-a="town" data-v="${k}" aria-pressed="${k==id}"><img src="art/t-${k}.png${VER}" alt="" width="150" height="112"><b>${L2(n)}</b><span>${L2(d)}</span></button>`).join('')}</div>${Ram.toggle()}${langBar()}`)}})();

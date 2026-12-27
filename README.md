@@ -52,3 +52,4 @@
 
 ## صندوق الاقتراحات
 `js/box.js` ← `functions/suggest.js` ← غرفة `suggestions` بالـDurable Object. كل ربع ساعة `.github/workflows/suggestions.yml` بيشغّل `tools/suggestions.mjs`، وكل اقتراح جديد بيصير [Issue](https://github.com/ADH787/ahwet-el-sham/issues?q=label%3Asuggestion).
+- السهرة الأونلاين: القعدة وحدة للكل وبتتغيّر مع بلد القهوة عند صاحب السهرة. بس هو بيطلع ع القهوة (`gate` بـ`js/room.js`)، وكل زاوية بتفرجيه ألعاب السهرة اللي فيها (`AT`).

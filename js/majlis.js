@@ -13,7 +13,7 @@ const html=(ps,t,o={})=>`<div class="mjw"><div class="mjs ${o.dim?'nt_':''}" sty
 let sx=null;const center=()=>{const w=$('.mjw');if(!w)return;w.scrollLeft=sx??(w.scrollWidth-w.clientWidth)/2;w.onscroll=()=>sx=w.scrollLeft};
 
 // ===== تعديل الشكل =====
-let tab=9,done=null;const SW={0:Look.SK,2:Look.HC,6:Look.CC,11:Look.EC};
+let tab=9,done=null,live=null;const SW={0:Look.SK,2:Look.HC,6:Look.CC,11:Look.EC};
 const cur=k=>Look.d36.indexOf(Look.me[k]),set=(k,v)=>{const a=[...Look.me];a[k]=Look.d36[v];return a.join('')};
 // اللي عم تنقّي منه لازم يبيّن بالصور: الشعر بلا حجاب، والعيون بلا نضارات شمس
 const cover=()=>[1,2].includes(tab)&&[2,3,4,5,6,7,12,13].includes(cur(4)),shot=i=>{const a=[...set(tab,i)];if([1,2].includes(tab)&&cover())a[4]='0';if([9,10,11,12,13].includes(tab)&&a[8]=='2')a[8]='0';if(tab==14&&['4','6','7'].includes(a[3]))a[3]='1';return a.join('')};
@@ -23,8 +23,8 @@ const editor=t=>{const [name,l]=Look.F[tab],now=cur(tab),body=[5,7].includes(tab
 <div class="lko" role="group" aria-label="${L2(name)}">${l.map((n,i)=>`<button data-a="lks" data-v="${i}" aria-pressed="${i==now}" aria-label="${n}">${SW[tab]?`<i style="background:${SW[tab][i]}"></i>`:`<span class="${body?'':'hd'}"><img src="${Look.src(shot(i),0)}" alt=""></span>`}<b>${n}</b></button>`).join('')}</div>
 <div class="row lkb"><button class="xl" data-a="lkr">${L('شكل ع الحظ','شكل عشوائي')}</button><button class="pri xl" data-a="lkd">${L('هيك تمام','حفظ')}</button></div></div></div>`};
 const redo=top=>{const y=top?0:$('.lko')?.scrollTop||0,x=$('.lkt')?.scrollLeft||0;Core.again();if($('.lko'))$('.lko').scrollTop=y;if($('.lkt'))$('.lkt').scrollLeft=x};
-A.lkt=v=>{tab=+v;redo(1)};A.lks=v=>{Look.me=set(tab,+v);Core.snd('tap');redo()};A.lkr=()=>{Look.me=Look.rand();Core.snd('dice');redo()};A.lkd=()=>done?.();
-return{SEAT,ORD,N,ok,img,pose,src,free,html,center,editor,onDone(f){done=f}}})();
+A.lkt=v=>{tab=+v;redo(1)};A.lks=v=>{Look.me=set(tab,+v);Core.snd('tap');redo();live?.()};A.lkr=()=>{Look.me=Look.rand();Core.snd('dice');redo();live?.()};A.lkd=()=>done?.();
+return{SEAT,ORD,N,ok,img,pose,src,free,html,center,editor,onDone(f,l){done=f;live=l}}})();
 
 // ---------- بطاقة السهرة: صورة وحدة للواتساب ----------
 const Card=(()=>{

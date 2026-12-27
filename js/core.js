@@ -24,7 +24,8 @@ let tpick=false;const T=()=>on?night.turn%night.teams.length:0;
 let redraw=null,tick=null,ac=null,cleanup=null,openId='',direct=false,skip=null;
 // walk: القهوة، list: كل الألعاب بصفحة. كل زيارة بتبلّش بالمشي، والاختيار بيضل بس لهالزيارة
 let view_='walk';try{view_=sessionStorage.getItem('sham.view')||'walk'}catch{}
-const listy=()=>view_=='list';
+const RM=()=>typeof Room=='undefined'?null:Room;   // بالسهرة الأونلاين القهوة هي القعدة، مهما كانت الواجهة
+const listy=()=>view_=='list'&&!RM()?.V;
 const save=()=>hud();
 function snd(k){
   if(muted)return;
@@ -66,8 +67,8 @@ function show(title,draw,back){
 }
 const again=()=>redraw&&redraw();
 function route(){
-  const h=location.hash.slice(1),id=!h&&listy()?'home':h=='home'?'':h;direct=false;document.body.classList.toggle('home',id=='home');stop();cleanup&&cleanup();cleanup=null;
-  if(Views[id]){openId=id;$('#panel').hidden=false;$('#panel').style.setProperty('--sx',(Cafe.ST.some(s=>s[0]==id)?Cafe.at(id):Cafe.MX)/900);document.body.classList.add('in');Views[id]();}
+  const h=location.hash.slice(1),id0=!h&&listy()?'home':h=='home'?'':h,id=RM()?RM().gate(id0):id0;if(id!==id0)history.replaceState(null,'',location.pathname+location.search+(id?'#'+id:''));direct=false;document.body.classList.toggle('home',id=='home');stop();cleanup&&cleanup();cleanup=null;
+  if(Views[id]){openId=id;$('#panel').hidden=false;$('#panel').style.setProperty('--sx',(Cafe.ST.some(s=>s[0]==id)?Cafe.at(id):Cafe.MX)/900);document.body.classList.add('in');RM()?.corner(id)||Views[id]();}
   else{const was=openId;openId='';redraw=null;$('#panel').hidden=true;document.body.classList.remove('in');if(was)Cafe.focus(was)}
 }
 addEventListener('hashchange',()=>{const s=skip;skip=null;if(s!==location.hash.slice(1))route()});
