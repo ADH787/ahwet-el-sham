@@ -47,11 +47,13 @@ function hud(){
   const rm=document.body.classList.contains('inroom');b.classList.toggle('onl',rm);b.innerHTML=!on||rm?`<i style="--c:${rm?'#d8283c':'#140c1c'}">${icon('fez',26)}<b>${L('السهرة','السهرة')}${rm?'<i class="liv"></i>':''}</b></i>`:night.teams.map((t,i)=>`<i style="--c:${tc(i)}" class="${lead>0&&t.s==lead?'top':''} ${i==T()?'now':''}"><span>${esc(t.n.replace(/^فريق /,''))}</span><b>${t.s}</b></i>`).join('');
   const w=$('.now',b);if(w&&b.scrollWidth>b.clientWidth)b.scrollLeft=w.offsetLeft-b.clientWidth/2+w.offsetWidth/2;
   $('#bscore').setAttribute('aria-label',L('السهرة','السهرة'));$('#bbox').innerHTML=`${icon('box',26)}<b>${L('اقترح لعبة','اقترح لعبة')}</b>`;$('#bbox').setAttribute('aria-label',L('اقترح لعبة','اقترح لعبة'));
-  const bt=$('#btown');if(typeof Town!='undefined'){bt.innerHTML=`<img src="art/t-${Town.id()}.png${VER}" alt=""><b>${L('بلد القهوة','مدينة المقهى')}</b>`;bt.setAttribute('aria-label',L('بلد القهوة','مدينة المقهى')+': '+Town.name())}
+  const bt=$('#btown');if(typeof Town!='undefined'){bt.innerHTML=`${Town.ico()}<b>${L('بلد القهوة','مدينة المقهى')}</b>`;bt.setAttribute('aria-label',L('بلد القهوة','مدينة المقهى')+': '+Town.name())}
   const seg=(on,a)=>a.map((t,i)=>`<span class="${on==i?'on':''}">${t}</span>`).join('');
-  $('#blang').innerHTML=seg(lang=='sy'?0:1,['سوري','فصحى']);$('#blang').setAttribute('aria-label',lang=='sy'?'اللهجة: سوري. اكبس للفصحى':'اللغة: فصحى. اضغط للهجة السورية');
+  $('#blang').innerHTML=`<b>${L('الحكي','اللغة')}</b><i>${seg(lang=='sy'?0:1,['سوري','فصحى'])}</i>`;$('#blang').setAttribute('aria-label',lang=='sy'?'اللهجة: سوري. اكبس للفصحى':'اللغة: فصحى. اضغط للهجة السورية');
   $('#bview').innerHTML=listy()?`${icon('fez',26)}<b><u>${L('امشي ب','تجوّل في ')}</u>${L('القهوة','المقهى')}</b>`:`<i class="grd"></i><b><u>كل </u>الألعاب</b>`;$('#bview').setAttribute('aria-label',listy()?L('امشي بالقهوة','تجوّل في المقهى'):'كل الألعاب');
-  $('#bmute').innerHTML=icon(muted?'mut':'spk',24);
+  $('#bmute').innerHTML=`<b>${L('الصوت','الصوت')}</b><i>${seg(muted?1:0,[L('شغّال','يعمل'),L('مسكّر','مغلق')])}</i>`;$('#bmute').setAttribute('aria-label',muted?L('شغّل الصوت','تشغيل الصوت'):L('سكّر الصوت','كتم الصوت'));
+  $('#bbox2').innerHTML=`<b>${L('اقترح لعبة','اقترح لعبة')}</b>${icon('box',26)}`;
+  $('#bset').innerHTML=`<svg class="px" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 1h12v2H0zM0 5h12v2H0zM0 9h12v2H0z"/><path fill="#ffcc33" d="M7 0h3v4H7zM2 4h3v4H2zM6 8h3v4H6z"/></svg>`;$('#bset').setAttribute('aria-label',L('إعدادات: الحكي والصوت','الإعدادات: اللغة والصوت'));
 }
 function award(i,pts,why){if(!on){if(pts>0){snd('ok');toast(pick(CHEERS))}else snd('no');return}night.teams[i].s+=pts;night.log.unshift({i,pts,why});night.log.length=Math.min(night.log.length,60);save();snd(pts>0?'ok':'no');if(pts>0)toast(pick(CHEERS)+' \u200e+'+pts)}
 // draw بترجع HTML؛ منحفظها لنعيد الرسم لما تتغير اللغة
@@ -80,6 +82,9 @@ A.go=go;A.cafe=()=>go('');
 A.view=v=>{view_=v||(listy()?'walk':'list');try{sessionStorage.setItem('sham.view',view_)}catch{}hud();go('')};
 A.lang=()=>{lang=lang=='sy'?'ms':'sy';store.set('lng',lang);hud();Cafe.draw();again()};
 A.mute=()=>{muted=!muted;store.set('mute',muted);hud()};
+// لوحة الإعدادات الزغيرة: بتتسكّر إذا كبست برّاها
+const hset=v=>{const e=$('#hset');e.hidden=v??!e.hidden;$('#bset').setAttribute('aria-expanded',!e.hidden)};A.hset=()=>hset();
+for(const t of['pointerdown','click'])document.addEventListener(t,e=>{if(!e.target.closest?.('#hset,#bset'))hset(true)},true);addEventListener('keydown',e=>{if(e.key=='Escape')hset(true)});addEventListener('hashchange',()=>hset(true));
 // أزرار «مين جاوب؟»
 let onAward=null;
 const awardBtns=(pts,why,cb,only)=>{onAward={pts,why,cb};if(!on)return `<button class="pri xl" data-a="aw" data-v="-2">${L('اللي بعده','التالي')}</button>`;return `<div class="award"><p>${L('مين جاوب صح؟','من أجاب إجابة صحيحة؟')}</p><div class="row">${night.teams.map((t,i)=>only!=null&&only!=i?'':`<button class="team" style="--c:${tc(i)}" data-a="aw" data-v="${i}">${esc(t.n)}<b dir="ltr">+${pts}</b></button>`).join('')}<button class="ghost" data-a="aw" data-v="-1">${L('ولا حدا','لا أحد')}</button></div></div>`};

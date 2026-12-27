@@ -19,11 +19,11 @@ const SV='sham.vx',secret=()=>{const c=Room.H.code;let o=null;try{o=JSON.parse(s
 const grant=async p=>{if(p.id==Room.H?.me)return;const c=Room.H.code;try{await load();if(Room.H?.code!=c)return;const s=secret(),[room,k]=await Promise.all([Voxa.roomFor(s),Voxa.ticket(s,p.i)]);if(Room.H?.code==c&&p.on&&!p.gone)Room.tell(p,{t:'vx',room,k})}catch{}};
 
 // ---------- عند كل واحد ----------
-let msgs=[],last=0,unread=0,open=false,room='',list=[],v=null,st=null,cred=null,busy=false,tok=0,tried=-1e9,shut=false,pref=new Map,sel=null,spk=new Set;
+let msgs=[],last=0,unread=0,open=false,bar=false,qk=false,room='',list=[],v=null,st=null,cred=null,busy=false,tok=0,tried=-1e9,shut=false,pref=new Map,sel=null,spk=new Set;
 const post=m=>Room.post(m),P=i=>Room.V?.ps.find(p=>p.i==i),pf=i=>pref.get(i)||{v:1,m:false};
 const hear=d=>{
-  if(d.t=='chh'){if(Array.isArray(d.l)&&d.l.length){const old=last;msgs=d.l.filter(x=>x&&typeof x=='object').map(fix);last=msgs.at(-1)?.k||0;if(old&&last>old&&!open)unread+=msgs.filter(x=>x.k>old&&x.i!=Room.V?.me).length;log();hud()}return true}
-  if(d.t=='chat'){if(!d.x||typeof d.x!='object')return true;const x=fix(d.x);if(x.k<last)msgs=[];last=x.k;msgs.push(x);msgs=msgs.slice(-60);if(x.i!=Room.V?.me){if(!open){unread++;Core.toast(x.n+': '+(x.m.length>46?x.m.slice(0,45)+'…':x.m))}Core.snd('tap')}log();hud();return true}
+  if(d.t=='chh'){if(Array.isArray(d.l)&&d.l.length){const old=last;msgs=d.l.filter(x=>x&&typeof x=='object').map(fix);last=msgs.at(-1)?.k||0;if(old&&last>old&&!seen())unread+=msgs.filter(x=>x.k>old&&x.i!=Room.V?.me).length;log();hud()}return true}
+  if(d.t=='chat'){if(!d.x||typeof d.x!='object')return true;const x=fix(d.x);if(x.k<last)msgs=[];last=x.k;msgs.push(x);msgs=msgs.slice(-60);if(!open)bubble(x);if(x.i!=Room.V?.me){if(!seen())unread++;Core.snd('tap')}log();hud();return true}
   if(d.t=='chx'){Core.toast({slow:L('ع مهلك! خلّي غيرك يحكي.','تمهّل قليلاً.'),spoil:L('لا تحرق الجواب!','لا تكشف الإجابة!')}[d.w]||'');return true}
   if(d.t=='vx'){if(Room.H||typeof d.room!='string'||typeof d.k!='string'||d.room.length>300||d.k.length>600)return true;cred={room:d.room,ticket:d.k};if(v)return true;if(busy)enter();else link(true);return true}
   return false};
@@ -48,8 +48,18 @@ const enter=()=>{if(!Room.V||inV())return;shut=false;if(open_()){busy=true;v.sta
   if(busy&&window.Voxa&&!cred&&!Room.H)return;busy=true;const k=tok;voice();setTimeout(()=>{if(k==tok&&busy&&!v){busy=false;voice();Core.toast(WHY())}},13000);
   load().then(()=>{if(k!=tok||!busy)return;if(Room.H)for(const p of Room.live())grant(p);if(open_())v.startVoice();else post({t:'vxr'})},()=>{if(k!=tok)return;busy=false;voice();Core.toast(WHY())})};
 const leave=()=>{busy=false;try{v?.stopVoice()}catch{}voice()},reset=()=>{tok++;drop();cred=null;shut=false;tried=-1e9;pref.clear();sel=null;msgs=[];last=unread=0};
+// ---------- فقاعة الحكي فوق الشخصية، وإذا مو مبيّنة ع الشاشة بتطلع تحت الشريط ----------
+const inR=()=>document.body.classList.contains('mjin'),seen=()=>open||bar||inR();
+const bb=new Map();let bT=0;
+const who_=i=>{for(const e of $$(document.body.classList.contains('in')?`#mjv [data-p="${i}"],.mjs [data-p="${i}"]`:`#maj [data-p="${i}"]`)){const r=($('image,img',e)||e).getBoundingClientRect();if(r.width&&r.right>30&&r.left<innerWidth-30&&r.bottom>70&&r.top<innerHeight)return r}return null};
+const place=()=>{if(!bb.size){clearInterval(bT);bT=0;return}const T=now(),top=($('#hud').getBoundingClientRect().bottom||64)+6,put_=[];let y0=top+(bar&&!inR()?($('#tkb')?.offsetHeight||0)+8:0);
+  for(const[i,b]of bb){if(T>b.t||!Room.V){b.e.remove();bb.delete(i);continue}const r=who_(i),w=b.e.offsetWidth,h=b.e.offsetHeight;b.e.classList.toggle('fr',!r);let x,y;
+    if(r){const c=r.left+r.width/2;x=Math.max(6,Math.min(innerWidth-w-6,c-w/2));y=r.top+r.height*.07-h-12;for(const q of put_)if(x<q.x+q.w+4&&x+w+4>q.x&&y<q.y+q.h+4&&y+h+4>q.y)y=q.y-h-6;y=Math.max(top,y);b.e.style.setProperty('--tx',Math.max(14,Math.min(w-14,c-x))+'px')}
+    else{x=innerWidth-w-10;y=y0;y0+=h+8}
+    put_.push({x,y,w,h});b.e.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`}};
+const bubble=x=>{bb.get(x.i)?.e.remove();bb.delete(x.i);const e=document.createElement('div');e.className='bbu';e.style.setProperty('--c',Room.COL[x.i%Room.COL.length]);e.innerHTML=`<b>${pic(P(x.i))}${esc(x.n)}</b><span dir="auto">${esc(x.m)}</span>`;document.body.append(e);bb.set(x.i,{e,t:now()+4500+x.m.length*60});if(!bT)bT=setInterval(place,120);place()};
 // مين عم يحكي هلق: حلقة صفرا حوالين شخصيته
-const glow=()=>{$$('[data-p]').forEach(e=>e.classList.toggle('spk',spk.has(+e.dataset.p)));$('#bvoc')?.classList.toggle('spk',spk.has(Room.V?.me))};
+const glow=()=>{$$('[data-p]').forEach(e=>e.classList.toggle('spk',spk.has(+e.dataset.p)));$$('#bvoc,.tkM').forEach(e=>e.classList.toggle('spk',spk.has(Room.V?.me)))};
 const put=(e,h)=>{if(e.h_!==h){e.h_=h;e.innerHTML=h}};
 // ---------- الشاشة ----------
 const B=r=>{let d='';r.split('/').forEach((l,y)=>[...l].forEach((c,x)=>{if(c=='#')d+=`M${x} ${y}h1v1h-1z`}));return `<svg class="tki" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`};
@@ -57,8 +67,18 @@ const IC={chat:B('.##########./############/############/##.##.##.###/##.##.##.#
  off:B('#...####..../##..####..../.##.####..../..######..../.#.#####..#./.#..####..#./.#...####.#./.##...##.##./..######.##./.....##..##./.....##...##/...######...#'),snd:B('.....#....../....##...#../...###....#./######.#..#./######..#.#./######..#.#./######..#.#./######..#.#./######.#..#./...###....#./....##...#../.....#......'),nsnd:B('.....#....../....##....../...###....../######.#...#/######..#.#./######...#../######...#../######..#.#./######.#...#/...###....../....##....../.....#......'),bye:B('######....../#....#....../#....#..#.../#....#..##../#....######./#...########/#...########/#....######./#....#..##../#....#..#.../#....#....../######......')};
 const QK=['يلا بلا كسل!','عم تغشّ!','شو هاللعب يا معلّم!','لحظة، عم صبّ شاي','صحتين وعافية','وحياة شواربي مو أنا','خسرت بس بكرامة','مين جاب هالزلمة؟'];
 const live=()=>!!Room.V&&Room.full();
-const hud=()=>{const v=$('#bvoc'),c=$('#bchat');if(!v)return;const l=live();v.hidden=c.hidden=!l;if(!l)return;document.body.classList.add('talk');const o=inV();
-  put(c,IC.chat+(unread?`<b>${unread>9?'9+':unread}</b>`:''));c.setAttribute('aria-label',L('الحكي','المحادثة')+(unread?` (${unread})`:''));put(v,(o&&!micOn()?IC.off:IC.mic)+(!o&&list.length?`<b>${list.length}</b>`:''));v.classList.toggle('on',o&&micOn());v.classList.toggle('no',o&&!micOn());v.setAttribute('aria-label',o?(micOn()?L('اكتم المايك','كتم الميكروفون'):L('افتح المايك','فتح الميكروفون')):L('الحكي بالصوت','المحادثة الصوتية'));glow()};
+const hud=()=>{const v=$('#bvoc'),c=$('#bchat');if(!v)return;const l=live();v.hidden=c.hidden=!l;line();if(!l)return;document.body.classList.add('talk');const o=inV();c.setAttribute('aria-expanded',bar);
+  put(c,IC.chat+(unread?`<b>${unread>9?'9+':unread}</b>`:''));c.setAttribute('aria-label',L('الحكي','المحادثة')+(unread?` (${unread})`:''));put(v,(o&&!micOn()?IC.off:IC.mic)+(!o&&list.length?`<b>${list.length}</b>`:''));v.classList.toggle('on',o&&micOn());v.classList.toggle('no',o&&!micOn());v.setAttribute('aria-label',o?(micOn()?L('اكتم المايك','كتم الميكروفون'):L('افتح المايك','فتح الميكروفون')):L('الحكي بالصوت','المحادثة الصوتية'));
+  const m=$('#tkb .tkM');if(m){put(m,o&&!micOn()?IC.off:IC.mic);m.className='tkM'+(o?micOn()?' on':' no':'');m.disabled=busy;m.setAttribute('aria-label',v.getAttribute('aria-label'));$('#tkb voxa-badge').hidden=!o}glow()};
+// سطر الكتابة: بالقعدة مفتوح دايماً، وبباقي المحلات بيطلع من زر الحكي
+const keys=e=>{e.addEventListener('keydown',x=>{x.stopPropagation();if(x.key=='Escape'){hide();if(bar)A.tkc()}});e.addEventListener('keyup',x=>x.stopPropagation());
+  e.addEventListener('submit',x=>{x.preventDefault();x.stopPropagation();const i=$('input:not([type=range])',x.target),m=cut(i.value,200);if(!m)return;post({t:'chat',m});i.value='';i.focus()})};
+const line=()=>{const on=live()&&(bar||inR());let e=$('#tkb');document.body.classList.toggle('tkl_',on);if(!on){e?.remove();return}
+  const k=lang_();if(e&&e.dataset.k==k){$('.tkq',e).hidden=!qk;return}const old=$('#tki',e||document.createElement('i'))?.value||'',f=e?.contains(document.activeElement);e?.remove();
+  e=document.createElement('section');e.id='tkb';e.dataset.k=k;e.setAttribute('aria-label',L('حكي السهرة','محادثة السهرة'));
+  e.innerHTML=`<div class="tkq" ${qk?'':'hidden'}>${QK.map((q,i)=>`<button type="button" data-a="tkq" data-v="${i}">${q}</button>`).join('')}</div><form autocomplete="off"><button type="button" class="tkM" data-a="tkv"></button><input id="tki" maxlength="200" enterkeyhint="send" placeholder="${L('احكي مع الشلّة…','اكتب رسالة…')}" aria-label="${L('رسالتك','رسالتك')}"><button class="pri">${L('ابعت','إرسال')}</button><button type="button" data-a="tkr" class="tkR" aria-label="${L('جمل جاهزة','عبارات جاهزة')}">${IC.chat}</button><button type="button" data-a="tkp" class="tkH">${L('السجل','السجل')}</button></form><voxa-badge hidden></voxa-badge>`;
+  document.body.append(e);keys(e);const i=$('#tki');i.value=old;if(f)i.focus()};
+const lang_=()=>L('s','m');
 const pic=p=>p?.lk?`<img src="${Look.src(p.lk,0)}" alt="">`:'';
 const voice=()=>{const e=$('#tkp .tkv');if(!e||!Room.V)return;const V=Room.V,A_=document.activeElement;if(A_?.type=='range'&&e.contains(A_)&&sel!=null&&list.some(x=>x.i==sel))return;
   const lg=$('#tkp .tkl'),low=lg&&lg.scrollHeight-lg.scrollTop-lg.clientHeight<70;
@@ -70,18 +90,20 @@ const log=()=>{const e=$('#tkp .tkl');if(!e)return;const V=Room.V,end=e.scrollHe
   e.innerHTML=msgs.length?msgs.map((x,k)=>{const p=P(x.i),same=msgs[k-1]?.i==x.i;return `<div class="tkb ${x.i==V?.me?'me':''} ${same?'sm':''}">${same?'<i></i>':`<i>${pic(p)}</i>`}<p>${same?'':`<b style="--c:${Room.COL[x.i%Room.COL.length]}">${esc(x.n)}</b>`}<span dir="auto">${esc(x.m)}</span></p></div>`}).join(''):`<p class="tke">${L('لسا ما حدا حكى. قول شي!','لا رسائل بعد.')}</p>`;if(end)e.scrollTop=1e6};
 const show=()=>{if(!live())return;open=true;unread=0;let e=$('#tkp');if(!e){e=document.createElement('section');e.id='tkp';e.setAttribute('role','dialog');document.body.append(e);
     // كبسات الكتابة ما لازم توصل للعبة اللي ورا
-    e.addEventListener('keydown',x=>{x.stopPropagation();if(x.key=='Escape')hide()});e.addEventListener('keyup',x=>x.stopPropagation());
-    e.addEventListener('submit',x=>{x.preventDefault();x.stopPropagation();const i=$('#tkx'),m=cut(i.value,200);if(!m)return;post({t:'chat',m});i.value='';i.focus()});
+    keys(e);
     e.addEventListener('input',x=>{const i=x.target.dataset.vol;if(i==null)return;x.stopPropagation();pref.set(+i,{...pf(+i),v:x.target.value/100});vol(+i)});e.addEventListener('change',x=>{if(x.target.dataset.vol!=null)x.target.blur()})}
-  e.setAttribute('aria-label',L('حكي السهرة','محادثة السهرة'));e.innerHTML=`<div class="tkh"><b>${L('حكي السهرة','محادثة السهرة')}</b><button data-a="tkc" aria-label="${L('سكّر','إغلاق')}">×</button></div><div class="tkv"></div><div class="tkl" role="log"></div><div class="tkq">${QK.map((q,i)=>`<button data-a="tkq" data-v="${i}">${q}</button>`).join('')}</div><form autocomplete="off"><input id="tkx" maxlength="200" enterkeyhint="send" placeholder="${L('اكتب شي…','اكتب رسالة…')}" aria-label="${L('رسالتك','رسالتك')}"><button class="pri">${L('ابعت','إرسال')}</button></form>`;
+  e.setAttribute('aria-label',L('حكي السهرة','محادثة السهرة'));e.innerHTML=`<div class="tkh"><b>${L('حكي السهرة','محادثة السهرة')}</b><button data-a="tkp" aria-label="${L('سكّر','إغلاق')}">×</button></div><div class="tkv"></div><div class="tkl" role="log"></div><div class="tkq">${QK.map((q,i)=>`<button data-a="tkq" data-v="${i}">${q}</button>`).join('')}</div><form autocomplete="off"><input id="tkx" maxlength="200" enterkeyhint="send" placeholder="${L('اكتب شي…','اكتب رسالة…')}" aria-label="${L('رسالتك','رسالتك')}"><button class="pri">${L('ابعت','إرسال')}</button></form>`;
   document.body.classList.add('tkon');voice();log();hud();if(matchMedia('(hover:hover) and (pointer:fine)').matches)$('#tkx').focus({preventScroll:true})};
 const hide=()=>{open=false;sel=null;$('#tkp')?.remove();document.body.classList.remove('tkon');hud()};
 // بتناديها السهرة كل ما تغيّر شي
-const tick=()=>{const V=Room.V;if(!V){if(room||v){room='';reset()}if(open)hide();hud();return document.body.classList.remove('talk')}if(room&&room!=V.code)reset();room=V.code;link();if(open&&!live())hide();hud();if(open)voice()};
+const tick=()=>{const V=Room.V;if(!V){if(room||v){room='';reset()}if(open)hide();bar=qk=false;hud();place();return document.body.classList.remove('talk')}if(room&&room!=V.code)reset();room=V.code;link();if(open&&!live())hide();hud();if(open)voice()};
 const vol=i=>{const o=pf(i);try{v?.setVolume(i,o.m?0:o.v)}catch{}};
-A.tkc=()=>open?hide():show();A.tkv=()=>inV()?A.tkm():open?enter():show();A.tkj=enter;A.tkl=leave;
+A.tkc=()=>{if(!live())return;if(open)hide();bar=!bar;qk=false;if(bar)unread=0;hud();if(bar)$('#tki')?.focus({preventScroll:true});place()};
+A.tkp=()=>{A.popx?.();open?hide():show()};A.tkr=()=>{qk=!qk;line()};
+A.tkv=()=>{if(inV())return A.tkm();if(busy)return;if(!open&&!told){told=true;Core.toast(L('الصوت بيمرق من سيرفر Voxa وما بيتسجّل','يمر الصوت عبر خادم Voxa ولا يُسجَّل'))}enter()};let told=false;A.tkj=enter;A.tkl=leave;
 A.tkm=()=>{if(!inV())return;if(st.mutedByHost||['starting','held'].includes(st.mic))return open?0:show();v.setMuted(st.mic=='live'&&!st.muted)};A.tkd=()=>{if(!inV())return;v.setDeafened(!st.deafened)};
-A.tks=v=>{sel=sel==+v?null:+v;voice()};A.tkx=i=>{const o=pf(+i);pref.set(+i,{...o,m:!o.m});vol(+i);voice()};A.tkh=i=>{const x=list.find(x=>x.i==+i);if(x&&Room.H)v?.muteFor(+i,!x.h)};A.tkq=v=>post({t:'chat',m:QK[+v]});
+A.tks=v=>{sel=sel==+v?null:+v;voice()};A.tkx=i=>{const o=pf(+i);pref.set(+i,{...o,m:!o.m});vol(+i);voice()};A.tkh=i=>{const x=list.find(x=>x.i==+i);if(x&&Room.H)v?.muteFor(+i,!x.h)};A.tkq=v=>{post({t:'chat',m:QK[+v]});qk=false;line()};
+addEventListener('hashchange',()=>setTimeout(()=>{if(inR()){bar=false;unread=0}hud();place()},30));addEventListener('resize',place);
 // كيبورد التلفون: اللوحة بتطلع فوقه
 const vv=window.visualViewport;vv?.addEventListener('resize',()=>document.documentElement.style.setProperty('--kb',Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px'));
 return{on,hi,hear,tick,get dbg(){return{v,st,list,msgs,unread,busy,cred,spk:[...spk]}}}})();

@@ -107,15 +107,17 @@ await objs(OB,PROP.win+`<g transform="translate(-1 0)">${pane}</g>`,ART.salfe.sl
 const TW={},OPEN=(()=>{const X0=Math.round(X(ORDER.indexOf('salfe'))/Q)-50,o=[];for(let y=0;y<134;y++){let r='';for(let x=0;x<100;x++)r+=OB.g[(y+85)*w+x+X0]==40?'1':'0';o.push(BigInt('0b'+r).toString(36))}return o})(),sx=Math.round(X(ORDER.indexOf('salfe'))/Q),dx=Math.round((W-170)/Q),jx=MX/Q,wins=GAP.map((k,i)=>k=='win'?Math.round((X(i)-S/2)/Q):-1e4);
 const thumb=c=>{const t=document.createElement('canvas');t.width=150;t.height=112;t.getContext('2d').drawImage(c,sx-75,84,150,112,0,0,150,112);return t.toDataURL('image/png')};
 TW.sham={th:thumb(out.c)};
+const px_=Math.round((X(GAP.indexOf('plates'))-S/2)/Q);
 for(const [id,t] of Object.entries(TOWNS)){const G=lay(),v=t.view(),pn=t.pane();
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){let L=0;if(y>22&&y<175)for(const l of lampX){const d=1-Math.hypot((x-l)/103,(y-57)/87);if(d>L)L=d}
     G.g[y*w+x]=y<23?t.top(x,y):y<175?t.wall(x,y,L*17-((33-y)/23+(y>153?(y-153)/33:0))*8):y<213?t.dado(x,y):t.floor(x,y)}
   t.hang(G.put,w);await lamps(G,id);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let k=OB.g[y*w+x];if(k<0)continue;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let k=OB.g[y*w+x];if(k<0||t.skip?.(x-px_,y))continue;
     if(k==40){const wi=wins.find(q=>Math.abs(q-x)<16);k=wi!=null&&Math.abs(x-sx)>60?pn.at(x-wi+12,y-84):v.at(x-sx+50,y-85)}
     else if(t.arch&&(k==1||k==25)&&y>(Math.abs(x-sx)<70?87:70)&&y<220&&(Math.abs(x-sx)<64&&(Math.abs(x-sx)>=50||y<122)||Math.abs(x-dx)<47&&(Math.abs(x-dx)>35||y<108)||Math.abs(x-jx)<77&&y<214||y<148&&wins.some(q=>Math.abs(q-x)<25)))k=t.arch[k];
     else if(t.door&&(Math.abs(x-dx)<34&&y>70&&y<214||Math.abs(x-jx)>76&&Math.abs(x-jx)<105&&y>90&&y<224)&&t.door[k]!=null)k=t.door[k];
     G.g[y*w+x]=k}
+  t.extra?.(G.put,px_);
   const c=document.createElement('canvas');c.width=w;c.height=h;const o=c.getContext('2d'),I=o.createImageData(w,h);for(let i=0;i<w*h;i++){const q=COL[G.g[i]]||[255,0,255];I.data.set([q[0],q[1],q[2],255],i*4)}o.putImageData(I,0,0);TW[id]={art:c.toDataURL('image/png'),th:thumb(c)}}
 const IMG={};IMG.open=OPEN.join(' ');
 // أبو صطيف والبسّة: نفس السبرايت القديم، مضاعف البكسل

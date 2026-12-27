@@ -107,22 +107,36 @@ sahel(T){const t=TOWNS.sahel,v=t.view();wide(T,FY,sky([17,58,18,1],70));for(let 
   for(let y=132;y<H;y++)for(let x=0;x<W;x++){const j=fl((y-132)/11),n=rn(x>>2,y);T.P(x,y,(y-132)%11==0?43:mod(x+j*37,74)==0?43:n>.9?24:n<.1?30:j%2?23:22)}
   BK.forEach((x,i)=>chair(T,x,158,i%2?53:1,i%2?52:57));SD.forEach(([x,y],i)=>chair(T,x,y,i%2?3:53,i%2?2:52));table(T,200,192,36,{mat:1});
   T.o((P,R)=>{for(let y=0;y<12;y++)R(300+y*.3,206+y,26-y*.6,1,y%3?22:43)});},
-// إدلب: حصيرة تحت الزيتون، ومنظر قلب لوزة
-idlib(T){const t=TOWNS.idlib,v=t.view();wide(T,140,sky([52,17,18,1],80));const hl=(x)=>74+Math.sin(x/19)*4+Math.sin(x/7);for(let x=0;x<W;x++)for(let y=fl(hl(x));y<140;y++)T.P(x,y,y<hl(x)+1?54:rn(x,y)>.8?11:55);
-  for(let x=0;x<W;x++)for(let y=fl(96+Math.sin(x/11)*2);y<H;y++){const n=rn(x>>1,y),g=Math.sin(x*.06+y*.11)+Math.sin(x*.021-y*.07);T.P(x,y,g>.9?(n>.5?42:41):n>.86?54:n<.2?11:n>.5?10:55)}
-  // زيتونات بعيدة بصفوف
-  const tr=(x,y,r,h)=>{T.o((P,R)=>{for(let i=0;i<h;i++){const s=Math.sin(i/3+x)*r*.1;R(x-r*.16+s,y-i,Math.max(2,r*.32),1,i%3?43:13);P(x+s,y-i,24)}});T.o(P=>{for(let i=-r;i<=r;i++)for(let j=-r*.8;j<=r*.7;j++){const q=Math.hypot(i,j*1.25)+rn(x+i,y+j)*r*.22;if(q<=r)P(x+i,y-h-r*.35+j,j<-r*.2&&rn(i+x,j)>.45?54:j>r*.25?11:rn(i,j+y)>.9?45:55)}})};
-  for(const [x,y] of [[30,100],[70,96],[112,101],[288,99],[330,96],[372,101]])tr(x,y,11,9);
-  view(T,v,150,6,12,96,100,0,(x,y)=>{const q=v.at(x,y+12);return y>8&&![52,17].includes(q)&&!(q==18&&y<62)&&!(y>76&&![30,22,24,23,13,1].includes(q))});
-  // زيتونتين كبار ع الجنبين وفوق
-  for(const [x,f] of [[8,1],[392,-1]]){T.o((P,R)=>{for(let y=20;y<150;y++){const w=11+(y>130?(y-130)*.5:0)+Math.sin(y/9)*2;for(let i=-w;i<=w;i++)P(x+i+Math.sin(y/15)*3,y,mod(i*2+fl(Math.sin(y/7)*4),7)<2?13:i<0?24:43)}})}
-  T.o(P=>{for(let i=0;i<5200;i++){const e=rnd(i)*W,d=abs(e-200)/200,y=rnd(i*3)**1.4*(14+d*d*42);P(e,y,rnd(i*7)>.62?54:rnd(i*5)>.45?55:11)}});for(let i=0;i<60;i++){const e=rnd(i*11)*W,d=abs(e-200)/200;T.R(e,rnd(i*13)*(10+d*d*38),2,2,rnd(i)>.5?51:11)}
-  // حصيرة قش عليها فرشات
-  rug(T,200,136,223,176,197,(u,v,X,y,e)=>e<1?43:e<3?2:e<5?30:e<6?11:mod(fl(X/4)+fl(y/3),2)?23:30);
-  BK.forEach((x,i)=>mat(T,x,156,17,stripe(i%2?[2,2,1,3]:[10,11,1,11]),i%2?4:9,(k,j)=>abs(k-17)+abs(j-12)<3?5:abs(k-17)+abs(j-12)<7?1:i%2?2:11));SD.forEach(([x,y],i)=>mat(T,x,y,20,stripe(i%2?[29,29,1,21]:[6,2,1,2]),14));
-  // صدر أكل: زيت وزعتر وزيتون وخبز
-  tray(T,200,192,44);const dish=(x,y,c,d)=>T.o(P=>{for(let j=-3;j<=3;j++)for(let i=-7;i<=7;i++)if((i/7)**2+(j/3)**2<=1.1)P(x+i,y+j,(i/7)**2+(j/3)**2>.6?1:rn(i,j+x)>.5?c:d)});dish(180,189,5,19);dish(197,186,11,54);dish(215,189,55,11);dish(190,195,51,11);for(const[x,y]of[[210,197],[222,195]])T.o(P=>{for(let j=-3;j<=3;j++)for(let i=-8;i<=8;i++)if((i/8)**2+(j/3)**2<=1.1)P(x+i,y+j,rn(i,j)>.7?43:41)});
-  T.o((P,R)=>{R(162,176,7,12,54);R(162,176,2,12,35);R(164,171,3,5,54);R(164,170,3,1,43)})},
+// إدلب: مصطبة حجر كلسي قدّام قلب لوزة، بين كروم الزيتون والتربة الحمرا
+idlib(T){const t=TOWNS.idlib;wide(T,140,sky([17,58,18,1],92));
+  const cl=(x,y,w)=>{T.R(x,y,w,3,1);T.R(x+w*.2,y-3,w*.5,3,1);T.R(x+2,y+3,w-6,1,18)};cl(54,30,34);cl(316,22,40);cl(262,44,22);
+  // تلال وكروم: صفوف زيتون ع تراب أحمر
+  for(let x=0;x<W;x++){const a=fl(84+Math.sin(x/37)*5+Math.sin(x/90+1)*4),b=fl(97+Math.sin(x/52+2)*3);for(let y=a;y<b;y++)T.P(x,y,y==a?54:55);for(let y=b;y<153;y++)T.P(x,y,rn(x>>1,y)>.9?42:41)}
+  for(let r=0;r<3;r++)for(let k=0;k<26;k++){const x=k*17+r*8-6,y=98+r*7+fl(Math.sin(x/52+2)*2),z=3+r;if(x>112&&x<296)continue;T.ball(x,y,z+1,[54,55,11],z-1);T.R(x,y+z,1,2,13)}
+  t.loz(T.P,136,33,.27);
+  for(let x=92;x<310;x++)for(let y=112;y<128;y++)if(y>113+abs(x-200)*.02&&(x<130||x>284||y>114))T.P(x,y,rn(x>>1,y)>.86?42:43);
+  // زيتونة ع كل جنب بجذع مفتول، وغصونها ع الأطراف بس
+  for(const [x,f] of [[12,1],[388,-1]]){T.o(P=>{for(let y=44;y<152;y++){const w=8+(y>132?(y-132)*.35:0)+Math.sin(y/9)*1.5;for(let i=-w;i<=w;i++)P(x+i+Math.sin(y/15)*3,y,i*f<-w*.35?13:mod(fl(i+Math.sin(y/8)*3),6)==0?13:i*f>w*.4?24:43)}});
+    for(const [dx,y,r] of [[-6,34,24],[24,20,22],[48,8,17],[4,8,24]])T.o(P=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const n=rn((x+dx*f+i)>>1,(y+j)>>1),q=Math.hypot(i,j*1.35)/r+n*.2;if(q<1.08)P(x+dx*f+i,y+j,n>.72&&j<r*.2?54:n<.22||j>r*.42?11:j<-r*.3&&n>.45?54:55)}});
+    for(let i=0;i<46;i++){const X=x+f*(rnd(i*3)*66-14),y=rnd(i*7)*44;if(T.at(fl(clampx(X)),fl(y))==55)T.R(X,y,2,2,i%3?54:51)}}
+  function clampx(v){return Math.max(0,Math.min(W-1,v))}
+  // المصطبة: ضهر حجر، مقعد، ووش
+  const ST=(x0,y0,w,h,bw,bh)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++){const r=fl(y/bh),k=x+(r%2)*(bw>>1),n=rnd(fl(k/bw)*3+r*17+y0);T.P(x0+x,y0+y,y%bh==bh-1||k%bw==0?24:y%bh==0?1:n>.75?30:n<.2?23:rn(x0+x,y0+y)>.97?42:38)}};
+  ST(28,120,344,32,26,11);T.R(26,117,348,4,1);T.R(26,121,348,1,24);T.R(26,116,348,1,0);
+  // الأرض: بلاط حجر كبير
+  for(let y=152;y<H;y++){const v=(y-152)/(H-152),s=1+v*.35;for(let x=0;x<W;x++){const X=(x-200)/s,r=fl(Math.sqrt(v)*4.2),q=mod(X+(r%2)*24,48),e=fl(Math.sqrt(Math.max(0,v-1/73))*4.2)!=r;T.P(x,y,q<1||e?24:rn(x,y)>.975?42:rnd(fl((X+(r%2)*24)/48)*5+r*11)>.6?38:30)}}
+  ST(28,160,344,11,26,11);T.R(26,157,348,4,1);T.R(26,171,348,1,0);for(let x=26;x<374;x++)for(let y=172;y<175;y++)if((x+y)%2)T.P(x,y,43);
+  BK.forEach((x,i)=>mat(T,x,157,17,()=>i%2?2:11,i%2?4:9,(k,j)=>abs(k-17)+abs(j-12)<4?5:i%2?2:11));SD.forEach(([x,y],i)=>mat(T,x,y,20,i=>mod(i,8)<2?1:2,4));
+  // حجر معصرة قديم صار طاولة: زيت وزعتر وزيتون وخبز
+  T.o((P,R)=>{for(let j=0;j<=16;j++)for(let i=-46;i<=46;i++){const d=(i/46)**2,b=9*Math.sqrt(Math.max(0,1-d));if(j<=8+b-1&&d<=1&&j+200>=200-b)P(i+200,200+j,mod(i,13)==0?24:i<-20?38:i>24?24:23)}});
+  T.o(P=>{for(let j=-9;j<=9;j++)for(let i=-46;i<=46;i++){const d=(i/46)**2+(j/9)**2;if(d<=1)P(200+i,196+j,d>.88?1:mod(fl(Math.atan2(j*4,i)*5),3)==0&&d>.55&&d<.8?23:30)}});
+  const bowl=(x,y,c,d)=>T.o((P,R)=>{for(let i=-8;i<=8;i++)for(let j=-3;j<=5;j++){if(j<=2&&(i/8)**2+(j/3)**2<=1)P(x+i,y+j,(i/8)**2+(j/3)**2>.6?1:rn(x+i,y+j)>.6?d:c);else if(j>0&&abs(i)<8-j)P(x+i,y+j,i<0?7:8)}});
+  bowl(178,192,54,11);bowl(200,199,5,36);bowl(222,193,11,55);
+  T.o((P,R)=>{for(let j=0;j<13;j++){const w=j<4?1:j<6?2:4;R(200-w,177+j,2*w+1,1,j<2?43:j<7?54:19)}R(197,185,1,4,5)});
+  for(const [x,y] of [[163,198],[238,199]])T.o(P=>{for(let j=-3;j<=3;j++)for(let i=-9;i<=9;i++)if((i/9)**2+(j/3)**2<=1)P(x+i,y+j,rn(x+i,y+j)>.8?24:j>1?22:30)});
+  // جرّة زيت وسلّة زيتون ع الأطراف
+  T.o((P,R)=>{for(let j=0;j<30;j++){const w=j<4?4:j<7?3:3+7*Math.sin((j-6)/24*2.6);for(let i=-w;i<=w;i++)P(110+i,206+j-14,i<-w*.4?33:i>w*.4?32:61)}});
+  T.o((P,R)=>{for(let j=0;j<13;j++)R(280+j*.2,206+j,24-j*.4,1,j%3?43:22);for(let i=0;i<24;i++)R(281+(i*5)%21,203+(i%3)-(abs((i*5)%21-10)<6?2:0),3,3,i%3?54:55)})},
 // تدمر: بيت شعر، ومدّ عربي، ونار ودلال، والعواميد ورا
 tadmor(T){const t=TOWNS.tadmor,v=t.view();wide(T,140,sky([50,49,41,5],96));const cv=(x)=>x<150||x>249;
   for(let x=0;x<W;x++)if(cv(x)){const a=70+Math.sin(x/17)*3,h=x<150?a-Math.max(0,20-abs(x-70)*.35):a-Math.max(0,14-abs(x-330)*.25);for(let y=fl(h);y<140;y++)T.P(x,y,y<a+2?(rn(x,y)>.8?24:43):y<a+4?30:rn(x>>1,y)>.85?43:42)}

@@ -38,7 +38,7 @@ A.rds=v=>{const l=ST.map(s=>s[0]),n=v>0?l.find(x=>x>fr+.5)??l[0]:l.findLast(x=>x
 A.rdk=()=>{hide();Core.toast('الراديو شغّال. اكبس عليه لتطفّيه')};
 
 // ===== ٢. الأركيلة =====
-const HX=W-2818,HY=684,RING='M10 0h30v5h-30zM5 5h5v5h-5zM40 5h5v5h-5zM0 10h5v10H0zM45 10h5v10h-5zM5 20h5v5H5zM40 20h5v5h-5zM10 25h30v5H10z';let puf=0;
+const HX=4801,HY=652,RING='M10 0h30v5h-30zM5 5h5v5h-5zM40 5h5v5h-5zM0 10h5v10H0zM45 10h5v10h-5zM5 20h5v5H5zM40 20h5v5h-5zM10 25h30v5H10z';let puf=0;
 const smoke=()=>{Core.egg('smoke');const ac=Core.audio();if(ac)for(let i=0;i<14;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.085+Math.random()*.03,f=110+Math.random()*120;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*2.1,t+.06);g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.0001,t+.075);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.09)}
   for(let i=0;i<12;i++)setTimeout(()=>{const g=G('<path class="bbl" d="M0 0h6v6H0z" fill="#b8ecf8"/>','#fun',`translate(${4775+Math.random()*32|0} ${786+Math.random()*12|0})`);setTimeout(()=>g.remove(),700)},i*95);
   if(!slow())for(let i=0;i<5;i++)setTimeout(()=>{const g=G(`<g class="rng" style="--dx:${(i-2)*26}px"><path d="${RING}" fill="#fff6dc"/><path d="${RING}" transform="translate(0 5)" fill="#c0c8d8" opacity=".6"/></g>`,'#fun',`translate(${HX-25} ${HY-40})`);setTimeout(()=>g.remove(),3300)},1100+i*420);
@@ -105,9 +105,10 @@ const CALL=[
 ['اسمعني منيح: إذا مرتي دقّت، قلّها أنا عندكن من الصبح.',['تكرم، اعتبره صار',['يسلمو. طيب هلق معك مرته، وكنت عم قلّد صوته. وينه؟']],['وإنت وين عنجد؟',['بالبيت، عم إجلي. إذا عرفوا الشباب بروح فيها.']]],
 ['ألو، بدّي قدّم شكوى ع القهوة. الشاي عندكن بارد!',['أيمت شربته؟',['لسا ما شربته. طلبته مبارح، وناطر ع طاولة سبعة.']],['منعتذر، منبعتلك غيره',['لا، خلّوا الشاي. ابعتوا أبو صطيف، اشتقنا له.',['أبو صطيف بإجازة',['بإجازة؟ هاد واقف قدّامي وعم يعملّي إيده لأ.']],['ليش ما بتناديه؟',['ناديته. قال «شوي وجاي». هالحكي بالعيد.']]]]]];
 let ringT,ringing=0,callN=[];
-const ring=()=>{if(inn()||document.hidden||popK||on||sessionStorage.getItem('sham.room'))return plan(40);ringing=1;const p=$('#phone',el);p?.classList.add('rng_');let n=0;const r=()=>{if(!ringing||inn())return stopRing();if(n++>2){stopRing();return plan()}Core.tune([...Array(12)].map((_,i)=>[i%2?1245:988,.35]),.1);ringT=setTimeout(r,2000)};r()};
+// بيرنّ نادراً: مرتين بالزيارة بالكتير، وبين الرنّة والتانية ربع ساعة ع القليلة
+let rings=0;const ring=()=>{if(rings>1)return;if(inn()||document.hidden||popK||on||sessionStorage.getItem('sham.room')||Date.now()-store.get('ring',0)<9e5)return plan(180);rings++;store.set('ring',Date.now());ringing=1;const p=$('#phone',el);p?.classList.add('rng_');let n=0;const r=()=>{if(!ringing||inn())return stopRing();if(n++>2){stopRing();return plan()}Core.tune([...Array(12)].map((_,i)=>[i%2?1245:988,.35]),.1);ringT=setTimeout(r,2000)};r()};
 const stopRing=()=>{ringing=0;clearTimeout(ringT);$('#phone',el)?.classList.remove('rng_');plan()};
-const plan=s=>{clearTimeout(ringT);ringT=setTimeout(ring,(s||120+Math.random()*150)*1000)};
+const plan=s=>{clearTimeout(ringT);ringT=setTimeout(ring,(s||1200+Math.random()*900)*1000)};
 const callShow=(n,me)=>{callN=n;bla(Math.min(22,6+n[0].length/5|0));const end=n.length<2;pop('call','ألو؟',`${me?`<p class="cl_ me_">${me}</p>`:''}<p class="cl_">${n[0]}</p>${end?'<p class="tut">طوط… طوط… طوط…</p>':''}`,end?[['مكالمة تانية','cal','new'],['سكّر الخط','popx','','pri']]:n.slice(1).map((c,i)=>[c[0],'cal',i+1]),()=>Core.snd('tap'))};
 const phone=()=>{stopRing();Core.egg('call');callShow(Core.deal('call2',CALL))};
 A.cal=i=>{if(i=='new')return phone();const c=callN[+i];if(c)callShow(c[1],c[0])};
@@ -115,7 +116,7 @@ A.cal=i=>{if(i=='new')return phone();const c=callN[+i];if(c)callShow(c[1],c[0])}
 {const g=store.get('eggs',[]);if(g.includes('feed'))store.set('eggs',g.filter(k=>k!='feed'))} // مخبّاية انشالت
 Object.assign(Core.EGGS,{smoke:['معلّم الحلقات','شي بيبقبق جنب طاولة الزهر'],fal:['بصّارة الحارة','في فنجان ناطر ع البوفيه'],sky:['وزير الطقس','الشبّاك بيعمل اللي ما بتعمله النشرة'],call:['ألو؟ غلطان','إذا دقّ شي ع الحيط، ردّ']});
 A.fun=k=>({smoke,cup:()=>cup(0),phone})[k]();
-plan(50);
+plan(420+Math.random()*240);
 return{pop,sky:nextSky,radio:()=>on&&!popK?(radioOff(),Core.toast('انطفى الراديو')):radio(),coin,ring,get mode(){return sky||base()},draw(e){el=e;const T=(k,n,x,y,w,h,b='')=>`<g ${k=='phone'?'id="phone"':''} data-a="fun" data-v="${k}" class="hot" tabindex="0" role="button" aria-label="${n}" transform="translate(${x} ${y})"><rect width="${w}" height="${h}" fill="transparent"/>${b}</g>`;
   $('#fun',el).innerHTML=T('phone','تلفون الحيط',4827,292,110,160,`<g class="shk"><image href="${PROPS.phone}" x="9" y="6" width="90" height="144"/></g>`)+T('cup','فنجان أم زكي',5955,470,78,74,`<image href="${PROPS.cup}" x="12" y="30" width="54" height="42"/><path class="stm" d="M30 12h4v8h-4zM42 6h4v8h-4z" fill="#fff6dc"/>`)+T('smoke','أركيلة',4761,646,146,172)+'<g id="coins" pointer-events="none"></g>';
   drawCoins();paint();if(on)radioOff()}}})();
