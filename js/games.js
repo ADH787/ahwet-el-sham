@@ -73,6 +73,7 @@ A._dr=(e,down)=>{const c=$('#dc');if(!c)return;const r=c.getBoundingClientRect()
 document.addEventListener('pointerdown',e=>{if(e.target.id=='dc'){e.preventDefault();A._dr(e,1)}});document.addEventListener('pointermove',e=>{if(e.buttons&&$('#dc'))A._dr?.(e)});document.addEventListener('pointerup',()=>A._du?.());
 // ===== الأتاري =====
 Views.arcade=()=>{Core.stop();const b=store.get('best',{});Core.show(()=>L('زاوية الأتاري','ركن الأتاري'),()=>hero('arcade',L('الفيشة بليرة قديمة، وممنوع الضرب ع الماكينة.','جرّب ألعاب الأركيد، والنقاط لفريقك.'))+menu([
+['fsh','',L('الفيشة','كرة قدم الطاولة'),L('فوتبول الطاولة، ضد أبو صطيف أو رفيقك','عصيّ ولاعبون خشبيون، ضد الجهاز أو صديق')],
 ['catch','',L('الحق الكاسة!','التقط الكأس!'),L('لقّط الشاي ع الصينية، وهرّب من القباقيب','التقط كؤوس الشاي وتجنب القباقيب')+(b.catch?` · ${L('أعلى نتيجة','الأعلى')} ${b.catch}`:'')],
 ['snake','',L('خرطوم الأركيلة','خرطوم الأركيلة'),L('كل تفاحة بتطوّلو. لا تلفّ ع حالك','كل تفاحة تطيله، فلا تصطدم بنفسك')+(b.snake?` · ${L('أعلى نتيجة','الأعلى')} ${b.snake}`:'')],])+Brain.GROUPS.map(([t,l])=>`<h3 class="mgr">${L2(t)}</h3>${menu(Brain.menuRows(b,'arcade',l))}`).join(''))};
 const ctx=c=>{const x=c.getContext('2d');x.setTransform(2.5,0,0,2.5,0,0);x.imageSmoothingEnabled=false;return x},im_=k=>sprC[k]||(sprC[k]=Object.assign(new Image(),{src:IMG[k]}));
