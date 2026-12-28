@@ -4,9 +4,9 @@ const Fish=(()=>{
 // ست عصي. بتنقّي عصا، بتزيحها، وبتشوط. الكرة بتوقف عند رجل اللاعب، والشوطة دغري، أو مايلة إذا كنت عم تزيح وقتها
 const W=120,H=188,G0=39,G1=81,R=3,MID=W/2,ROWS=[[0,1],[0,2],[1,3],[0,3],[1,2],[1,1]].map(([t,n],i)=>({t,n,i,y:H-14-32*i})),GAP={1:0,2:58,3:38},HR={1:23,2:24,3:15},DIR=[-1,1],HW=7,SW=.55,MAX=6,RS=125,OWN=[[0,1,3],[2,4,5]];
 // مستوى أبو صطيف: سرعة إيده، قديش بيغلط بالمحل، كل قديش بيفكّر، قديش بيمسك الكرة، سرعة شوطته، قديش بيختار صح
-const LV=[{v:22,e:26,th:.65,h:2.4,s:85,ok:.05,ms:.5},{v:44,e:16,th:.42,h:1.6,s:138,ok:.38,ms:.06},{v:74,e:9,th:.27,h:1,s:182,ok:.68,ms:0}];
+const LV=[{v:22,e:26,th:.65,h:2.4,s:85,ok:.05,ms:.5},{v:44,e:16,th:.42,h:1.6,s:138,ok:.38,ms:.06},{v:92,e:6,th:.21,h:.85,s:200,ok:.82,ms:0}];
 const base=(r,m)=>MID+(m-(r.n-1)/2)*GAP[r.n],men=(r,o)=>Array.from({length:r.n},(_,m)=>base(r,m)+o),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-const mk=(o={})=>{const s={sc:[0,0],to:o.to||5,ai:o.ai??null,o:ROWS.map(()=>0),tg:ROWS.map(()=>0),pv:ROWS.map(()=>0),mi:ROWS.map(()=>0),k:ROWS.map(()=>0),ig:ROWS.map(()=>0),b:null,h:null,wait:.5,idle:0,ev:[],w:null,think:0,side:0,sel:[3,2],mv:[0,0],ln:[0,0]};return s};
+const mk=(o={})=>{const s={sc:[0,0],to:o.to||5,ai:o.ai??null,o:ROWS.map(()=>0),tg:ROWS.map(()=>0),pv:ROWS.map(()=>0),mi:ROWS.map(()=>0),k:ROWS.map(()=>0),ig:ROWS.map(()=>0),b:null,h:null,wait:.5,idle:0,ev:[],w:null,think:0,side:0,sel:[3,2],go:[-1,-1],mv:[0,0],ln:[0,0]};return s};
 const ang=(s,h=s.h)=>h.a!=null?h.a:s.ln[h.r.t]*SW;
 // عصا لقدّام أو لورا. ما بتتغيّر والكرة معك
 const pickR=(s,t,d)=>{if(s.h&&s.h.r.t==t)return;const l=OWN[t];s.sel[t]=l[cl(l.indexOf(s.sel[t])+d,0,2)]};
@@ -21,7 +21,9 @@ const goal=(s,t)=>{s.sc[t]++;s.ev.push(['goal',t]);s.b=null;s.wait=1.4;s.side=t?
 // كل عصي الفريق بتحطّ أقرب لاعب عند x
 const toX=(s,r,x)=>{const i=r.i;if(s.h&&s.h.r==r){s.mi[i]=s.h.m;s.tg[i]=cl(x-base(r,s.h.m),-HR[r.n],HR[r.n]);return}let be=1e9;const was=s.mi[i];for(let m=0;m<r.n;m++){const o=cl(x-base(r,m),-HR[r.n],HR[r.n]),e=Math.abs(base(r,m)+o-x)*3+Math.abs(o-s.o[i])*.5-(m==was?6:0);if(e<be){be=e;s.tg[i]=o;s.mi[i]=m}}};
 const ai=(s,dt)=>{const l=LV[s.ai],b=s.b;if((s.think-=dt)>0||!b)return;s.think=l.th*(.7+Math.random()*.6);for(const r of ROWS)if(r.t){let x=b.x;const d=r.y-b.y;if(!s.h&&b.vy&&d/b.vy>0){x=b.x+b.vx*Math.min(.7,d/b.vy);if(x<R)x=2*R-x;if(x>W-R)x=2*(W-R)-x}toX(s,r,x+(Math.random()-.5)*2*l.e)}};
-const step=(s,dt)=>{if(s.ai!=null&&s.w==null)ai(s,dt);
+// العصا اللي الكرة رايحة لعندها بتنمسك لحالها. بتتبدّل بس لما تتغيّر وجهة الكرة، فإذا نقّيت غيرها بإيدك بتضل معك
+const auto=s=>{const b=s.b,h=s.h;if(!b)return;const d=h?DIR[h.r.t]:Math.sign(b.vy);if(!d)return;for(const t of s.ai!=null?[0]:[0,1]){let w;if(h&&h.r.t==t)w=h.r.i;else{const l=OWN[t].filter(i=>(ROWS[i].y-b.y)*d>-6).sort((a,c)=>(ROWS[a].y-ROWS[c].y)*d);w=l.length?l[0]:OWN[t][d==DIR[t]?2:0];if(t&&!l.length)w=d==DIR[1]?2:5}if(s.go[t]!=w){s.go[t]=w;s.sel[t]=w}}};
+const step=(s,dt)=>{if(s.w==null)auto(s);if(s.ai!=null&&s.w==null)ai(s,dt);
   for(const t of s.ai!=null?[0]:[0,1]){const i=s.sel[t],R_=HR[ROWS[i].n],m=s.mv[t];s.tg[i]=m?cl(s.o[i]+m*RS*.05,-R_,R_):s.o[i];for(const j of OWN[t])if(j!=i)s.tg[j]=s.o[j]-cl(s.o[j],-.12,.12);s.ln[t]+=cl(m-s.ln[t],-dt*5,dt*5)}
   ROWS.forEach((r,i)=>{s.k[i]=Math.max(0,s.k[i]-dt);s.ig[i]=Math.max(0,s.ig[i]-dt);const v=s.ai!=null&&r.t?LV[s.ai].v:RS,d=s.tg[i]-s.o[i],m=Math.sign(d)*Math.min(Math.abs(d),v*dt);s.o[i]+=m;s.pv[i]=m/dt});
   if(s.w!=null)return;if(!s.b){s.wait-=dt;if(s.wait<=0)start(s);return}
@@ -94,7 +96,7 @@ const paint=c=>{const w=(land?CH:CW)*2,h=(land?CW:CH)*2;if(c.width!=w||c.height!
   if(flash>0&&(flash*8|0)%2){x.globalAlpha=.28;r(MX,MY,W,H,'#ffcc33');x.globalAlpha=1}};
 // ---- الشاشة
 const chip=(k,v,t)=>`<button data-a="fso" data-v="${k}|${v}" aria-pressed="${String(cf()[k])==String(v)}">${t}</button>`;
-const intro=()=>{id++;over=false;Core.show(()=>L('الفيشة','كرة قدم الطاولة'),()=>`<div class="play fsi"><div class="card"><div class="q_">${L('فوتبول الطاولة: عصي، وخشب، وصوت بيوصل لآخر الحارة','كرة قدم الطاولة، ضد الجهاز أو مع صديق')}</div><p>${TCH?L('بالأزرار: نقّي العصا، زيحها، واشوط. إذا شطت وإنت عم تزيح، الكرة بتروح مايلة','بالأزرار: اختر العصا وحرّكها ثم سدّد. إن سدّدت أثناء الحركة انحرفت الكرة'):cf().m=='2'?L('الأحمر: A وD بينقّوا العصا، W وS بيزيحوها، والمسافة بتشوط. الأزرق: الأسهم وEnter','الأحمر: A وD لاختيار العصا، W وS لتحريكها، والمسافة للتسديد. الأزرق: الأسهم وEnter'):L('سهم يمين وشمال: نقّي العصا. فوق وتحت: زيحها. المسافة: شوط. وإذا شطت وإنت عم تزيح، الكرة بتروح مايلة','يمين ويسار لاختيار العصا، أعلى وأسفل لتحريكها، والمسافة للتسديد. إن سدّدت أثناء الحركة انحرفت الكرة')}</p></div>
+const intro=()=>{id++;over=false;Core.show(()=>L('الفيشة','كرة قدم الطاولة'),()=>`<div class="play fsi"><div class="card"><div class="q_">${L('فوتبول الطاولة: عصي، وخشب، وصوت بيوصل لآخر الحارة','كرة قدم الطاولة، ضد الجهاز أو مع صديق')}</div><p>${TCH?L('العصا الدهبية معك، وبتتبدّل لحالها مع الكرة. زيح واشوط. إذا شطت وإنت عم تزيح، الكرة بتروح مايلة','العصا الذهبية لك وتتبدّل تلقائياً مع الكرة. حرّكها وسدّد. إن سدّدت أثناء الحركة انحرفت الكرة'):cf().m=='2'?L('العصا الدهبية بتتبدّل لحالها مع الكرة. الأحمر: W وS بيزيحوا، والمسافة بتشوط. الأزرق: السهم فوق وتحت، وEnter','العصا الذهبية تتبدّل تلقائياً مع الكرة. الأحمر: W وS للتحريك والمسافة للتسديد. الأزرق: السهمان أعلى وأسفل، وEnter'):L('العصا الدهبية معك، وبتتبدّل لحالها مع الكرة. سهم فوق وتحت: زيح. المسافة: شوط. وإذا شطت وإنت عم تزيح، الكرة بتروح مايلة','العصا الذهبية لك وتتبدّل تلقائياً مع الكرة. السهمان أعلى وأسفل للتحريك، والمسافة للتسديد. إن سدّدت أثناء الحركة انحرفت الكرة')}</p></div>
 <div class="chips"><b>${L('ضد مين؟','الخصم')}</b>${chip('m','0',L('أبو صطيف النعسان','سهل'))}${chip('m','1',L('أبو صطيف','متوسط'))}${chip('m','3',L('أبو صطيف بعد القهوة','صعب'))}${chip('m','2',L('رفيقي ع نفس الجهاز','صديق على الجهاز نفسه'))}</div>
 <div class="chips"><b>${L('لكم غول؟','عدد الأهداف')}</b>${chip('to',5,'5')}${chip('to',10,'10')}</div>
 <button class="pri xl" data-a="fsg">${L('يلا، ارمي الكرة!','ابدأ!')}</button></div>`,()=>{id++;Views.arcade()})};
