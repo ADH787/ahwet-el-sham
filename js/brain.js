@@ -41,6 +41,9 @@ const FLAGS=[
 ['السويد','صليب',cross('b','y')],['الدنمارك','صليب',cross('r','w')],['فنلندا','صليب',cross('w','b')],['النرويج','صليب',cross('r','w','b')],['آيسلندا','صليب',cross('b','w','r')],
 ['ألمانيا','عرض',hs('kry')],['هولندا','عرض',hs('rwb')],['روسيا','عرض',hs('wbr')],['النمسا','عرض',hs('rwr')],['بولندا','عرض',hs('wr')],['إندونيسيا','عرض',hs('rw')],['أوكرانيا','عرض',hs('by')],['بلغاريا','عرض',hs('wgr')],['المجر','عرض',hs('rwg')],['إستونيا','عرض',hs('bkw').replace(FC.b,'#3888d8')],['ليتوانيا','عرض',hs('ygr')],['أرمينيا','عرض',hs('rbo')],['كولومبيا','عرض',hs('yybr')],['موريشيوس','عرض',hs('rbyg')],['سيراليون','عرض',hs('gws')],['الغابون','عرض',hs('gys')],['التشيك','عرض',hs('wr')+tri('b',30)],
 ['فرنسا','طول',vs('bwr')],['إيطاليا','طول',vs('gwr')],['إيرلندا','طول',vs('gwo')],['بلجيكا','طول',vs('kyr')],['رومانيا','طول',vs('byr')],['نيجيريا','طول',vs('gwg')],['مالي','طول',vs('gyr')],['غينيا','طول',vs('ryg')],['ساحل العاج','طول',vs('owg')],['بيرو','طول',vs('rwr')]];
+// أربع خيارات بيشبهوا بعض، والعلم مرسوم. للعب لحالك وللسهرة
+const flagOpts=c=>{const same=shuffle(FLAGS.filter(f=>f!=c&&f[1]==c[1])),k2=shuffle(FLAGS.filter(f=>f[1]==NEAR[c[1]])),rest=shuffle(FLAGS.filter(f=>f!=c));return shuffle([c,...[...new Set([...same,...k2,...rest])].slice(0,3)])};
+const flagSvg=c=>`<svg class="flg" viewBox="0 0 60 40" role="img" aria-label="${L('علم','علم')}">${c[2]}</svg>`;
 const NEAR={'هلال':'نجمة','نجمة':'هلال','سن':'عرب','دائرة':'صليب'};
 
 const G={
@@ -72,8 +75,8 @@ hanoi(r){let n,p,pk,won;const mk=()=>{n=3+Math.min(3,r.lv);p=[range(n).map(i=>n-
   const next=()=>{const pos=[];p.forEach((l,i)=>l.forEach(d=>pos[d]=i));let t=2;for(let d=n;d;d--)if(pos[d]!=t){const o=3-pos[d]-t;if(range(d-1).every(k=>pos[k+1]==o))return[pos[d],t];t=o}return null};
   return{sol:()=>{const m=next();return m&&(pk==null?m[0]:pk==m[0]?m[1]:pk)},html:()=>`<div class="hn" dir="ltr">${p.map((l,i)=>`<button data-a="br" data-v="${i}" class="${pk==i?'pk':''}" aria-label="${L('عمود','عمود')} ${i+1}: ${l.length}"><em>${i==2?'▼':''}</em><span>${l.map((d,k)=>`<i style="width:${24+d*76/n}%;--c:${PC[(d-1)%4]}" class="${pk==i&&k==l.length-1?'up':''}"></i>`).reverse().join('')}</span></button>`).join('')}</div>`,
   on(v){v=+v;if(won||!p[v])return;const top=l=>l[l.length-1];if(pk==null){if(p[v].length){pk=v;Core.snd('tap')}return}if(pk==v){pk=null;return}if(p[v].length&&top(p[v])<top(p[pk])){pk=null;return r.bad(0)}p[v].push(p[pk].pop());pk=null;Core.snd('tap');if(p[2].length==n){won=1;r.win((2**n-1)*8,mk)}}}},
-flags(r){let c,o,a=null,q=shuffle(FLAGS);const mk=()=>{a=null;if(!q.length)q=shuffle(FLAGS);c=q.pop();const same=shuffle(FLAGS.filter(f=>f!=c&&f[1]==c[1])),k2=shuffle(FLAGS.filter(f=>f[1]==NEAR[c[1]])),rest=shuffle(FLAGS.filter(f=>f!=c));o=shuffle([c,...[...new Set([...same,...k2,...rest])].slice(0,3)])};mk();
-  return{sol:()=>a==null?o.indexOf(c):null,html:()=>`<svg class="flg" viewBox="0 0 60 40" role="img" aria-label="${L('علم','علم')}">${c[2]}</svg><div class="opts">${o.map((f,i)=>cell(i,f[0],a==null?'':f==c?'yes':a==i?'no':'')).join('')}</div>`,
+flags(r){let c,o,a=null,q=shuffle(FLAGS);const mk=()=>{a=null;if(!q.length)q=shuffle(FLAGS);c=q.pop();o=flagOpts(c)};mk();
+  return{sol:()=>a==null?o.indexOf(c):null,html:()=>`${flagSvg(c)}<div class="opts">${o.map((f,i)=>cell(i,f[0],a==null?'':f==c?'yes':a==i?'no':'')).join('')}</div>`,
   on(v){if(a!=null||!o[v])return;a=+v;const ok=o[v]==c;ok?r.add(20):r.bad(10);r.later(()=>{mk();r.draw()},ok?350:1100)}}}};
 Object.assign(BR,Brain2.BR);Object.assign(G,Brain2.make({rnd,range,grid,cell,near4,PC}));
 const solveCats=(n,z)=>{let out;const go=(r,cols,zs,p,l)=>{if(out)return;if(r==n){out=l;return}for(let k=0;k<n;k++){const y=z[r*n+k];if(cols>>k&1||zs>>y&1||r&&Math.abs(p-k)<2)continue;go(r+1,cols|1<<k,zs|1<<y,k,[...l,k])}};go(0,0,0,-9,[]);return out};
@@ -102,5 +105,5 @@ for(const k of NAMES)A[k]=()=>{Core.stop();let over=null;const ttl=()=>L(...BR[k
   let t=null;const r=start(k,PL(k),()=>Core.again());draw();
   r.fin=()=>{if(r.off)return;r.stop();if(Core.open!=PL(k))return;over=r.n;const b=store.get('best',{});if(over>(b[k]||0)){b[k]=over;store.set('best',b)}if(over)Core.award(T_(),over,ttl());Core.nextTurn();draw()};if(!BR[k][4])t=Core.timer(BR[k][0],r.fin)};
 const menuRows=(b,at='arcade',of=NAMES)=>of.filter(k=>PL(k)==at).map(k=>[k,'',L(...BR[k][1]),L(...BR[k][2])+(b[k]?` · ${L('أعلى نتيجة','الأعلى')} ${b[k]}`:'')]);
-return{BR,NAMES,GROUPS,groupsAt,PL,start,menuRows,has:k=>!!BR[k],get cur(){return cur},T:{catMake,catSolve,sudoMake,sudoCount,FLAGS}}})();
+return{BR,NAMES,GROUPS,groupsAt,PL,start,menuRows,has:k=>!!BR[k],get cur(){return cur},T:{catMake,catSolve,sudoMake,sudoCount,FLAGS},flagOpts,flagSvg}})();
 for(const k of Brain.NAMES)ALLG[Brain.PL(k)].push(k);
