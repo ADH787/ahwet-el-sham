@@ -430,6 +430,35 @@ const mandalPx=(p,r)=>{const K='#140c1c',Y='#ffcc33',G='#c89838',I='#fff6dc',R='
   b(30,60,44,3,K);b(28,62,48,6,K);b(31,68,42,5,K);b(35,73,34,4,K);b(40,77,24,3,K);b(29,63,46,4,G);b(32,67,40,5,G);b(36,72,32,4,'#b06a30');b(41,76,22,3,'#88481c');b(31,61,42,4,'#083844');b(37,62,30,2,'#18a0a0');b(44,61,16,1,'#b8ecf8');b(29,63,2,2,'#ffe88c');b(33,68,8,1,'#ffe88c');for(const x of [36,44,52,60,66])b(x,69,2,2,M);
   b(24,54,12,9,K);b(68,54,12,9,K);b(25,55,8,6,T);b(71,55,8,6,T);b(32,56,5,5,S);b(67,56,5,5,S);
 };
+// زاوية الأتاري: تلفزيون قديم بشاشة منفوخة ع خزانة واطية، وقدّامه أتاري بوجه خشب ومقبضين
+const atariPx=(p,r,a,o)=>{
+  // الخزانة: رفّ فيه أشرطة الألعاب
+  o((p,r)=>{r(-55,188,110,5,'n');r(-55,188,110,1,'L');r(-55,192,110,1,'D');r(-53,193,106,42,'n');r(-53,193,2,42,'L');r(51,193,2,42,'D');r(-48,197,96,20,'V');r(-48,197,96,2,'k');r(-48,217,96,1,'L');
+    for(let y=220;y<233;y++)for(const x0 of[-48,2])for(let x=x0;x<x0+46;x++)p(x,y,y==220||x==x0?'L':y==232||x==x0+45?'D':(y*3+(x>>3))%11==0?'D':'n');r(-6,225,3,3,'y');r(3,225,3,3,'y');for(const x of[-50,44])r(x,235,6,8,'D')});
+  ['r','B','y','T','f','v','d','b','w','r','t','f','B','y'].forEach((c,i)=>{const x=-45+i*6,h=i==9?13:14;r(x,217-h,5,h,'k');r(x+1,218-h,3,h-2,c);r(x+1,221-h,3,2,c=='w'?'r':'w')});r(40,205,5,12,'q');r(40,205,5,1,'x');
+  // التلفزيون: بلاستيك رمادي، شاشة منفوخة، أزرار محطات وسماعة
+  o((p,r)=>{for(let y=111;y<=187;y++){const c=y<113||y>185?1:0;r(-47+c,y,94-c*2,1,y<113?'l':y>183?'k':'x')}r(-47,113,2,70,'l');r(45,113,2,70,'q');r(-43,115,70,68,'q');r(30,115,13,68,'q');r(-36,108,24,3,'k')});
+  o((p,r)=>{r(-28,104,5,7,'q');for(let i=0;i<14;i++)for(const d of[-1,1]){const x=-26+d*(2+i);p(x,103-i,'l');p(x,104-i,'x')}r(-42,89,2,2,'l');r(-11,89,2,2,'l')});
+  const SX=-8,SY=149,GR='#102450',GL='#2858a8';
+  for(let y=-32;y<=32;y++)for(let x=-33;x<=33;x++){const d=Math.pow(Math.abs(x)/33.4,5)+Math.pow(Math.abs(y)/32.4,5);if(d>1)continue;const e=Math.pow(Math.abs(x)/30.6,5)+Math.pow(Math.abs(y)/29.6,5);p(SX+x,SY+y,e>1?'k':y%3==0?'k':e>.5?GR:Math.hypot(x+4,y+4)<17?GL:GR)}
+  // اللعبة ع الشاشة: خرطوم الأركيلة، مربّعات كبار
+  const px=(x,y,w,h,c,s)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)p(SX+x+i,SY+y+j,(y+j)%3==0?s:c)};
+  px(-23,-22,5,4,'w','l');px(-16,-22,5,4,'w','l');px(14,-22,4,4,'r','d');px(20,-22,4,4,'r','d');
+  px(-24,12,24,6,'g','v');px(-6,0,6,18,'g','v');px(-6,-6,20,6,'g','v');px(10,-13,8,8,'y','G');px(15,-11,2,2,'k','k');px(19,5,5,5,'r','d');px(21,3,2,2,'g','v');for(let x=-24;x<24;x+=6)px(x,22,3,2,'b','B');
+  // لمعة القزاز
+  for(let i=0;i<9;i++){p(SX-28,SY-22+i,'i');if(i<6)p(SX-27+i,SY-25+(i<2?1-i:0),'i')}p(SX-27,SY-23,'i');
+  for(let j=0;j<4;j++)for(let i=0;i<2;i++){r(32+i*5,118+j*5,4,3,j==1&&i==0?'r':'l');r(32+i*5,120+j*5,4,1,j==1&&i==0?'d':'x')}
+  r(33,140,7,7,'k');r(34,141,5,5,'l');r(36,141,1,3,'k');for(let y=151;y<175;y+=3)r(32,y,9,1,'k');r(32,177,3,2,'r');r(37,177,4,2,'y');
+  // الشريط من التلفزيون للأتاري
+  const wire=l=>l.forEach(([x,y])=>{p(x,y,'k');p(x,y+1,'k')});wire(Array.from({length:40},(_,i)=>[49+Math.sin(i/40*Math.PI)*6,196+i]));wire(Array.from({length:24},(_,i)=>[49-i,236+Math.sin(i/24*Math.PI)*3]));
+  // الجهاز: ظهر أسود مخطّط، ستّ مفاتيح، وجه خشب، وشريط لعبة راكب
+  o((p,r)=>{for(let y=0;y<11;y++)r(-34-(y>>1),236+y,60+(y>>1)*2,1,y==0?'x':y<8&&y%2?'q':'k');for(let y=247;y<=256;y++)for(let x=-39;x<=30;x++)p(x,y,y==247?'s':y==256?'n':(y*2+(x+40>>4)*3)%7<1?'n':(y+(x+40>>3))%5==0?'s':'G')});
+  o((p,r)=>{r(-14,226,21,14,'q');r(-14,226,21,1,'x');r(-12,228,17,8,'w');r(-12,228,17,2,'r');r(-12,230,17,2,'f');r(-12,232,17,2,'y');r(-12,234,17,2,'T')});r(-17,240,27,1,'k');
+  for(const x of[-31,-26,-21,14,19,24]){r(x,240,2,4,'l');p(x+1,243,'x')}
+  // المقبضين: قاعدة سودا، عصاية، وزر أحمر
+  for(const x of[-60,35]){wire(Array.from({length:9},(_,i)=>[x<0?-46+i:36-i,253+Math.sin(i/9*Math.PI)*2]));
+    o((p,r)=>{r(x+1,246,18,2,'x');r(x,248,20,9,'q');r(x,248,20,1,'x');r(x,255,20,2,'k');r(x+7,243,7,4,'k');r(x+8,242,5,1,'q');r(x+9,229,3,13,'k');r(x+9,229,1,13,'q');r(x+8,226,5,5,'k');r(x+8,226,2,2,'x')});r(x+2,249,4,4,'r');r(x+2,249,2,1,'#ff8868');r(x+2,252,4,1,'d')}
+};
 const ART={
 mandal:`<g transform="translate(-1 0)">${all(mandalPx)}</g>`,
 trivia:`<path d="M42 392 4 304M42 392l52-88" stroke="#7884a0" stroke-width="5"/><path d="M-2 298h10v10H-2zM90 298h10v10H90z" fill="#c0c8d8"/><path d="M22 392q0-16 20-16t20 16z" fill="#3c3038"/>
@@ -455,12 +484,7 @@ salfe:`<path d="M-186 660V356Q-186 262 0 226 186 262 186 356V660z" fill="#fff6dc
 wheel:`<g transform="translate(-1 0)">${all(wheelPx)}</g>`,
 bell:`<g transform="translate(-1 0)">${all(bellPx)}</g>`,
 bench:`<path d="M-180 340h130v12h-130z" fill="#502810"/><g transform="translate(-115 340)"><path d="M-46-56h92V0h-92z" fill="#88481c"/><path d="M-38-48h44v40h-44z" fill="#f0d890"/><path d="M-30-40h28v5h-28zM-30-30h28v5h-28zM-30-20h28v5h-28z" fill="#502810"/><circle cx="26" cy="-36" r="9" fill="#ffcc33"/><circle cx="26" cy="-14" r="7" fill="#fff6dc"/><path d="M30-56 60-100" stroke="#c0c8d8" stroke-width="6"/></g><g transform="translate(-1 0)">${all(sofaPx,oldPx(-29,0),oldPx(29,1),teaCup(0,199))}</g>`,
-arcade:`<path d="M-124 740V572l10-34V292q0-18 18-18H96q18 0 18 18v246l10 34v168z" fill="#ffcc33"/><path d="M-116 734V574l10-34V294q0-12 12-12H94q12 0 12 12v246l10 34v160z" fill="#0c5c68"/>
-<path d="M-96 292H96v58H-96z" fill="#140c1c"/><path d="M-90 298H90v46H-90z" fill="#d8283c"/><path d="M-90 298H90v6H-90z" fill="#ff8868"/><text x="0" y="337" font-family="A8" font-size="44" text-anchor="middle" fill="#fff6dc">أتاري</text>
-<path d="M-96 358H96l8 156h-208z" fill="#083844"/><path d="M-80 370H80v130H-80z" fill="#140c1c"/><path d="M-72 378H72v114H-72z" fill="#102450"/><path d="M-72 386h22v8h-22zM-44 386h10v8h-10z" fill="#fff6dc"/><path d="M46 386h8v8h-8zM58 386h8v8h-8z" fill="#d8283c"/>
-<path d="M-54 464h48v-32h36v-16h12v28H6v32h-60z" fill="#38b048"/><path d="M28 412h16v14H28z" fill="#90e070"/><path d="M36 415h5v5h-5z" fill="#140c1c"/><path d="M50 446h13v13H50z" fill="#d8283c"/><path d="M55 440h5v6h-5z" fill="#38b048"/>${[-60,-36,-12,12,36,60].map(x=>`<path d="M${x-2} 480h4v4h-4z" fill="#58b8f8"/>`).join('')}<path d="M-72 378h14l-14 30z" fill="#2858a8"/>
-<path d="M-106 512H106l14 52h-240z" fill="#3c3038"/><path d="M-106 512H106l2 8h-216z" fill="#7884a0"/><path d="M-120 564h240v12h-240z" fill="#140c1c"/>${[[-78,'#d8283c'],[24,'#58b8f8']].map(([x,c])=>`<path d="M${x-13} 542h26v8h-26z" fill="#140c1c"/><path d="M${x-3} 516h7v30h-7z" fill="#c0c8d8"/><circle cx="${x}" cy="508" r="12" fill="${c}"/><path d="M${x-7} 501h5v5h-5z" fill="#fff6dc"/>${[30,50].map((d,i)=>`<path d="M${x+d-7} ${534+i*4}h15v11h-15z" fill="#140c1c"/><path d="M${x+d-5} ${532+i*4}h11v9h-11z" fill="${i?'#38b048':'#ffcc33'}"/>`).join('')}`).join('')}
-<path d="M-104 590H104v22L-104 662z" fill="#f07818"/><path d="M-104 606H104v0L-104 648z" fill="#ffcc33"/><path d="M-44 616H44v88h-88z" fill="#140c1c"/><path d="M-38 622H38v76h-76z" fill="#3c3038"/>${[-20,20].map(x=>`<path d="M${x-11} 630h22v28h-22z" fill="#d8283c"/><path d="M${x-2} 635h4v18h-4z" fill="#ffcc33"/>`).join('')}<path d="M-24 672h48v16h-48z" fill="#140c1c"/><path d="M-116 718h232v16h-232z" fill="#140c1c"/><g transform="translate(168 640)"><path d="M-30 0h56v14h-56z" fill="#d8283c"/><path d="M-24 14h10v80h-10zM12 14h10v80H12z" fill="#7884a0"/></g>`
+arcade:`<g transform="translate(-1 0)">${all(atariPx)}</g>`
 };
 // شغلات بين الزوايا. x=0 نص الفراغ
 const arch=(w,h,f)=>`<path d="M${-w} 0V${-h}Q${-w} ${-h-w*1.05} 0 ${-h-w*1.35} ${w} ${-h-w*1.05} ${w} ${-h}V0z" fill="${f}"/>`;
