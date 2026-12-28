@@ -1,7 +1,10 @@
 // رسم القهوة المتجهي الأصلي. tools/build.js بيحوّله لبكسل آرت (art/cafe.png)
-const W=8373,H=900,S=560,ORDER=['trivia','stage','kitchen','bell','tawla','cards','map','board','bench','salfe','arcade','wheel','mandal'],X=i=>W-990-S*i-S/2;
+const W=8073,H=900,S=560,ORDER=['trivia','bell','stage','kitchen','tawla','cards','map','board','bench','salfe','arcade','wheel','mandal'];
+// كل غرض: [نص عرضه يمين، نص عرضه يسار]. اللي بزاوية وحدة لازقين ببعض: التلفزيون والجرس، والمصطبة والبحرة. نفس الأرقام بـjs/cafe.js
+const HW={trivia:[280,200],bell:[200,280],bench:[280,210],salfe:[210,280]},EDGE=[W-990],XS=ORDER.map((k,i)=>{const[r,l]=HW[k]||[280,280],b=EDGE[i];EDGE.push(b-r-l);return b-r}),X=i=>XS[i],GX=i=>EDGE[i+1];
+const PAIR={bell:1,salfe:1},SIGNX=ORDER.flatMap((k,i)=>k=='kitchen'||PAIR[k]?[]:PAIR[ORDER[i+1]]?[Math.round((XS[i]+XS[i+1])/2)]:[XS[i]]);
 // بين كل زاويتين: شبّاك أو طاقة أو شجرة نارنج، بالترتيب
-const GAP=['win','oud','tree','win','clock','plates','win','niche','tree','win','qanun','win','oud'];
+const GAP=['','win','oud','tree','clock','plates','win','niche','','win','qanun','win','oud'];
 const glass=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="3" rx="19" ry="5" fill="#f4f0e2"/><path d="M-11-34H11Q5-20 9-4Q0 2-9-4Q-5-20-11-34z" fill="#b3261e"/><path d="M3-34h8Q5-20 9-4L3-1Q2-20 3-34z" fill="#7e1712"/><path d="M-11-34H11L10-27H-10z" fill="#fff8" /><path d="M-7-28Q-3-18-6-7" stroke="#fff9" stroke-width="2" fill="none"/></g>`;
 const chair=(x,y,f=1,c='#e0a100')=>`<g transform="translate(${x} ${y}) scale(${f} 1)"><path d="M-34 0-40 96M30 0l6 96M-30 40l60 0" stroke="#5b2f1a" stroke-width="8" stroke-linecap="round"/><path d="M-34 0-46-100" stroke="#7a4122" stroke-width="9" stroke-linecap="round"/><path d="M-46-96q-12 46 6 80l8-2q-10-40-2-78z" fill="${c}"/><rect x="-42" y="-8" width="80" height="14" rx="6" fill="${c}"/><rect x="-42" y="0" width="80" height="6" rx="3" fill="#0003"/></g>`;
 const table=(w,c='#8a4a26')=>`<ellipse cx="0" cy="222" rx="${w*.6}" ry="16" fill="#0003"/><path d="M-10 100h20l6 112h-32z" fill="#4c2614"/><path d="M-60 218q60-24 120 0z" fill="#5b2f1a"/><ellipse cx="0" cy="104" rx="${w}" ry="30" fill="#4c2614"/><ellipse cx="0" cy="94" rx="${w}" ry="30" fill="${c}"/><ellipse cx="0" cy="94" rx="${w-12}" ry="23" fill="none" stroke="#ffffff30" stroke-width="2"/>`;

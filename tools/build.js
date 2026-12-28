@@ -48,7 +48,7 @@ const B=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]],rnd=n=>{const v=Math.sin
 const out=mk(w,h),put=out.put;
 // نجمة تمانية: مربع + معيّن
 const star=(u,v,k)=>Math.max(u,v)<k||(u+v)<k*1.42;
-const lampX=ORDER.map((_,i)=>(X(i)+S/2)/Q);lampX.push((MX+262)/Q);lampX.push((X(ORDER.length-1)-S/2)/Q);
+const lampX=ORDER.flatMap((k,i)=>PAIR[k]?[]:[EDGE[i]/Q]);lampX.push((MX+262)/Q);lampX.push(EDGE.at(-1)/Q);
 // نفس نقوش النسخة القديمة (وحدتها 5)، بس ببكسل أصغر: .6 = 3/5
 const base=(x,y)=>{let c;const b=B[y%4][x%4];
   if(y<5)c=14;else if(y<7)c=19;
@@ -90,10 +90,10 @@ ${[442,628].map(y=>`<path d="M-97 ${y}H97v10H-97z" fill="#3c3038"/>${[...Array(1
 const objs=async(T,win,arch)=>{const ob=async(svg,cx)=>{const x0=Math.floor((cx-330)/Q),n=220,K=x0+svg;if(!RC.has(K))RC.set(K,await rast(svg,x0*Q,0,n*Q,H,n,h));blit(T,RC.get(K),n,h,x0,0)},obj=ob;
 await obj(door,W-170);
 await obj(`<g transform="translate(${MX} 0)">${all(majPx)}</g>`,MX);
-for(let i=0;i<GAP.length-1;i++)await obj(`<g transform="translate(${X(i)-S/2} 0)">${GAP[i]=='win'?win:PROP[GAP[i]]}</g>`,X(i)-S/2);
+for(let i=0;i<GAP.length-1;i++)if(GAP[i])await obj(`<g transform="translate(${GX(i)} 0)">${GAP[i]=='win'?win:PROP[GAP[i]]}</g>`,GX(i));
 for(let i=0;i<ORDER.length;i++)await obj(`<g transform="translate(${X(i)} 0)">${(ORDER[i]=='salfe'?arch:ART[ORDER[i]]).replace(/<ellipse[^>]*fill="#0003"\/>/g,'').replace(/<g class="w"[\s\S]*?<\/g>/,'')}</g>`,X(i));
 // الآرمات فوق كل زاوية، والاسم بينكتب بـjs/cafe.js
-for(let i=0;i<ORDER.length;i++)await obj(`<g transform="translate(${X(i)-X(i)%3} 0)">${all(signPx(67,33,82,1))}</g>`,X(i));
+for(const x of SIGNX)await obj(`<g transform="translate(${x-x%3} 0)">${all(signPx(67,33,82,1))}</g>`,x);
 await obj(`<g transform="translate(${MX-MX%3} 0)">${all(signPx(67,33,82,1))}</g>`,MX);
 await obj(`<g transform="translate(${W-171} 0)">${all(signPx(53,20,59,0))}</g>`,W-170);
 };
@@ -105,10 +105,10 @@ await objs(out,PROP.win,ART.salfe);
 const lay=()=>{const g=new Int16Array(w*h).fill(-1);return{g,w,h,put(x,y,k){x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<w&&y<h&&k>=0)g[y*w+x]=k}}};
 const a0=ART.salfe.indexOf('<path d="M-150 660V360'),a1=ART.salfe.indexOf('<path d="M-166 692-98 664'),OB=lay(),pane=pxl(p=>{for(let y=85;y<=126;y++)for(let x=-12;x<=12;x++)if(y>=97||Math.hypot(x,y-97)<=12.4)p(x,y,'#ff00ff')});
 await objs(OB,PROP.win+`<g transform="translate(-1 0)">${pane}</g>`,ART.salfe.slice(0,a0)+'<path d="M-150 660V360Q-150 288 0 256 150 288 150 360V660z" fill="#ff00ff"/>'+ART.salfe.slice(a1));
-const TW={},OPEN=(()=>{const X0=Math.round(X(ORDER.indexOf('salfe'))/Q)-50,o=[];for(let y=0;y<134;y++){let r='';for(let x=0;x<100;x++)r+=OB.g[(y+85)*w+x+X0]==40?'1':'0';o.push(BigInt('0b'+r).toString(36))}return o})(),sx=Math.round(X(ORDER.indexOf('salfe'))/Q),dx=Math.round((W-170)/Q),jx=MX/Q,wins=GAP.map((k,i)=>k=='win'?Math.round((X(i)-S/2)/Q):-1e4);
+const TW={},OPEN=(()=>{const X0=Math.round(X(ORDER.indexOf('salfe'))/Q)-50,o=[];for(let y=0;y<134;y++){let r='';for(let x=0;x<100;x++)r+=OB.g[(y+85)*w+x+X0]==40?'1':'0';o.push(BigInt('0b'+r).toString(36))}return o})(),sx=Math.round(X(ORDER.indexOf('salfe'))/Q),dx=Math.round((W-170)/Q),jx=MX/Q,wins=GAP.map((k,i)=>k=='win'?Math.round(GX(i)/Q):-1e4);
 const thumb=c=>{const t=document.createElement('canvas');t.width=150;t.height=112;t.getContext('2d').drawImage(c,sx-75,84,150,112,0,0,150,112);return t.toDataURL('image/png')};
 TW.sham={th:thumb(out.c)};
-const px_=Math.round((X(GAP.indexOf('plates'))-S/2)/Q);
+const px_=Math.round(GX(GAP.indexOf('plates'))/Q);
 const quiet=calmer(COL);for(const [id,t0] of Object.entries(TOWNS)){const t=quiet(t0),G=lay(),v=t.view(),pn=t.pane();
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){let L=0;if(y>22&&y<175)for(const l of lampX){const d=1-Math.hypot((x-l)/103,(y-57)/87);if(d>L)L=d}
     G.g[y*w+x]=y<23?t.top(x,y):y<175?t.wall(x,y,L*17-((33-y)/23+(y>153?(y-153)/33:0))*8):y<213?t.dado(x,y):t.floor(x,y)}

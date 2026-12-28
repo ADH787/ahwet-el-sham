@@ -61,7 +61,7 @@ function stop(){clearInterval(tick);tick=null}
 function timer(sec,done){stop();let end=Date.now()+sec*1000,last=sec;const show=()=>{const l=Math.max(0,Math.ceil((end-Date.now())/1000));$$('.tm').forEach(e=>{e.textContent=l;e.classList.toggle('low',l<=5)});if(l!=last&&l<=5&&l)snd('tick');last=l;if(l<=0){stop();snd('no');done&&done()}};tick=setInterval(show,200);show();return{add(s){end+=s*1000},left:()=>Math.max(0,(end-Date.now())/1000)}}
 function hud(){
   const lead=Math.max(...night.teams.map(t=>t.s)),b=$('#bscore');b.classList.toggle('many',on&&night.teams.length>2);b.classList.toggle('off',!on);
-  const rm=document.body.classList.contains('inroom');b.classList.toggle('onl',rm);b.innerHTML=!on||rm?`<i style="--c:${rm?'#d8283c':'#140c1c'}">${icon('fez',26)}<b>${L('السهرة','السهرة')}${rm?'<i class="liv"></i>':''}</b></i>`:night.teams.map((t,i)=>`<i style="--c:${tc(i)}" class="${lead>0&&t.s==lead?'top':''} ${i==T()?'now':''}"><span>${esc(t.n.replace(/^فريق /,''))}</span><b>${t.s}</b></i>`).join('');
+  const rm=document.body.classList.contains('inroom');b.classList.toggle('onl',rm);b.innerHTML=!on||rm?`<i style="--c:${rm?'#d8283c':'#140c1c'}">${icon('fez',26)}<b>${L('السهرة','السهرة')}${rm?` <u dir="ltr">${RM()?.V?.code||''}</u>`:''}</b></i>`:night.teams.map((t,i)=>`<i style="--c:${tc(i)}" class="${lead>0&&t.s==lead?'top':''} ${i==T()?'now':''}"><span>${esc(t.n.replace(/^فريق /,''))}</span><b>${t.s}</b></i>`).join('');
   const w=$('.now',b);if(w&&b.scrollWidth>b.clientWidth)b.scrollLeft=w.offsetLeft-b.clientWidth/2+w.offsetWidth/2;
   $('#bscore').setAttribute('aria-label',L('السهرة','السهرة'));$('#bbox').innerHTML=`${icon('box',26)}<b>${L('اقترح لعبة','اقترح لعبة')}</b>`;$('#bbox').setAttribute('aria-label',L('اقترح لعبة','اقترح لعبة'));
   const bt=$('#btown');if(typeof Town!='undefined'){bt.innerHTML=`${Town.ico()}<b>${L('بلد القهوة','مدينة المقهى')}</b>`;bt.setAttribute('aria-label',L('بلد القهوة','مدينة المقهى')+': '+Town.name())}
@@ -86,8 +86,8 @@ function show(title,draw,back){
 }
 const again=()=>redraw&&redraw();
 function route(){
-  const h=location.hash.slice(1),id0=!h&&listy()?'home':h=='home'?'':h,id=RM()?RM().gate(id0):id0;if(id!==id0)history.replaceState(null,'',location.pathname+location.search+(id?'#'+id:''));direct=false;document.body.classList.toggle('home',id=='home');stop();cleanup&&cleanup();cleanup=null;
-  if(Views[id]){openId=id;$('#panel').hidden=false;$('#panel').style.setProperty('--sx',(Cafe.ST.some(s=>s[0]==id)?Cafe.at(id):Cafe.MX)/900);document.body.classList.add('in');RM()?.corner(id)||Views[id]();}
+  const h0=location.hash.slice(1),h={bell:'trivia',kitchen:'board',bench:'salfe'}[h0]||h0,id0=!h&&listy()?'home':h=='home'?'':h,id=RM()?RM().gate(id0):id0;if(id!==id0)history.replaceState(null,'',location.pathname+location.search+(id?'#'+id:''));direct=false;document.body.classList.toggle('home',id=='home');stop();cleanup&&cleanup();cleanup=null;
+  if(Views[id]){openId=id;$('#panel').hidden=false;$('#panel').style.setProperty('--sx',(Cafe.ST.some(s=>s[0]==id)?Cafe.mid(id):Cafe.MX)/900);document.body.classList.add('in');RM()?.corner(id)||Views[id]();}
   else{const was=openId;openId='';redraw=null;$('#panel').hidden=true;document.body.classList.remove('in');if(was)Cafe.focus(was)}
 }
 addEventListener('hashchange',()=>{const s=skip;skip=null;if(s!==location.hash.slice(1))route()});

@@ -60,7 +60,7 @@ A.fnj=v=>cup(+v||0);
 
 // ===== ٤. طقس الشبابيك =====
 const SKY=['day','night','rain','snow'],SAY={day:['طلعت الشمس! افتحوا الشبابيك.','صباح الخير! الشاي التقيل للصبح.'],night:['ليل وسهر! هلق بتبلّش القهوة.','نزّل الليل… مين معه حكاية؟'],rain:['شتّي يا دنيا، تزيد بيوتنا حمرا!','مطر! مين نشر الغسيل؟'],snow:['تلج! أبو صطيف، ولّع الصوبيا!','تلّجت! بكرا ما في مدرسة!']};
-const base=()=>Town.id()=='sham'?'night':'day',wins=[0,3,6,9,11],hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),B4=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]],dz=(x,y)=>B4[y&3][x&3]/16,rn=(x,y)=>{const v=Math.sin(x*127.1+y*311.7)*43758.5;return v-Math.floor(v)};
+const base=()=>Town.id()=='sham'?'night':'day',wins=['bell','map','salfe','wheel'],hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),B4=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]],dz=(x,y)=>B4[y&3][x&3]/16,rn=(x,y)=>{const v=Math.sin(x*127.1+y*311.7)*43758.5;return v-Math.floor(v)};
 const sg36=s=>{let n=0n;for(const c of s)n=n*36n+BigInt(parseInt(c,36));return n.toString(2).padStart(100,'0')};
 const paint=()=>{const L_=$('#wth',el);if(!L_)return;L_.innerHTML='';const md=sky;if(!md||md==base())return;const me=++skyN,im=new Image();im.onload=()=>{if(me!=skyN||!L_.isConnected)return;try{
   const mk=PROPS.open.split(' ').map(sg36),R=[{x:Math.round(Cafe.at('salfe')/3)-50,y:85,w:100,h:134,m:(x,y)=>mk[y][x]=='1'},...wins.map(i=>({x:Math.round(Cafe.gp(i)/3)-12,y:85,w:25,h:42,pn:1,m:(x,y)=>y>=12||Math.hypot(x-12,y-12)<=12.4}))];let h=md=='night'?`<rect width="${W}" height="900" fill="#102450" opacity=".26"/>`:md=='rain'?`<rect width="${W}" height="900" fill="#3c4c6c" opacity=".14"/>`:'';
@@ -118,5 +118,5 @@ Object.assign(Core.EGGS,{smoke:['معلّم الحلقات','شي بيبقبق �
 A.fun=k=>({smoke,cup:()=>cup(0),phone})[k]();
 plan(420+Math.random()*240);
 return{pop,sky:nextSky,radio:()=>on&&!popK?(radioOff(),Core.toast('انطفى الراديو')):radio(),coin,ring,get mode(){return sky||base()},draw(e){el=e;const T=(k,n,x,y,w,h,b='')=>`<g ${k=='phone'?'id="phone"':''} data-a="fun" data-v="${k}" class="hot" tabindex="0" role="button" aria-label="${n}" transform="translate(${x} ${y})"><rect width="${w}" height="${h}" fill="transparent"/>${b}</g>`;
-  $('#fun',el).innerHTML=T('phone','تلفون الحيط',4827,292,110,160,`<g class="shk"><image href="${PROPS.phone}" x="9" y="6" width="90" height="144"/></g>`)+T('cup','فنجان أم زكي',5955,470,78,74,`<image href="${PROPS.cup}" x="12" y="30" width="54" height="42"/><path class="stm" d="M30 12h4v8h-4zM42 6h4v8h-4z" fill="#fff6dc"/>`)+T('smoke','أركيلة',4761,646,146,172)+'<g id="coins" pointer-events="none"></g>';
+  $('#fun',el).innerHTML=T('phone','تلفون الحيط',Cafe.at('tawla')-36,292,110,160,`<g class="shk"><image href="${PROPS.phone}" x="9" y="6" width="90" height="144"/></g>`)+T('cup','فنجان أم زكي',Cafe.at('kitchen')-28,470,78,74,`<image href="${PROPS.cup}" x="12" y="30" width="54" height="42"/><path class="stm" d="M30 12h4v8h-4zM42 6h4v8h-4z" fill="#fff6dc"/>`)+T('smoke','أركيلة',Cafe.at('tawla')-102,646,146,172)+'<g id="coins" pointer-events="none"></g>';
   drawCoins();paint();if(on)radioOff()}}})();

@@ -10,14 +10,15 @@ def outline(im):
         for x in range(w):
             if p[x,y][3]==0 and any(0<=x+a<w and 0<=y+b<h and p[x+a,y+b][3] for a,b in((1,0),(-1,0),(0,1),(0,-1))):q[x,y]=K
     return o
-W,H=2571,300;im=Image.new('RGBA',(W,H));p=im.load()
+W,H=2471,300;im=Image.new('RGBA',(W,H));p=im.load()
 def P(x,y,c):
     x,y=round(x),round(y)
     if 0<=x<W and 0<=y<H:p[x,y]=c
 FL=[C(c) for c in('#d8283c','#ffcc33','#18a0a0','#fff6dc','#f07818','#38b048')]
-S=560/3;X=lambda i:(7713-330-560*i-280)/3
-for i in range(13):
-    a,b=X(i)-S/2+(0 if i<12 else 0),X(i)+S/2;y0,sag=70,34
+# حدود الزوايا من اليمين، متل tools/scene.js
+ED=[7083];[ED.append(ED[-1]-w) for w in(960,560,560,560,560,560,560,980,560,560,560)]
+for i in range(len(ED)-1):
+    a,b=ED[i+1]/3,ED[i]/3;S=b-a;y0,sag=70,34
     f=lambda x:y0+sag*(1-((x-(a+b)/2)/(S/2))**2)
     n=0;x=a+8
     while x<b-14:
@@ -46,7 +47,7 @@ def fan(cx,by,col):
             P(cx+u,by-46+y,c)
     for t in range(40):
         a=t/40*math.pi*2;P(cx+5*math.cos(a),by-51+5*math.sin(a),Br)
-fan(1006,250,['#d8283c','#18a0a0','#2858a8']);fan(round(X(9)-S/2+16),250,['#38b048','#d8283c','#f07818']);fan(round(X(4)-S/2-46),250,['#2858a8','#d8283c','#38b048'])
+fan(2878//3,250,['#d8283c','#18a0a0','#2858a8']);fan(1783//3+16,250,['#38b048','#d8283c','#f07818']);fan(4443//3-46,250,['#2858a8','#d8283c','#38b048'])
 outline(im).save(f'{R}/ramadan.png',optimize=True)
 # المسحّراتي
 w,h=44,60;m=Image.new('RGBA',(w,h));q=m.load()

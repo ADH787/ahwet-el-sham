@@ -73,6 +73,6 @@ const optG=(id,N,title,make,body,after,sec,back)=>{let i=-1,q,a,sc=0,good=0,tm;c
   A.ogp=k=>after&&after(q,+k);A.ogn=()=>{Ear.stop();Core.nextTurn();next()};next()};
 const mix4=(o,p)=>{const k=shuffle([0,1,2,3]);return{o:k.map(i=>o[i]),p:p&&k.map(i=>p[i]),a:k.indexOf(0)}};
 A.ear=()=>{if(muted){A.mute();Core.toast(L('شغّلنا الصوت لهاللعبة','تم تشغيل الصوت لهذه اللعبة'))}
-  optG('ear',8,()=>L('مين هالصوت؟','ما هذا الصوت؟'),()=>{const e=Ear.q(),m=mix4(e.o,e.p);return{t:e.t,n:e.n,...m,go:()=>Ear.play(m.p[m.a])}},(q,dn)=>`<div class="card earc">${Ear.btn(q.p[q.a])}${dn?`<p>${L('اكبس ع أي خيار لتسمع الفرق','اضغط أي خيار لتسمع الفرق')}</p>`:''}</div>`,(q,k)=>Ear.play(q.p[k]),25,'bell')};
+  optG('ear',8,()=>L('مين هالصوت؟','ما هذا الصوت؟'),()=>{const e=Ear.q(),m=mix4(e.o,e.p);return{t:e.t,n:e.n,...m,go:()=>Ear.play(m.p[m.a])}},(q,dn)=>`<div class="card earc">${Ear.btn(q.p[q.a])}${dn?`<p>${L('اكبس ع أي خيار لتسمع الفرق','اضغط أي خيار لتسمع الفرق')}</p>`:''}</div>`,(q,k)=>Ear.play(q.p[k]),25,'trivia')};
 A.place=()=>optG('place',8,()=>L('وين هالمكان؟','أين هذا المكان؟'),()=>{const i=Core.deal('pic',[...PICS.keys()].map(String)),l=[+i,...Pic.others(+i)],m=mix4(l.map(x=>[PICS[x][0],PICS[x][0]]));Pic.load(+i);return{t:['وين هالمكان؟','أين هذا المكان؟'],i:+i,key:i+'-'+Date.now(),n:[PICS[i][2],PICS[i][2]],...m}},(q,dn)=>`<div class="picw">${Pic.html(q.i,q.key,dn)}${dn?`<small dir="auto">${esc(Pic.cred(q.i))}</small>`:''}</div>`,null,20,'map');
-ALLG.bell.push('ear');ALLG.map.push('place');
+ALLG.map.push('place');

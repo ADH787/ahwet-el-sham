@@ -59,9 +59,9 @@ wheel ..rryy../.rrryyy./rrrkkyyy/tttkkggg/tttwwggg/.ttwggg./..ttgg../...nn...
 tawla nnnnnnnn/nwrwrwkn/nwrwrwkn/nccccccn/nccccccn/nkwrwrwn/nkwrwrwn/nnnnnnnn
 mnear yyyyyyyy/ykykykyk/ykyyykyy/yyyyyyyy/......../r......b/.wwwwww./........`.split('\n').map(l=>{const[k,v]=l.split(' ');return[k,v.replace(/\//g,'\n')]}));
 const ico8=a=>ICO[a]?`<i class="ic"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${px(up(ICO[a]))}</svg></i>`:'';
-const hero=(id,txt)=>{const w=1900,x=Math.max(0,Math.min(Cafe.W-w,Cafe.at(id)-w/2));
+const hero=(id,txt)=>{const w=1900,x=Math.max(0,Math.min(Cafe.W-w,Cafe.mid(id)-w/2));
 return `<div class="hero" data-id="${id}"><svg viewBox="${x} 262 ${w} 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><image href="${Town.art()}" width="${Cafe.W}" height="900" preserveAspectRatio="none"/></svg><p><span>${txt}</span></p><svg class="who" viewBox="0 0 28 35" aria-hidden="true"><image href="${Town.waiter(1)}" width="28" height="35"/><image href="${Town.waiter(0)}" width="28" height="35"/></svg></div>`};
 const hubFoot=id=>{const i=Cafe.ST.findIndex(s=>s[0]==id),p=pick(PROVERBS),nb=[Cafe.ST[i-1],Cafe.ST[i+1]].filter(Boolean);
 return `<div class="foot"><div class="tip"><small>${L('مثل ع الماشي','مثل شعبي')}</small><b>${p[0]} ${p[1]}</b><span>${p[2]}</span></div><div class="nb"><small>${L('ع جنب','الأركان المجاورة')}</small>${nb.map(s=>`<button data-a="go" data-v="${s[0]}" style="--c:${s[3]}">${L2(s[1])}</button>`).join('')}<button class="pri" data-a="rnd">${L('نقّيلي لعبة','لعبة عشوائية')}</button></div></div>`};
-const ALLG={trivia:['quick','wsaid','ladder','whom','time'],stage:['taboo','fore','draw','fone','story'],kitchen:['emoji','prov','mem'],bell:['buzz','tf','five'],map:['mgov','mpin','mname','mnear','city'],board:['ridd','scr','word'],bench:['rather','most','souq'],arcade:['fsh','catch','snake']};
+const ALLG={trivia:['quick','wsaid','ladder','whom','time','buzz','tf','five','ear'],stage:['taboo','fore','draw','fone','story'],map:['mgov','mpin','mname','mnear','city'],board:['ridd','scr','word','emoji','prov'],salfe:['rather','most','souq'],arcade:['fsh','catch','snake','mem']};
 A.rnd=()=>{const v=pick(Object.keys(ALLG)),g=pick(ALLG[v].filter(x=>x!='buzz'||Core.on));Core.go(v);setTimeout(()=>Core.open==v&&A[g](''),80)};

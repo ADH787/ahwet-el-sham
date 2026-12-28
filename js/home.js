@@ -7,13 +7,12 @@ const fits=a=>alone()||who=='all'||(who=='solo'?SOLO.has(a):who=='duo'?DUO.has(a
 // منسأل كل زاوية عن ألعابها بدل ما نكتبها مرتين
 const list=id=>{
   if(id=='tawla')return [['tawla','',L('طاولة الزهر','طاولة الزهر'),L('محبوسة، فرنجية… مع رفيقك أو ضد أبو صطيف','مع صديق أو ضد الجهاز')],['ur','',L('لعبة أور الملكية','لعبة أور الملكية'),L('أقدم من جدّ جدّي','من أقدم ألعاب العالم')],['dama','',L('ضامة','ضامة'),L('حجر بياكل حجر، والأكل إجباري','لعبة ذكاء بأحجار، والأكل إلزامي')],['brj','',L('برجيس','برجيس'),L('لعبة ستّي ع القماش، بالودع','لعبة شامية قديمة بالودع')]];
-  if(id=='salfe')return [['salfe','',L('برّا السالفة','خارج الموضوع'),L('الكل بيعرف الكلمة إلا واحد','الجميع يعرف الكلمة إلا واحداً')]];
   if(id=='wheel')return [['wheel','',L('دولاب الأحكام','عجلة الأحكام'),L('مين الخسران؟ يلفّ!','على الخاسر أن يدير العجلة')]];
   if(id=='mandal')return [['mandal','',L('المندل','المندل'),L('فكّر بشخصية سورية، وأبو المندل بيعرفها من جواباتك','فكّر بشخصية سورية وسيعرفها من إجاباتك')],['mdrv','',L('إنت المندل','أنت المندل'),L('هو بيفكّر بحدا، وإنت بتسأل وبتحزر','يفكّر هو بشخصية وأنت تسأل وتخمّن')]];
   const out=[],show=Core.show;Core.show=(t,d)=>d();menu.grab=out;try{Views[id]()}finally{Core.show=show;menu.grab=null}
   return out.filter(x=>x[0]!='cres')};
 // سبع أقسام حسب نوع اللعبة، مو حسب الزاوية: [الرقم، الاسم، الزوايا]
-const GP=[['q',['أسئلة','أسئلة'],['trivia','bell']],['draw',['تمثيل ورسم','تمثيل ورسم'],['stage']],['tbl',['شدّة وطاولة','ورق وطاولة'],['cards','tawla']],['crew',['للشلّة','للمجموعة'],['salfe','bench','wheel','mandal']],['map',['خريطة','خريطة'],['map']],['word',['كلمات وحزازير','كلمات وألغاز'],['kitchen','board']],['fun',['أتاري','أركيد'],['arcade']]];
+const GP=[['q',['أسئلة','أسئلة'],['trivia']],['draw',['تمثيل ورسم','تمثيل ورسم'],['stage']],['tbl',['شدّة وطاولة','ورق وطاولة'],['cards','tawla']],['crew',['للشلّة','للمجموعة'],['salfe','wheel','mandal']],['map',['خريطة','خريطة'],['map']],['word',['كلمات وحزازير','كلمات وألغاز'],['board']],['fun',['أتاري','أركيد'],['arcade']]];
 const all=()=>GP.map((s,i)=>[s,s[2].flatMap(id=>list(id).filter(x=>fits(x[0])).map(x=>[id,x])),i]).filter(x=>x[1].length);
 const val=(id,[a,v])=>`${id}|${a}|${v}`;
 const reel=a=>`<i class="ic">${ico8(a).replace(/^<i[^>]*>|<\/i>$/g,'')}</i>`;
@@ -27,7 +26,7 @@ ${all().filter(([s])=>sec=='all'||s[0]==sec).map(([s,g,i])=>`<section class="sec
 <div class="menu">${g.map(([id,x])=>`<button data-a="play" data-v="${val(id,x)}" ${need(x[0],x[1])?'disabled':''}>${ico8(x[0])}<b>${x[2]}</b><span>${need(x[0],x[1])||x[3]}</span></button>`).join('')}</div></section>`).join('')}`;
 A.hsec=v=>{sec=v;sl=null;spin++;Core.again();const n=$('.hnv');if(n)$('#panel').scrollTop=Math.min($('#panel').scrollTop,n.offsetTop-70)};
 A.hwho=v=>{const y=$('#panel').scrollTop;who=v;sl=null;if(sec!='all'&&!all().some(x=>x[0][0]==sec))sec='all';spin++;Core.again();$('#panel').scrollTop=y};
-A.play=v=>{const [id,a,p]=v.split('|');top=$('#panel').scrollTop;spin++;Core.go(id,1);if(a==id)return;Core.direct();
+A.play=v=>{const [id,a,p]=v.split('|');top=$('#panel').scrollTop;spin++;Core.go(id,1);if(a==id&&a!='salfe')return;Core.direct();
   if(a=='ur')A.ur();else if(GAME.has(a))A.start(a+'|'+p);else A[a](p)};
 A.pull=()=>{const me=++spin,pool=all().filter(([s])=>sec=='all'||s[0]==sec).flatMap(x=>x[1]).filter(([,x])=>!need(x[0],x[1])),[id,g]=pick(pool.filter(x=>x[1]!==sl?.g&&x[1][2]!=sl?.g?.[2])||pool),keys=pool.map(x=>x[1][0]);
   const end=()=>{sl={id,g,r:[g[0],g[0],g[0]]};const y=$('#panel').scrollTop;Core.again();$('#panel').scrollTop=y;$(".luck").classList.add('hit');Core.snd('win');$('.slbtn .pri')?.focus({preventScroll:true})};

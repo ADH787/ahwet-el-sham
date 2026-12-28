@@ -16,19 +16,16 @@ ${open?Core.awardBtns(pts(),typeof title=='function'?title():title,()=>A.rnext()
 const pxEmo=t=>{try{const g=[...new Intl.Segmenter('en',{granularity:'grapheme'}).segment(t)].map(x=>x.segment);
   return g.map(e=>{const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d',{willReadFrequently:true});x.font='32px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,20,22);
     const d=x.getImageData(0,0,40,40);let any=0;for(let i=0;i<d.data.length;i+=4){for(let k=0;k<3;k++)d.data[i+k]=Math.round(d.data[i+k]/51)*51;d.data[i+3]=d.data[i+3]>110?(any=1,255):0}if(!any)return esc(e);x.putImageData(d,0,0);return `<img src="${c.toDataURL()}" alt="${esc(e)}">`}).join('')}catch{return esc(t)}};
-// ---------- البوفيه ----------
-Views.kitchen=()=>Core.show(()=>L('البوفيه','البوفيه'),()=>`${hero('kitchen',L('شو بدك تاكل؟ إيموجي ولا أمثال؟','اختر: رموز أم أمثال؟'))}`+menu([
-['emoji','',L('شو هاد الإيموجي؟','ما هذه الرموز؟'),L('أكلات ومسلسلات وأمثال مكتوبة بالصور','أكلات ومسلسلات وأمثال على شكل رموز')],
-['prov','',L('كمّل المثل','أكمل المثل'),L('نحنا منبلّش وإنتو بتكفّوا','نبدأ المثل وأنتم تكملونه')],
-['mem','',L('وين جوزها؟','أين توأمها؟'),L('اقلب كرتين متل بعض، والغلط بيمرّق الدور','اقلب بطاقتين متطابقتين')]]));
-A.emoji=()=>reveal({id:'emoji',title:()=>L('شو هاد الإيموجي؟','ما هذه الرموز؟'),cards:()=>EMOJI,back:Views.kitchen,card:c=>({top:c[2],big:pxEmo(c[0]),cls:'emo',hints:[c[3],firstLetters(c[1])],a:c[1]})});
-A.prov=()=>reveal({id:'prov',title:()=>L('كمّل المثل','أكمل المثل'),cards:()=>PROVERBS,back:Views.kitchen,card:c=>({top:L('شو التكملة؟','ما التكملة؟'),big:c[0]+' …',hints:[c[2],firstLetters(c[1])],a:c[0]+' '+c[1],n:c[2]})});
+A.emoji=()=>reveal({id:'emoji',title:()=>L('شو هاد الإيموجي؟','ما هذه الرموز؟'),cards:()=>EMOJI,back:Views.board,card:c=>({top:c[2],big:pxEmo(c[0]),cls:'emo',hints:[c[3],firstLetters(c[1])],a:c[1]})});
+A.prov=()=>reveal({id:'prov',title:()=>L('كمّل المثل','أكمل المثل'),cards:()=>PROVERBS,back:Views.board,card:c=>({top:L('شو التكملة؟','ما التكملة؟'),big:c[0]+' …',hints:[c[2],firstLetters(c[1])],a:c[0]+' '+c[1],n:c[2]})});
 const firstLetters=s=>s.split(' ').map(w=>w[0]+' ـ'.repeat(Math.min(3,Math.max(1,w.length-1)))).join('   ');
 // ---------- لوح الحزازير ----------
 Views.board=()=>Core.show(()=>L('لوح الحزازير','لوح الألغاز'),()=>`${hero('board',L('شغّل مخّك شوي.','تحدَّ عقلك.'))}`+menu([
 ['ridd','',L('حزّر فزّر','ألغاز شعبية'),L('حزازير من أيام ستّي','ألغاز من التراث')],
 ['scr','',L('حروف مخربطة','حروف مبعثرة'),L('رتّب الحروف لتطلع الكلمة','رتّب الحروف لتكوين الكلمة')],
-['word','',L('كلمة السر','كلمة السر'),L('خمس حروف وست محاولات','خمسة أحرف وست محاولات')]])+Brain.groupsAt('board'));
+['word','',L('كلمة السر','كلمة السر'),L('خمس حروف وست محاولات','خمسة أحرف وست محاولات')],
+['emoji','',L('شو هاد الإيموجي؟','ما هذه الرموز؟'),L('أكلات ومسلسلات وأمثال مكتوبة بالصور','أكلات ومسلسلات وأمثال على شكل رموز')],
+['prov','',L('كمّل المثل','أكمل المثل'),L('نحنا منبلّش وإنتو بتكفّوا','نبدأ المثل وأنتم تكملونه')]])+Brain.groupsAt('board'));
 A.ridd=()=>reveal({id:'ridd',title:()=>L('حزّر فزّر','ألغاز شعبية'),cards:()=>RIDDLES,back:Views.board,card:c=>({top:L('شو هو؟','ما هو؟'),big:c[0]+'؟',hints:[firstLetters(c[1])],a:c[1]})});
 A.scr=()=>reveal({id:'scr',title:()=>L('حروف مخربطة','حروف مبعثرة'),cards:()=>SCRAMBLE,back:Views.board,card:c=>{const w=[...c[0].replace(/ /g,'')];let s;do s=shuffle(w);while(s.join('')==w.join(''));return{top:c[0].includes(' ')?L('كلمتين','كلمتان'):L('كلمة وحدة','كلمة واحدة'),big:`<span class="tiles">${s.map(x=>`<i>${x}</i>`).join('')}</span>`,hints:[c[1],L('أول حرف: ','الحرف الأول: ')+c[0][0]],a:c[0]}}});
 A.city=()=>reveal({id:'city',title:()=>L('أي مدينة أنا؟','أي مدينة أنا؟'),cards:()=>CITIES,back:Views.map,card:c=>({top:L('أول تلميح','التلميح الأول'),big:c[1],hints:[c[2],c[3]],a:c[0]})});
@@ -64,10 +61,16 @@ A.taboo=()=>rush({id:'taboo',title:()=>L('ممنوع تقول','كلمات مم�
 A.fore=()=>rush({id:'fore',sec:90,title:()=>L('ع الجبين','على الجبين'),deck:DECKS.who.w,card:w=>({w}),back:()=>{Core.stop();Views.stage()}});
 // ---------- برّا السالفة ----------
 let sal=store.get('sal',{names:['لاعب 1','لاعب 2','لاعب 3','لاعب 4'],k:'food'});
-Views.salfe=()=>Core.show(()=>L('برّا السالفة','خارج الموضوع'),()=>`${hero('salfe',L('الكل بيعرف الكلمة إلا واحد. مرّروا التلفون، واسألوا بعض، واكشفوا مين برّا السالفة.','الجميع يعرف الكلمة إلا واحداً. مرّروا الهاتف واسألوا بعضكم واكشفوه.'))}
+Views.salfe=()=>{Core.stop();Core.show(()=>L('قعدة البحرة','جلسة البحرة'),()=>hero('salfe',L('هون بتجتمع الشلّة. ما في صح وغلط، في علاك مصدّي بس.','هنا تجتمع المجموعة: أحاديث وضحك.'))+menu([
+['salfe','',L('برّا السالفة','خارج الموضوع'),L('الكل بيعرف الكلمة إلا واحد','الجميع يعرف الكلمة إلا واحداً')],
+['souq','',L('دبّر راسك بالسوق','فن المساومة'),L('خمس محلات، وكل بيّاع إله طبع. كاسر!','خمسة متاجر، ولكل بائع طبعه. ساوم!')],
+['rather','',L('لو خيّروك','لو خيّروك'),L('خيارين أحلاهما مرّ، ومين متلك؟','خياران صعبان، ومن يوافقك؟')],
+['most','',L('مين أكتر واحد؟','من الأكثر؟'),L('عدّوا للتلاتة وأشّروا ع الضحية','أشيروا معاً إلى الشخص')],
+]))};
+A.salfe=()=>Core.show(()=>L('برّا السالفة','خارج الموضوع'),()=>`${hero('salfe',L('الكل بيعرف الكلمة إلا واحد. مرّروا التلفون، واسألوا بعض، واكشفوا مين برّا السالفة.','الجميع يعرف الكلمة إلا واحداً. مرّروا الهاتف واسألوا بعضكم واكشفوه.'))}
 <h2>${L('عن شو السالفة؟','اختر الموضوع')}</h2><div class="chips">${Object.entries(SALFE).map(([k,s])=>`<button data-a="sk" data-v="${k}" aria-pressed="${sal.k==k}">${L2(s.n)}</button>`).join('')}</div>
 <h2>${L('مين عم يلعب؟','اللاعبون')}</h2><div class="names">${sal.names.map((n,i)=>`<label><input id="sn${i}" value="${esc(n)}" maxlength="14" aria-label="${L('اسم اللاعب','اسم اللاعب')}">${sal.names.length>3?`<button data-a="sdel" data-v="${i}" aria-label="${L('شيل','حذف')}">×</button>`:''}</label>`).join('')}</div>
-<div class="row">${sal.names.length<12?`<button data-a="sadd">${L('زيد لاعب','إضافة لاعب')}</button>`:''}<button class="pri" data-a="sgo">${L('وزّع الأدوار','وزّع الأدوار')}</button></div>`);
+<div class="row">${sal.names.length<12?`<button data-a="sadd">${L('زيد لاعب','إضافة لاعب')}</button>`:''}<button class="pri" data-a="sgo">${L('وزّع الأدوار','وزّع الأدوار')}</button></div>`,()=>Views.salfe());
 document.addEventListener('input',e=>{const m=/^sn(\d+)$/.exec(e.target.id);if(m){sal.names[m[1]]=e.target.value;store.set('sal',sal)}});
 A.sk=k=>{sal.k=k;store.set('sal',sal);Core.again()};
 A.sadd=()=>{sal.names.push('لاعب '+(sal.names.length+1));store.set('sal',sal);Core.again()};

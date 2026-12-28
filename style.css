@@ -442,12 +442,12 @@ button.mjp.can{cursor:pointer}button.mjp.can>img{filter:drop-shadow(0 0 0 #fff)}
 
 /* قعدة السهرة بقلب القهوة */
 .mje{opacity:.62}.mje:hover,.mje:focus{opacity:1}.mjo.zz{opacity:.45}.mjd:hover .mjb>path:nth-of-type(n+2){filter:brightness(1.15)}.mjd:focus-visible,.mjo:focus-visible{outline:none}.mjo:focus-visible .mjn rect,.mjd:focus-visible .mjb path{stroke:#fff;stroke-width:5}
-body.in #pty{display:none}
-body.pty #cafe{bottom:calc(128px + var(--sb))!important}body.pty #pop.on{bottom:calc(138px + var(--sb))}
+body:not(.mjin) #pty{display:none}
+
 .ivc{display:block;font-size:64px;line-height:1.1;letter-spacing:6px;color:var(--red)}#ivf{display:grid;gap:12px}#ivf label{display:grid;gap:4px;text-align:start}#pop .plcs{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}#pop.p_plc{width:min(760px,calc(100vw - 20px));max-height:46dvh}#pop .plcs b{font-size:15px}
 .rlob2.mnu{grid-template-columns:1fr!important}.rlob2.mnu .rgm{max-height:none!important;overflow:visible!important}
 .lkg{margin:0 0 8px;gap:8px}.lkg button{min-height:46px;font-size:22px;padding:4px 20px}.lkt button{border:0}.lkn{color:#fff;margin:6px 0 0;font-size:18px}
-@media(max-width:800px){body.pty #cafe{bottom:calc(116px + var(--sb))!important}body.pty #pop.on{bottom:calc(124px + var(--sb))}.lkg button{flex:1;min-height:42px;font-size:19px}.lkg{margin-bottom:6px}.lko span{margin-inline:auto}}
+@media(max-width:800px){.lkg button{flex:1;min-height:42px;font-size:19px}.lkg{margin-bottom:6px}.lko span{margin-inline:auto}}
 
 .lkp.fc{place-items:start center}.lkp.fc img{width:112%;height:auto;max-width:none;margin:5% 0 0}.lkme img{object-position:50% 16%}.wnr img,.hrc img{object-position:50% 14%}
 @media(max-width:800px){.lkp.fc img{width:auto;height:172%;margin:0}.lk_{grid-template-rows:minmax(110px,26dvh) minmax(0,1fr)}.lko{gap:7px}.lko .hd{height:112px}.lko button{padding:4px 2px}}
@@ -581,3 +581,5 @@ body.mjin #tkp{bottom:calc(var(--dk) + 20px + var(--sb));height:min(620px,calc(1
 @media(min-width:900px) and (min-height:600px){body.in.mjin #pty,.mjq,body.mjin #tkb{padding-block:21px}#places{padding-block:19px}}
 @media(max-width:480px){.mjin #bar h1{display:none}}
 @media(max-width:430px){#pty{gap:5px;padding-inline:6px}#pty>*{padding:0 7px;font-size:17px}}
+#bscore.onl u{text-decoration:none;color:var(--yel);background:var(--ink);padding:2px 7px;margin-inline-start:4px}
+@media(max-width:699px){body.talk #bscore.onl b{font-size:0;gap:0}body.talk #bscore.onl u{font-size:18px;margin:0}}
