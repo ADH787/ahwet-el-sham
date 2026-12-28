@@ -3,7 +3,8 @@
 // نفس نظام brain.js: كل لعبة بتاخد الجولة r وبترجع {html, on, sol}، واللي فيها سحب: dn, mv, up
 const Brain2={BR:{
 bdoor:[75,['كم واحد جوّا؟','كم شخصاً في الداخل؟'],['ناس فايتة وناس طالعة، والقهوة بدها عدّاد','أناس يدخلون ويخرجون، فكم بقي؟'],['القهوة فاضية بالأول. عدّ اللي بيفوت واللي بيطلع','المقهى فارغ أولاً. عُدّ الداخلين والخارجين']],
-cups:[75,['الخاتم والفناجين','الخاتم والفناجين'],['لحاق الفنجان بعينك، والإيد أسرع','تابع الفنجان الذي يخفي الخاتم'],['احفظ وين الخاتم، ولا ترمش','احفظ مكان الخاتم وتابعه']],
+// بلا وقت: الرقم الأخير هو عدد الغلطات المسموحة. الـ180 ثانية سقف خفي للسهرة بس، مشان ما حدا يعلّق الباقي
+cups:[180,['الخاتم والفناجين','الخاتم والفناجين'],['لحاق الفنجان بعينك، والإيد أسرع','تابع الفنجان الذي يخفي الخاتم'],['ع مهلك، ما في وقت. بس تلات غلطات وبتخلص','لا وقت محدد، وتنتهي اللعبة بعد ثلاثة أخطاء'],3],
 spot:[75,['شو الجديد؟','ما الجديد؟'],['كل مرة بتزيد شغلة، لاقيها','كل مرة يُضاف شيء جديد، جده'],['كبّس ع الشغلة اللي ما شفتها قبل','اضغط الشيء الذي لم تره من قبل']],
 trio:[90,['تلاتات','ثلاثيات'],['تلات كروت بيركبوا مع بعض، والعين بتغشّ','ثلاث بطاقات تتوافق معاً'],['اللون والشكل والعدد: كل وحدة يا متل بعض بالتلاتة، يا التلاتة غير','اللون والشكل والعدد: كل صفة إما متطابقة في الثلاث أو مختلفة فيها كلها']],
 bulls:[180,['الرقم السري','الرقم السري'],['خمّن رقم القفل، وكل مرة منعطيك خبر','خمّن الرقم من التلميحات'],['أخضر: رقم صح وبمحلّه. أصفر: موجود بس بغير محل','أخضر: صحيح في مكانه. أصفر: موجود في مكان آخر']],
@@ -52,7 +53,7 @@ cups(r){let S;const T=[[3,1,4],[3,1,6],[4,1,6],[4,2,6],[5,2,7],[6,2,8]];
     r.later(()=>{if(S==s){s.up.clear();s.ph='mix';r.draw()}},1600);r.later(()=>{if(S==s){s.ph='ask';r.draw()}},t-now()+80)};mk();
   r.frame(t=>{if(S.ph!='mix')return;const p=pos(t);$$('.cps button').forEach((b,i)=>{b.style.left=p[i][0]+'%';b.style.top=p[i][1]+'%'})});
   return{sol:()=>S.ph=='ask'?[...S.r].find(c=>!S.up.has(c))??null:null,html:()=>{const p=pos(now());return `<div class="cps" dir="ltr" style="--w:${S.n<5?84/S.n:27}%">${range(S.n).map(i=>cell(i,`${S.up.has(i)&&S.r.has(i)?`<svg viewBox="-1 -1 10 10" class="rg_">${RNG}</svg>`:''}<svg viewBox="-1 -1 14 11" class="cu_ ${S.up.has(i)?'up':''}">${CUP}</svg>`,S.miss==i?'bad':'',`left:${p[i][0]}%;top:${p[i][1]}%`,L('فنجان','فنجان')+' '+(i+1))).join('')}</div>`+say(S.ph=='show'?(S.r.size>1?L('احفظ وين الخاتمين','احفظ مكان الخاتمين'):L('احفظ وين الخاتم','احفظ مكان الخاتم')):S.ph=='mix'?L('لاحقه بعينك…','تابعه بعينك…'):S.ph=='ask'?L('وين الخاتم؟','أين الخاتم؟')+(S.r.size>1?` <b>${[...S.r].filter(c=>S.up.has(c)).length}/${S.r.size}</b>`:''):S.miss!=null?L('راحت عليك! الإيد أسرع من العين.','للأسف!'):L('عينك صقر!','أحسنت!'))},
-  on(v){v=+v;if(S.ph!='ask'||S.up.has(v)||!(v<S.n))return;S.up.add(v);if(S.r.has(v)){Core.snd('tap');if([...S.r].every(c=>S.up.has(c))){S.ph='end';r.win(35+r.lv*12,mk)}}else{S.miss=v;S.ph='end';S.r.forEach(c=>S.up.add(c));r.bad(10);r.later(()=>{mk();r.draw()},1500)}}}},
+  on(v){v=+v;if(S.ph!='ask'||S.up.has(v)||!(v<S.n))return;S.up.add(v);if(S.r.has(v)){Core.snd('tap');if([...S.r].every(c=>S.up.has(c))){S.ph='end';r.win(35+r.lv*12,mk)}}else{S.miss=v;S.ph='end';S.r.forEach(c=>S.up.add(c));r.bad(0);r.later(()=>{mk();r.draw()},1500)}}}},
 
 spot(r){const POOL='day ear place war kon brj xp ram ton quick wsaid ladder taboo fore draw prov ridd time five rather story cats lights flags catch snake mpin salfe wheel buzz tawla city'.split(' ');let q,seen,nw,b,ph,a;
   const turn=()=>{if(!q.length)return mk();nw=q.pop();b=shuffle([nw,...shuffle(seen).slice(0,19)]);ph='ask';a=null},mk=()=>{q=shuffle(POOL);seen=q.splice(0,3);b=seen.slice();ph='show';a=null;const s=seen;r.later(()=>{if(seen==s){turn();r.draw()}},2000)};mk();

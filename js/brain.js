@@ -80,8 +80,9 @@ const solveCats=(n,z)=>{let out;const go=(r,cols,zs,p,l)=>{if(out)return;if(r==n
 
 let cur=null;
 // where: بأي صفحة مفتوحة. redraw بتنادى لما تتغير الرسمة
-const start=(k,where,redraw)=>{const r={k,lv:0,n:0,off:false,draw(){if(!r.off&&Core.open==where&&cur==r)redraw()},frame(f){const go=t=>{if(r.off)return;if(Core.open==where&&cur==r&&$('.br'))f(performance.now());requestAnimationFrame(go)};requestAnimationFrame(go)},later(f,ms){setTimeout(()=>{if(!r.off)f()},ms)},
-  add(p,q){r.n=Math.min(3000,r.n+p);if(!q)Core.snd('ok')},bad(p){r.n=Math.max(0,r.n-p);Core.snd('no')},win(p,mk){r.add(p);r.lv++;r.later(()=>{mk();r.draw()},650)},
+const start=(k,where,redraw)=>{const r={k,lv:0,n:0,off:false,lf:BR[k][4],draw(){if(!r.off&&Core.open==where&&cur==r)redraw()},frame(f){const go=t=>{if(r.off)return;if(Core.open==where&&cur==r&&$('.br'))f(performance.now());requestAnimationFrame(go)};requestAnimationFrame(go)},later(f,ms){setTimeout(()=>{if(!r.off)f()},ms)},
+  add(p,q){r.n=Math.min(3000,r.n+p);if(!q)Core.snd('ok')},bad(p){r.n=Math.max(0,r.n-p);Core.snd('no');if(r.lf&&!--r.lf)r.later(()=>r.fin?.(),1400)},
+  lives(){return `<span class="lvs" role="img" aria-label="${L('باقي غلطات','الأخطاء المتبقية')} ${r.lf}">${range(BR[k][4]).map(i=>`<i class="${i<r.lf?'':'x'}"></i>`).join('')}</span>`},win(p,mk){r.add(p);r.lv++;r.later(()=>{mk();r.draw()},650)},
   html(){cur=r;return `<div class="br">${r.g.html()}<p class="worth">${L(...BR[k][3])}</p></div>`},stop(){r.off=true}};cur=r;r.g=G[k](r);return r};
 A.br=v=>{const r=cur;if(!r||r.off||!$('.br')||performance.now()-dragT<350)return;r.g.on(v);r.draw()};
 // السحب بالإصبع أو الماوس (شبك الخيطان، قسمة الأرض)، والأرقام والأسهم من الكيبورد
@@ -97,9 +98,9 @@ const BRD=GROUPS.slice(2).flatMap(g=>g[1]);
 const PL=k=>k=='flags'?'map':BRD.includes(k)?'board':'arcade';
 const groupsAt=at=>{const b=store.get('best',{});return GROUPS.filter(([,l])=>PL(l[0])==at).map(([t,l])=>`${menu.grab?'':`<h3 class="mgr">${L2(t)}</h3>`}${menu(menuRows(b,at,l))}`).join('')};
 for(const k of NAMES)A[k]=()=>{Core.stop();let over=null;const ttl=()=>L(...BR[k][1]);
-  const draw=()=>Core.show(ttl,()=>over!=null?endCard(L('خلصت الفيشة','انتهت اللعبة'),over,over>=300?'مخّك شغّال ع الديزل، ما بينطفي!':'اشرب كاسة شاي وارجع، المخ بدّه سكر.',k,PL(k)):`<div class="play">${Core.turnChip()}<div class="mh"><span>${L('النقاط','النقاط')} <b class="bs">${r.n}</b></span><b class="tm">${Math.ceil(t?.left()??BR[k][0])}</b></div>${r.html()}</div>`,()=>{r.stop();Core.stop();Views[PL(k)]()});
+  const draw=()=>Core.show(ttl,()=>over!=null?endCard(L('خلصت الفيشة','انتهت اللعبة'),over,over>=300?'مخّك شغّال ع الديزل، ما بينطفي!':'اشرب كاسة شاي وارجع، المخ بدّه سكر.',k,PL(k)):`<div class="play">${Core.turnChip()}<div class="mh"><span>${L('النقاط','النقاط')} <b class="bs">${r.n}</b></span>${BR[k][4]?r.lives():`<b class="tm">${Math.ceil(t?.left()??BR[k][0])}</b>`}</div>${r.html()}</div>`,()=>{r.stop();Core.stop();Views[PL(k)]()});
   let t=null;const r=start(k,PL(k),()=>Core.again());draw();
-  t=Core.timer(BR[k][0],()=>{if(r.off)return;r.stop();if(Core.open!=PL(k))return;over=r.n;const b=store.get('best',{});if(over>(b[k]||0)){b[k]=over;store.set('best',b)}if(over)Core.award(T_(),over,ttl());Core.nextTurn();draw()})};
+  r.fin=()=>{if(r.off)return;r.stop();if(Core.open!=PL(k))return;over=r.n;const b=store.get('best',{});if(over>(b[k]||0)){b[k]=over;store.set('best',b)}if(over)Core.award(T_(),over,ttl());Core.nextTurn();draw()};if(!BR[k][4])t=Core.timer(BR[k][0],r.fin)};
 const menuRows=(b,at='arcade',of=NAMES)=>of.filter(k=>PL(k)==at).map(k=>[k,'',L(...BR[k][1]),L(...BR[k][2])+(b[k]?` · ${L('أعلى نتيجة','الأعلى')} ${b[k]}`:'')]);
 return{BR,NAMES,GROUPS,groupsAt,PL,start,menuRows,has:k=>!!BR[k],get cur(){return cur},T:{catMake,catSolve,sudoMake,sudoCount,FLAGS}}})();
 for(const k of Brain.NAMES)ALLG[Brain.PL(k)].push(k);
