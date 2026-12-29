@@ -595,3 +595,11 @@ body.mjin #tkp{bottom:calc(var(--dk) + 20px + var(--sb));height:min(620px,calc(1
 /* بلا نطّة المتصفح ع الأطراف: ما بيبيّن شي ورا الحيط */
 html,body,#cafe,.mjr,#places,#panel{overscroll-behavior:none}
 @media(min-width:900px){.fsb span{font-size:24px;min-height:1.6em}.fsi .card p{font-size:25px}.fsi .q_{font-size:30px}}
+/* وقّع الوشوش */
+.gup{justify-content:center}
+.ws_{display:grid;gap:10px;width:100%;max-width:980px;margin-inline:auto}.ws_ p{margin:0}.wst{display:flex;gap:10px;align-items:stretch;justify-content:center;flex-wrap:wrap}.wsm,.wsn{display:flex;align-items:center;gap:8px;background:#fff6dc;color:var(--ink);padding:4px 10px;box-shadow:var(--o);font-size:18px}.wsm img{width:44px;aspect-ratio:40/46;object-fit:cover;object-position:50% 0;image-rendering:pixelated}.wsm span{display:grid;line-height:1.2}.wsn b{font-size:24px}.wsn.on{background:var(--yel)}
+.wss{text-align:center;color:#fff;font-weight:700;font-size:22px}.wsl{justify-self:center;background:#fff6dc;color:var(--ink);padding:4px 14px;box-shadow:var(--o);font-size:20px}.ws_ i.y,.ws_ i.n{font-style:normal;font-weight:700;color:#fff;background:#1c7c48;padding:0 8px}.ws_ i.n{background:#b01c30}
+.wsb{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}.wsb button{display:grid;justify-items:center;padding:4px 2px 2px;min-width:0;min-height:0;background:#f0d890;color:var(--ink);opacity:1;line-height:1.2}.wsb img{width:100%;max-width:80px;aspect-ratio:40/46;object-fit:cover;object-position:50% 0;image-rendering:pixelated}.wsb b{font-size:18px}.wsb .me{background:var(--yel);box-shadow:var(--o),inset 0 0 0 4px var(--red)}.wsb .gs{background:#ffb0a0}.wsb .dn{background:#4c3828;color:#b8a890}.wsb .dn img{transform:scaleY(.22);transform-origin:50% 100%;filter:grayscale(1) brightness(.6)}
+.ws_ .row{justify-content:center;margin:0}.wsq{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.wsq button{min-height:44px;padding:4px 12px;font-size:18px}
+@media(max-width:700px){.wsb{grid-template-columns:repeat(6,1fr);gap:5px}.wsb b{font-size:14px}.ws_{gap:8px}.wss{font-size:19px}.wsl,.wsm,.wsn{font-size:16px}.wsq{gap:6px}.wsq button{font-size:16px;padding:2px 9px}}
+@media(prefers-reduced-motion:no-preference){.wsb img{transition:transform .18s steps(4)}}

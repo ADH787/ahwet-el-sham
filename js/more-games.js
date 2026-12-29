@@ -97,7 +97,7 @@ const snd=(b)=>{const s=G.s,l=s.last;if(s.ph=='over')Core.snd(G.d.E.wins(s).some
 const go=()=>{const s=G.s,E=G.d.E,w=E.wait(s);if(s.ph=='over'||s.ph=='hand')return clearTimeout(tm);
   if(human()){if(w!=null)later(w,()=>{E.adv(s);snd();draw();go()});return}
   if(w!=null&&s.ph!='ask')return later(w,()=>{E.adv(s);draw();go()});
-  const sp={bas:1150,kon:s.ph=='draw'?700:650,brj:s.ph=='throw'?750:850,war:s.ph=='ask'?1900:900,dama:s.at!=null?450:750}[G.id];later(sp,()=>{E.act(s,s.turn,E.ai(s,s.turn));snd();draw();go()})};
+  const sp={bas:1150,kon:s.ph=='draw'?700:650,brj:s.ph=='throw'?750:850,war:s.ph=='ask'?1900:900,dama:s.at!=null?450:750,wish:1500}[G.id];later(sp,()=>{E.act(s,s.turn,E.ai(s,s.turn));snd();draw();go()})};
 A.xg=v=>{if(!live()||!human())return;if(G.d.E.act(G.s,G.s.turn,v)){snd();draw();go()}};
 A.xnx=()=>{if(live()&&G.s.ph=='hand'){G.d.E.adv(G.s);draw();go()}};A.xre=()=>play(G.id,G.cfg);
 // cfg: كم واحد:كم بشري:خيار

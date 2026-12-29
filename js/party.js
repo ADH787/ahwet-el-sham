@@ -42,27 +42,47 @@ A.whom=()=>{const f=[['all',L('خليط','الكل')],['س',L('سوريين','س
 Core.show(()=>L('مين أنا؟','من أنا؟'),()=>menu(f.map(([v,t])=>['whogo',v,t,(v=='all'?WHOAMI:WHOAMI.filter(w=>w[1]==v)).length+' '+L('شخصية','شخصية')])),Views.trivia)};
 A.whogo=v=>{who=v;store.set('who',v);reveal({id:'who',title:()=>L('مين أنا؟','من أنا؟'),cards:()=>WHOAMI.filter(w=>v=='all'||w[1]==v),back:A.whom,card:c=>({top:c[1]=='س'?L('شخصية سورية','شخصية سورية'):L('شخصية عالمية','شخصية عالمية'),big:c[2],hints:[c[3],c[4]],a:c[0]})})};
 // جولة بمؤقّت: تمثيل، ممنوعات، جبين
-function rush({id,title,deck,card,back,sec=60}){
-  let n=0,res=[],c,st='ready';const ttl=()=>title();
-  const nx=()=>{c=Core.deal(id,deck)};
-  A.rgo=()=>{st='on';n=0;res=[];nx();draw();Core.timer(sec,()=>{st='end';draw()})};
-  A.rok=()=>{n++;res.push([card(c).w,1]);Core.snd('ok');nx();paint()};
-  A.rpass=()=>{res.push([card(c).w,0]);nx();paint()};
+// own: كلمات اللاعبين. ما بتنعاد بنفس الجولة، واللي بينقال «مرّق» بيرجع بالآخر، وإذا خلصوا بتخلص الجولة
+function rush({id,title,deck,card,back,sec=60,own}){
+  let n=0,res=[],c,q,st='ready';const ttl=()=>title();
+  const nx=()=>{if(!own){c=Core.deal(id,deck);return}c=q.shift();if(c==null){Core.stop();st='end';Core.snd('win');draw()}};
+  A.rgo=()=>{st='on';n=0;res=[];if(own)q=own.left();nx();draw();Core.timer(sec,()=>{st='end';draw()})};
+  A.rok=()=>{if(st!='on')return;n++;res.push([card(c).w,1]);Core.snd('ok');own?.done(c);nx();if(st=='on')paint()};
+  A.rpass=()=>{if(st!='on')return;res.push([card(c).w,0]);if(own)q.push(c);nx();paint()};
   A.rend=()=>{if(Core.on)Core.award(Core.T(),n*100,ttl());Core.nextTurn();st='ready';draw()};
   const paint=()=>{const k=card(c);$('#rc').innerHTML=`<div class="big">${esc(k.w)}</div>${k.x||''}`;$('#rn').textContent=n};
   const draw=()=>{Core.show(title,()=>st=='ready'?`<div class="play">${Core.turnChip()}<div class="card"><div class="big">${L('جاهزين؟','مستعدون؟')}</div><p>${id=='taboo'?L('واحد بيشرح، وفريقه بيحزر. الخصم بيراقب الكلمات الممنوعة.','يشرح أحدكم ويخمّن فريقه، والخصم يراقب الكلمات الممنوعة.'):id.startsWith('f')?L('حط التلفون ع جبينك والشاشة لبرّا، ورفيقك بيكبس.','ضع الهاتف على جبينك والشاشة للخارج، وزميلك يضغط الأزرار.'):L('واحد بيمثّل بلا ولا كلمة، وفريقه بيحزر.','يمثّل أحدكم دون كلام ويخمّن فريقه.')}</p></div><button class="pri xl" data-a="rgo">${L('يلا نبلّش','ابدأ')}</button></div>`
   :st=='on'?`<div class="play"><div class="tm">${sec}</div><div class="card" id="rc"></div><div class="row two"><button class="ghost xl" data-a="rpass">${L('مرّق','تجاوز')}</button><button class="pri xl" data-a="rok">${L('صح!','صحيح')} <b id="rn">0</b></button></div></div>`
-  :`<div class="play"><div class="card"><small>${L('خلص الوقت!','انتهى الوقت')}</small><div class="big">${n}</div><ul class="res">${res.map(([w,o])=>`<li class="${o?'y':''}">${esc(w)}</li>`).join('')}</ul></div><button class="pri xl" data-a="rend">${Core.on?`${L('سجّل','سجّل')} \u200e+${n*100}`:L('كمان جولة','جولة أخرى')}</button></div>`,back);if(st=='on')paint()};
+  :`<div class="play"><div class="card"><small>${own&&!q.length&&c==null?L('خلصوا الكلمات!','انتهت الكلمات'):L('خلص الوقت!','انتهى الوقت')}</small><div class="big">${n}</div><ul class="res">${res.map(([w,o])=>`<li class="${o?'y':''}">${esc(w)}</li>`).join('')}</ul></div><button class="pri xl" data-a="rend">${Core.on?`${L('سجّل','سجّل')} \u200e+${n*100}`:L('كمان جولة','جولة أخرى')}</button></div>`,back);if(st=='on')paint()};
   Core.stop();draw();
 }
 A.char=()=>{Core.stop();Core.show(()=>L('مثّلها بلا حكي','تمثيل صامت'),()=>menu(['tv','food','place','act','job','animal','proverb'].map(k=>['chgo',k,L2(DECKS[k].n),DECKS[k].w.length+' '+L('بطاقة','بطاقة')])),Views.stage)};
 A.chgo=k=>rush({id:'c'+k,title:()=>L('مثّلها بلا حكي','تمثيل صامت'),deck:DECKS[k].w,card:w=>({w}),back:A.char});
 A.taboo=()=>rush({id:'taboo',title:()=>L('ممنوع تقول','كلمات ممنوعة'),deck:TABOO,card:t=>({w:t.w,x:`<ul class="tabu">${t.b.map(b=>`<li>${b}</li>`).join('')}</ul>`}),back:()=>{Core.stop();Views.stage()}});
-A.fore=()=>rush({id:'fore',sec:90,title:()=>L('ع الجبين','على الجبين'),deck:DECKS.who.w,card:w=>({w}),back:()=>{Core.stop();Views.stage()}});
+// ع الجبين: كلمات جاهزة، أو كلمات بيكتبوها اللاعبين (بتنحفظ ع الجهاز، وما بتبيّن وقت الكتابة مشان اللي رح يحزر)
+const FT=()=>L('ع الجبين','على الجبين');
+let fw=store.get('forew',{w:[],d:[]}),fsee=false,fdr='';
+const fsave=()=>store.set('forew',fw),fkey=t=>t.replace(/[\u064b-\u0652ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').toLowerCase();
+const fown={left(){let l=fw.w.filter(x=>!fw.d.includes(x));if(!l.length){fw.d=[];fsave();l=fw.w}return shuffle(l)},done(x){fw.d.push(x);fsave()}};
+A.fore=()=>{Core.stop();Core.show(FT,()=>menu([['foreg','',L('كلمات جاهزة','كلمات جاهزة'),DECKS.who.w.length+' '+L('شخصية من عنّا','شخصية جاهزة')],['forew','',L('كلماتكن إنتو','كلماتكم أنتم'),fw.w.length?`${L('كلمات مكتوبة:','كلمات مكتوبة:')} ${fw.w.length}`:L('كل واحد بيكتب كلمات، والباقي بيحزروا','اكتبوا الكلمات بأنفسكم')]]),()=>Views.stage())};
+A.foreg=()=>rush({id:'fore',sec:90,title:FT,deck:DECKS.who.w,card:w=>({w}),back:A.fore});
+A.forew=()=>{Core.stop();fsee=false;Core.show(()=>L('كلماتكن إنتو','كلماتكم أنتم'),()=>`<div class="play"><div class="card"><p>${L('مرّروا التلفون وكل واحد يزيد كلمات: أسامي، أكلات، أي شي. الكلمات مخبّاية، فاللي رح يحزر ما بيشوفها.','مرّروا الهاتف وليضف كل واحد كلمات: أسماء أو أكلات أو أي شيء. الكلمات مخفية عمّن سيخمّن.')}</p><div class="big">${fw.w.length}</div><small>${L('عدد الكلمات','عدد الكلمات')}</small></div>
+<form id="fwf" class="row"><input id="fwi" value="${esc(fdr)}" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="${L('كلمة، أو كذا كلمة وبيناتهن فاصلة','كلمة أو عدة كلمات بينها فواصل')}" aria-label="${L('كلمة جديدة','كلمة جديدة')}"><button>${L('زيدها','أضف')}</button></form>
+${fw.w.length?`<div class="row"><button data-a="fwsee" aria-expanded="${fsee}">${fsee?L('خبّي الكلمات','إخفاء الكلمات'):L('فرجيني الكلمات','إظهار الكلمات')}</button><button data-a="fwclr">${L('امسح الكل','حذف الكل')}</button></div>${fsee?`<div class="chips">${fw.w.map((x,i)=>`<button data-a="fwdel" data-v="${i}" aria-label="${L('شيل','حذف')} ${esc(x)}">${esc(x)} ×</button>`).join('')}</div>`:''}`:''}
+<button class="pri xl" data-a="fwgo" ${fw.w.length<3?'disabled':''}>${fw.w.length<3?L('بدنا تلات كلمات ع القليلة','نحتاج ثلاث كلمات على الأقل'):L('يلا نلعب','ابدأ اللعب')}</button></div>`,A.fore)};
+A.fwsee=()=>{fsee=!fsee;Core.again()};
+A.fwdel=i=>{const[x]=fw.w.splice(+i,1);fw.d=fw.d.filter(y=>y!=x);fsave();Core.again()};
+let fclr=0;A.fwclr=(v,b)=>{if(Date.now()-fclr>3000){fclr=Date.now();b.textContent=L('متأكد؟ اكبس كمان مرة','اضغط مجدداً للتأكيد');return}fclr=0;fw={w:[],d:[]};fsave();Core.again()};
+A.fwgo=()=>rush({id:'forew',sec:90,title:FT,own:fown,card:w=>({w}),back:A.forew});
+document.addEventListener('input',e=>{if(e.target.id=='fwi')fdr=e.target.value});
+document.addEventListener('submit',e=>{if(e.target.id!='fwf')return;e.preventDefault();const have=new Set(fw.w.map(fkey));let k=0;
+  for(const x of $('#fwi').value.split(/[,،؛;\n]+/).map(x=>x.trim().slice(0,40))){if(!x||have.has(fkey(x))||fw.w.length>=200)continue;have.add(fkey(x));fw.w.push(x);k++}
+  if(k){fdr='';fsave();Core.snd('ok');Core.again()}else if($('#fwi').value.trim())Core.toast(fw.w.length>=200?L('امتلت القائمة','امتلأت القائمة'):L('هالكلمة مكتوبة من قبل','هذه الكلمة مضافة من قبل'));$('#fwi')?.focus()});
 // ---------- برّا السالفة ----------
 let sal=store.get('sal',{names:['لاعب 1','لاعب 2','لاعب 3','لاعب 4'],k:'food'});
 Views.salfe=()=>{Core.stop();Core.show(()=>L('قعدة البحرة','جلسة البحرة'),()=>hero('salfe',L('هون بتجتمع الشلّة. ما في صح وغلط، في علاك مصدّي بس.','هنا تجتمع المجموعة: أحاديث وضحك.'))+menu([
 ['salfe','',L('برّا السالفة','خارج الموضوع'),L('الكل بيعرف الكلمة إلا واحد','الجميع يعرف الكلمة إلا واحداً')],
+['wish','',L('وقّع الوشوش','خمّن الوجه'),L('خصمك نقّى وش بالسر. اسأل ووقّع لحتى تلاقيه','اختار خصمك وجهاً سرّاً، فاسأل حتى تجده')],
 ['souq','',L('دبّر راسك بالسوق','فن المساومة'),L('خمس محلات، وكل بيّاع إله طبع. كاسر!','خمسة متاجر، ولكل بائع طبعه. ساوم!')],
 ['rather','',L('لو خيّروك','لو خيّروك'),L('خيارين أحلاهما مرّ، ومين متلك؟','خياران صعبان، ومن يوافقك؟')],
 ['most','',L('مين أكتر واحد؟','من الأكثر؟'),L('عدّوا للتلاتة وأشّروا ع الضحية','أشيروا معاً إلى الشخص')],
