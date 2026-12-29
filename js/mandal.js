@@ -56,24 +56,32 @@ const UP={liv:'R',n:'R',ball:'spt',bsk:'spt',fgt:'spt',coach:'spt',gk:'ball',dfn
 const yes=a=>a=='y'||a=='p',no_=a=>a=='n'||a=='u';
 // جواب بيسكّر أسئلة: إذا عايش ما منسأل إيمت مات، وإذا من مسلسل ما منسأل بأي جامعة بيدرّس
 const TALE='bab day khr ghw tale bad cop shop lead old mous trb cpl'.split(' '),REAL='b50 b69 b70 b85 c19 d10 n min pm mp dip mil law doc eng uni his jrn nov tr hr biz dub chr gk dfn mid fwd coach bsk fgt ball fr med anc sci rel dir wrl abr dsc tarab yng pres emp sy xbab xspt xmry xday xkhr xghw xhis xleb xegy fam mar tal pop gul eur oly coup asd gov opp reg fmn umy cru fsa dfc loc fgn qsh trs'.split(' '),OLD='fsa dfc loc fgn qsh gov opp reg asd fmn coup n b50 b69 b70 b85 d10 jrn tvh dir dub pm mp ball bsk'.split(' ');
-const NOT={'liv:y':'d10 c19 med anc kil yng fr roy emp'.split(' '),'liv:n':['b85'],'R:n':REAL,'R:y':TALE,'anc:y':OLD.concat('med','c19','fr'),'med:y':OLD.concat('anc','c19','fr'),'c19:y':['b69','b70','b85','n','d10','med','anc'],'b70:y':['b50','b69','c19','med','anc'],'b85:y':['b50','b69','c19'],'b69:y':['b50','b70','b85','c19'],'b50:y':['b69','b70','b85'],'ball:y':['bsk','fgt'],'gk:y':['dfn','mid','fwd'],'dfn:y':['gk','mid','fwd'],'mid:y':['gk','dfn','fwd'],'fwd:y':['gk','dfn','mid'],'spt:y':'roy emp med anc rel sci poet wr nov tr min pm'.split(' ')};
+const NOT={'liv:y':'d10 c19 med anc kil yng fr roy emp'.split(' '),'liv:n':['b85'],'R:n':REAL,'R:y':TALE,'anc:y':OLD.concat('med','c19','fr'),'med:y':OLD.concat('anc','c19','fr'),'c19:y':['b69','b70','b85','n','d10','med','anc'],'b70:y':['b50','b69','c19','med','anc'],'b85:y':['b50','b69','c19'],'b69:y':['b50','b70','b85','c19'],'b50:y':['b69','b70','b85'],'ball:y':['bsk','fgt'],'gk:y':['dfn','mid','fwd'],'dfn:y':['gk','mid','fwd'],'mid:y':['gk','dfn','fwd'],'fwd:y':['gk','dfn','mid'],'spt:y':'roy emp med anc rel sci poet wr nov tr min pm'.split(' '),'sy:y':['dsc','fgn'],'dsc:y':['sy']};
+for(const q of 'hom ham sahel taf jaz idl tad'.split(' '))NOT[q+':y']='hom ham sahel taf jaz idl tad'.split(' ').filter(x=>x!=q);
+// أسئلة ما بتركب مع جواب قبلها: منعرفها من الشخصيات نفسها. إذا ما في حدا (تقريباً) بيجمع الجوابين، السؤال متناقض وما بينسأل
+const yv=(c,q)=>q[0]=='@'?(c.x.includes(+q.slice(1))?.92:c.ty.has(XS[+q.slice(1)][0])?.05:.3):c.v[QI[q]];
+let CF={},CFC,WHO={};const who=q=>WHO[q]||=C.filter(c=>!c.own&&yv(c,q)>=.9);
+const clash=(q1,a,q2)=>{if(CFC!=C){CF={};WHO={};CFC=C}return CF[q1+a+q2]??=(()=>{const l=who(q2);if(l.length<3)return false;let n=0;for(const c of l){const v=yv(c,q1);if(a=='y'?v>=.15:v<.9){if(c.h)return false;n++}}return n/(a=='y'?Math.min(who(q1).length,l.length)||1:l.length)<.03})()};
+const MAXQ=36,MINQ=14; // MINQ: قبلها ما بيحزر، إلا إذا ما ضلّ ولا سؤال
 const FIRST=new Set(['R']),BIG=new Set('R w liv act sing spt pol wr roy war com rel ball'.split(' '));
-const next=(s,rnd=Math.random)=>{const P=post(s).slice(0,s.a.length>3?900:4000),T=P.reduce((a,x)=>a+x.p,0)||1,n=s.a.length,ban=new Set,ans={},g=[],dk={};
+// لما يكون في واحد غالب، منخفّف ثقته وقت اختيار السؤال، مشان يسأل عن اللي بيفرّقه عن اللي بيشبهوه بدل ما يحزر دغري
+const next=(s,rnd=Math.random)=>{const P0=post(s).slice(0,s.a.length>3?900:4000),P=P0[0]?.p>.6?P0.map(x=>({...x,p:x.p**.5})):P0,T=P.reduce((a,x)=>a+x.p,0)||1,top1=P0[0]?.p||0,n=s.a.length,ban=new Set,ans={},g=[],dk={};
   // إذا مرتين قال «ما بعرف» عن نفس نوع التفاصيل (رتب، تنظيمات، مدن)، منبطّل نسأل عنه
   for(const[q,a]of s.a)if(q[0]=='@'){const t=XS[+q.slice(1)][0];dk[t]=(dk[t]||0)+(a=='d'?(t=='e'?.6:1):yes(a)?-9:0)}
   for(const[q,a]of s.a){ban.add(q);ans[q]=a;(NOT[q+':'+({p:'y',u:'n'}[a]||a)]||[]).forEach(x=>ban.add(x));if(q[0]=='@'&&a=='y')XS.forEach((x,i)=>x[0]==XS[+q.slice(1)][0]&&'cbn'.includes(x[0])&&ban.add('@'+i))}
+  const firm=s.a.filter(([q,a])=>q[0]!='#'&&a!='d'&&a!='m').map(([q,a])=>[q,yes(a)?'y':'n']),sy=yes(ans.sy);
+  const odd=q=>firm.some(([p,a])=>clash(p,a,q))||sy&&q[0]=='@'&&XS[+q.slice(1)][0]=='n';
   const pr=q=>{const c=COL[TQ.indexOf(q)];let y=0;for(const x of P)y+=x.p*c[x.k];return y/T};
-  TQ.forEach((q,i)=>{if(ban.has(q)||n<1&&!FIRST.has(q)||n<4&&!BIG.has(q))return;const u=UP[q];if(u){const l=u.split(' ');if(!l.some(x=>yes(ans[x]))&&(l.every(x=>no_(ans[x]))||l.reduce((t,x)=>t+(no_(ans[x])?0:pr(x)),0)<.7))return}
+  TQ.forEach((q,i)=>{if(ban.has(q)||n<1&&!FIRST.has(q)||n<4&&!BIG.has(q)||odd(q))return;const u=UP[q];if(u){const l=u.split(' ');if(!l.some(x=>yes(ans[x]))&&(l.every(x=>no_(ans[x]))||l.reduce((t,x)=>t+(no_(ans[x])?0:pr(x)),0)<.7))return}
     let y=0,h=0;const c=COL[i],e=HV[i]||=c.map(H);for(const x of P){y+=x.p*c[x.k];h+=x.p*e[x.k]}g.push([q,(H(y/T)-h/T)*(EASY[q]??.75)])});
-  const dyn=(q,f)=>{if(ban.has(q))return;let y=0,h=0;for(const x of P){const v=val(x.c,q);y+=x.p*v;h+=x.p*H(v)}g.push([q,(H(y/T)-h/T)*f])};
-  if(n>4)for(const x of P.slice(0,6))if(x.c.u&&x.p>.04)dyn('#'+x.k,1);
-  if(n>6&&P[0]?.p<.8)new Set(P.slice(0,40).flatMap(x=>x.c.x)).forEach(i=>{if((dk[XS[i][0]]||0)<2)dyn('@'+i,DEASY[XS[i][0]])});
+  const dyn=(q,f)=>{if(ban.has(q)||q[0]=='@'&&odd(q))return;let y=0,h=0;for(const x of P){const v=val(x.c,q);y+=x.p*v;h+=x.p*H(v)}g.push([q,(H(y/T)-h/T)*f])};
+  if(n>4)for(const x of P.slice(0,6))if(x.c.u&&x.p/T>.04)dyn('#'+x.k,1);
+  if(n>6&&(top1<.8||n<MINQ))new Set(P.slice(0,40).flatMap(x=>x.c.x)).forEach(i=>{if((dk[XS[i][0]]||0)<2)dyn('@'+i,DEASY[XS[i][0]])});
   g.sort((a,b)=>b[1]-a[1]);
   // إذا ما ضل سؤال بيفيد، أحسن يحزر من إنه يضيّع وقتك
-  if(!g.length||g[0][1]<(n>9?.02:.004))return null;const top=g.filter(x=>x[1]>g[0][1]*(n?.93:.5)).slice(0,3);return top[rnd()*top.length|0][0]};
-const MAXQ=36;
+  if(!g.length||g[0][1]<(n<MINQ?.0005:.02))return null;const top=g.filter(x=>x[1]>g[0][1]*(n?.93:.5)).slice(0,3);return top[rnd()*top.length|0][0]};
 // ما بيحزر إلا إذا صار متأكد عن جد، أو طوّلت كتير
-const ready=s=>{const P=post(s),n=s.a.length,f=n-(s.at||0),p=P[0]?.p||0;return n>=MAXQ||(s.at?f>=3:n>=8)&&p>.9||n>=18&&f>=4&&p>.75||n>=25&&f>=5&&p>.5};
+const ready=s=>{const P=post(s),n=s.a.length,f=n-(s.at||0),p=P[0]?.p||0;return n>=MAXQ||(s.at?f>=4:n>=MINQ)&&p>.95||n>=20&&f>=5&&p>.85||n>=27&&f>=6&&p>.6};
 const lost=s=>{const P=post(s);return!P.length||s.no.length>3||s.a.length>=MAXQ&&P[0].p<.12||s.a.length>=20&&P.un>.88};
 const det=x=>{const v=x.slice(1);return x[0]=='n'?L(`من ${v}؟`,`هل هو من ${v}؟`):x[0]=='e'?L(`كان إله علاقة بـ«${v}»؟`,`هل كانت له صلة بـ«${v}»؟`):x[0]=='c'?L(`مكان ولادته بالزبط: ${v}؟`,`هل وُلد في ${v} تحديداً؟`):x[0]=='t'?L(`لعب مع ${v}؟`,`هل لعب مع ${v}؟`):x[0]=='b'?L(`مواليد ما بين ${v} و${+v+9}؟`,`هل وُلد بين ${v} و${+v+9}؟`):L(`إذا سألت عن شغله، بيقولوا «${v}»؟`,`هل يوصف بأنه «${v}»؟`)};
 const text=q=>q[0]=='#'?C[+q.slice(1)].u:q[0]=='@'?det(XS[+q.slice(1)]):L(...MANDAL.Q[q]);
